@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>講義</title>
-<!-- 講義 · v347(2026-11-26)
+<!-- 講義 · v349(2026-11-30)
      五科講義閱讀頁:章節目錄(本章考情 · 已讀 · 章末測驗成績)、章節內容(📖 完整閱讀 / ⚡ 快速複習)、口訣總表、圖解與整理卡、易混比較
      內容檔:jy_pr2.js(執業法規)、jy_pr.js(執業實務)、jy_gh.js(觀光資源)、jy_en.js(外語英語)、jy_jp.js(外語日語)
      本章考情與章末測驗即時由題庫計算(practice.js);章末測驗用 miniquiz.js,排除法規已修正題(stale.js)
-     變更履歷:v347 圖解加世界地圖的樣式:三個運輸會議區的陸地顏色、灰色陸地、海、分界虛線、航線與箭頭、城市點與小字
+     變更履歷:v349 圖解可加 note(資料依據,圖下方小字);圖解加 tk 小標(12px 粗體,團體代號拆解用)
+              v347 圖解加世界地圖的樣式:三個運輸會議區的陸地顏色、灰色陸地、海、分界虛線、航線與箭頭、城市點與小字
               v343 圖解加航線圖的樣式:虛線框(飛越的國家)、飛機、上下客的綠字、只加油的橘字
               v342 日語示範短文也能「🖍 看線索」(以「。」分句、注音照常顯示,圖例用本章的題型名稱);只有一段的短文,句子按鈕寫「第 N 句」;沒寫題型的句子按鈕是灰色
               v341 示範短文加「🖍 看線索」(先做題,再看六種題型的線索在文章哪裡,依題型上色);「📍第 N 段第 M 句」按鈕點了在小視窗開短文、標出那一句;易混比較可用 stack(手機一列一張卡);
@@ -195,6 +196,7 @@
   .jfig .tx{fill:var(--ink);font-size:13px}
   .jfig .ts{fill:var(--sub);font-size:11.5px}
   .jfig .tb{fill:var(--ink);font-size:14px;font-weight:800}
+  .jfig .tk{fill:var(--ink);font-size:12px;font-weight:700}   /* v349 小標 */
   .jfig .ar{stroke:var(--sub);stroke-width:2;marker-end:url(#jyArrow)}
   /* v343 航線圖:虛線框 = 飛越的國家、飛機、綠字 = 上下客、橘字 = 只加油、灰字 = 說明 */
   .jfig .fov{fill:none;stroke:var(--sub);stroke-width:1.3;stroke-dasharray:4 3}
@@ -1073,7 +1075,7 @@ function pronHtml(b){
   return `<div class="jpron"><div class="mh"><span>👄 ${J?'讀音提醒':'發音提醒'}${b.h?' · '+esc(b.h):''}</span></div>${b.items.map(([w,ipa,note])=>
     `<div class="prow"><button class="spk" type="button" data-say="${esc(J ? ipa : w.replace(/\s*[\u2192\/]\s*/g, ', '))}" aria-label="聽 ${esc(w)} 的發音">🔊</button><div><span class="vw">${esc(w)}</span> ${J?`<span class="yomi">${esc(ipa)}</span>`:`<span class="ipa">/${esc(ipa)}/</span>`}<div class="pn">${esc(note)}</div></div></div>`).join('')}</div>`;
 }
-function figHtml(b){ return `<figure class="jfig"><figcaption>🖼 ${esc(b.h)}</figcaption>${b.svg}</figure>`; }
+function figHtml(b){ return `<figure class="jfig"><figcaption>🖼 ${esc(b.h)}</figcaption>${b.svg}${b.note ? `<div class="tn">${esc(b.note)}</div>` : ''}</figure>`; }   // v349 note:資料依據
 /* v285 重點整理卡 { t:'card', h, items:[[標題, 說明…]], note }:標題空白的列是補充說明(整列小字)、只有標題的列是引言(整列粗體);
    說明與註記的數字照重點表規則標紅 */
 function cardHtml(b){
