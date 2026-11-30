@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>講義</title>
-<!-- 講義 · v349(2026-11-30)
+<!-- 講義 · v351(2026-11-30)
      五科講義閱讀頁:章節目錄(本章考情 · 已讀 · 章末測驗成績)、章節內容(📖 完整閱讀 / ⚡ 快速複習)、口訣總表、圖解與整理卡、易混比較
      內容檔:jy_pr2.js(執業法規)、jy_pr.js(執業實務)、jy_gh.js(觀光資源)、jy_en.js(外語英語)、jy_jp.js(外語日語)
      本章考情與章末測驗即時由題庫計算(practice.js);章末測驗用 miniquiz.js,排除法規已修正題(stale.js)
-     變更履歷:v349 圖解可加 note(資料依據,圖下方小字);圖解加 tk 小標(12px 粗體,團體代號拆解用)
+     變更履歷:v351 考法拆解的例子加原題按鈕(how_ref.js,用例子全文對照;點了在例子下面展開原題與官方答案,朗讀略過)
+              v349 圖解可加 note(資料依據,圖下方小字);圖解加 tk 小標(12px 粗體,團體代號拆解用)
               v347 圖解加世界地圖的樣式:三個運輸會議區的陸地顏色、灰色陸地、海、分界虛線、航線與箭頭、城市點與小字
               v343 圖解加航線圖的樣式:虛線框(飛越的國家)、飛機、上下客的綠字、只加油的橘字
               v342 日語示範短文也能「🖍 看線索」(以「。」分句、注音照常顯示,圖例用本章的題型名稱);只有一段的短文,句子按鈕寫「第 N 句」;沒寫題型的句子按鈕是灰色
@@ -608,6 +609,14 @@
   .jhow .mh svg{width:20px;height:20px}
   .jhow ul{margin:0;padding-left:1.2em;font-size:.92rem;line-height:1.7}
   .jhow li{margin:4px 0}
+  /* v351 考法拆解例子的原題按鈕(.qref)與展開的原題(.qpop) */
+  .qref{font:inherit;font-size:.72rem;font-weight:700;line-height:1.5;margin:0 0 0 6px;padding:0 7px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);cursor:pointer;vertical-align:1px;white-space:nowrap}
+  .qref.on{background:var(--accent);color:var(--card)}
+  .qpop{margin:4px 0 6px;padding:7px 10px;border-radius:8px;background:rgba(127,127,127,.09);font-size:.88rem;line-height:1.6;overflow-wrap:anywhere}
+  .qpop .qpt{color:var(--accent);font-size:.74rem;font-weight:800;margin-bottom:2px}
+  .qpop .qst{font-weight:700;margin-bottom:3px}
+  .qpop .qop{margin:1px 0} .qpop .qop.ok{color:var(--ok);font-weight:800}
+  .qpop .xopen{margin-top:5px;border:1.5px solid var(--c2);background:var(--card);color:var(--c2);border-radius:999px;padding:3px 11px;font:inherit;font-weight:700;font-size:.8rem;cursor:pointer}
   /* v328 範例:解題技巧、陷阱、考法拆解每條底下的「例」;示範例題(自編) */
   .ieg{margin:4px 0 6px;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.62);font-size:.86rem;line-height:1.65}
   .ieg .iegl{display:inline-block;margin-right:6px;padding:0 7px;border-radius:999px;background:var(--c2);color:var(--card);font-size:.72rem;font-weight:800;line-height:1.5}
@@ -665,6 +674,7 @@
 <script src="srs.js"></script>
 <script src="fav.js"></script>
 <script src="practice.js"></script>
+<script src="how_ref.js"></script>
 <script src="miniquiz.js"></script>
 <script src="icons.js"></script>
 <link rel="stylesheet" href="ui.css">
@@ -1139,7 +1149,20 @@ function hl(s){   // s 已經過 esc()
 }
 function mk(s){ return drefs(rb(s.replace(HL_MARK, '<b class="kn">$1</b>'))); }   // 只轉手動標記;v263 {漢字|かな} 顯示成注音
 const egOne = e => { const n = /^反例[:：]/.test(e), t = String(e).replace(/^(反例|例)[:：]\s*/, ''); return `<div class="ieg"><span class="iegl${n ? ' no' : ''}">${n ? '反例' : '例'}</span>${mk(esc(t))}</div>`; };   // v334 「反例:」開頭 → 紅色反例
-const egHtml = (b, i) => { const e = b.eg && b.eg[i]; return e ? egOne(e) : ''; };   // v328 解題技巧、陷阱、考法拆解每條的範例(eg 與 items 對齊)
+const egHtml = (b, i) => { const e = b.eg && b.eg[i]; if (!e) return ''; const h = egOne(e), r = b.t === 'how' ? qrefs(e) : ''; return r ? h.slice(0, -6) + r + '</div>' : h; };   // v351 考法拆解的例子:原題按鈕插在 .ieg 結尾
+/* v351 考法拆解例子的原題按鈕:用例子全文查 how_ref.js 的 HOWREF(對不到就不加) */
+function qrefs(e){ const r = typeof HOWREF !== 'undefined' && CUR && HOWREF[CUR.k] && HOWREF[CUR.k][e]; return r ? r.map(q => `<button type="button" class="qref" data-q="${esc(q)}" aria-expanded="false">📍 ${q.startsWith('guide') ? '導遊' : '領隊'} ${esc(q.split('-').slice(1).join('-'))}</button>`).join('') : ''; }
+function qrefToggle(btn){   // v351 在例子下面展開原題:題目、選項、官方答案 ✔、看完整詳解;再點收起
+  const host = btn.closest('.ieg'), key = btn.dataset.q, k = CUR.k, old = host.parentNode.querySelector(':scope > .qpop[data-q="' + key + '"]');
+  if (old){ old.remove(); btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); return; }
+  btn.classList.add('on'); btn.setAttribute('aria-expanded', 'true');
+  (CUR.d && CUR.d.map[key] ? Promise.resolve(CUR.d) : bankOf(k)).then(d => { const q = d && d.map[key]; if (!q || !btn.classList.contains('on') || host.parentNode.querySelector(':scope > .qpop[data-q="' + key + '"]')) return;
+    const acc = SCORE.acc(q), box = document.createElement('div'); box.className = 'qpop'; box.dataset.q = key;
+    box.innerHTML = `<div class="qpt">📍 ${esc(PRACTICE.label(k, q))} · 官方答案 ${acc.map(i => 'ABCD'[i]).join('、')}</div><div class="qst">${esc(clean(q.stem))}</div>`
+      + q.opts.map((o, i) => `<div class="qop${acc.includes(i) ? ' ok' : ''}">${'ABCD'[i]}. ${esc(clean(o))}${acc.includes(i) ? ' ✔' : ''}</div>`).join('')
+      + `<button class="xopen" type="button" data-xs="${esc(k)}" data-xq="${esc(key)}">📖 看完整詳解</button>`;
+    host.after(box); });
+}   // v328 解題技巧、陷阱、考法拆解每條的範例(eg 與 items 對齊)
 /* v253 長段落自動條列:依句號、分號拆成一條一條(只在 <b>、括號、引號之外拆;分號前不到 18 字不拆);
    每條開頭是「短語:」的,把短語標成小標。內容文字不變,只改排版 */
 function pHtml(html){
@@ -1223,7 +1246,7 @@ const TTS = (() => {
     enVoice = vs.find(v => /en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
     jaVoice = vs.find(v => /ja[-_]JP/i.test(v.lang)) || vs.find(v => /^ja/i.test(v.lang)) || null; };
   if (SS && SS.getVoices) { pickVoice(); if (SS.addEventListener) SS.addEventListener('voiceschanged', pickVoice); }
-  const T = el => { if (!el) return ''; let n = el; if (el.querySelector && el.querySelector('rt')) { n = el.cloneNode(true); n.querySelectorAll('rt').forEach(r => r.remove()); } return n.textContent.replace(/\s+/g, ' ').trim(); };   // v263 注音假名(rt)不唸
+  const T = el => { if (!el) return ''; let n = el; if (el.querySelector && el.querySelector('rt, .qref, .qpop')) { n = el.cloneNode(true); n.querySelectorAll('rt, .qref, .qpop').forEach(r => r.remove()); } return n.textContent.replace(/\s+/g, ' ').trim(); };   // v263 注音假名(rt)不唸
   const tidy = t => String(t || '').replace(/[\u2192\u21D2\u279C]/g, '\uFF0C')
     .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{25AA}\u{25AB}\u{25B6}\u{25C0}\u{25FB}-\u{25FE}\u{2934}\u{2935}\u{3030}\u{303D}\u{3297}\u{3299}\u{FE0F}\u{200D}\u{20E3}]/gu, '')   // 表情符號與圖示符號不唸
     .replace(/\s*[\u00B7\u30FB]\s*/g, '\u3001').replace(/(\d)\s*[~\uFF5E\u2013\u2014]\s*(\d)/g, '$1到$2').replace(/[|\u2502]/g, '\uFF0C').replace(/\s+/g, ' ').trim();
@@ -1832,6 +1855,7 @@ function openX(k, key, src, keep){
 }
 
 $('app').addEventListener('click', e=>{
+  const qr = e.target.closest('.qref'); if (qr){ qrefToggle(qr); return; }   // v351 考法拆解例子的原題
   if (e.target.closest('.hidez')){ const pk = e.target.closest('.vz, .szh, .oz, .sqa-z, .zhr'); if (pk && !pk.classList.contains('peek')){ pk.classList.add('peek'); return; } }   // v341 遮住中文的區塊:點一下模糊的地方只看那一段
   const dcb = e.target.closest('[data-dcl]'); if (dcb){ const on = dcb.closest('.jdemo').classList.toggle('clue'); dcb.classList.toggle('on', on); dcb.textContent = on ? '🖍 收起線索' : '🖍 看線索'; return; }   // v341 示範短文看線索
   const drf = e.target.closest('.dref'); if (drf){ drefOpen(drf); return; }   // v341 第 N 段第 M 句 → 小視窗標出那一句
