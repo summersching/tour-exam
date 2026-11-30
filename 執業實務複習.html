@@ -98,6 +98,8 @@
 <script src="fav.js"></script>
 <script src="optimg.js"></script>
 <script src="examsel.js"></script>
+<script src="strat.js"></script>
+<script src="zh_strat.js"></script>
 <script src="pwa.js" defer></script>
 <script src="backlink.js" defer></script>
 <script src="pr.js"></script>
@@ -127,15 +129,7 @@
     <button class="pbtn" id="printBtn">🖨 匯出 PDF</button>
     <span class="score" id="score"></span>
   </div>
-  <details class="strat"><summary>💡 執業實務 · 通用解題法</summary>
-  <ul>
-    <li><b>「錯誤/不正確」題</b>:四個敘述挑一個張冠李戴的,那個通常就是答案。</li>
-    <li><b>航空/機場代號</b>:記大機場即可(TPE 桃園、NRT 成田、ICN 仁川、HKG 香港);航空公司代號常考 CI 華航、BR 長榮、CX 國泰。</li>
-    <li><b>急救題</b>:抓「先確保現場安全→評估意識/呼吸→求救(119)→CPR/止血」的順序原則,選最符合流程的。</li>
-    <li><b>國際禮儀</b>:座位以「右為尊、後為大」;自駕車主人旁為首位、有司機則後座右側為首位。</li>
-    <li><b>組合題(①②③)</b>:先鎖定一個最確定對或錯的敘述,一次刪掉不符選項。</li>
-    <li><b>送分題</b>:官方標示一律給分,遇到別糾結。</li>
-  </ul></details>
+  <div id="zstrat"></div><script>ZHSTRAT.mount('zstrat','pr')</script>   <!-- v350 攻略卡(zh_strat.js),取代原本的通用解題法 -->
 </div>
 
 <main class="wrap" id="list"></main>

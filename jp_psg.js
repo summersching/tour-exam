@@ -1,10 +1,11 @@
 /* jp_psg.js — 外語日語 讀解文章(第 71–80 題)單一來源
- * 版本:v121
+ * 版本:v350(加 opt.clue:看線索與句子編號,資料與畫法在 jp_clue.js);v121 初版
  * 由 20 份官方試題 PDF 擷取:已去除 PDF 字距空白與底線殘點,空格題號統一寫成（71),① ② 為原卷空格。
  * JPPSG[卷] = [{from, to, head:原卷說明, text:[段落…]}]   共 40 篇
  * JPREAD.get(c, y, no)  → 該題所屬文章(不是讀解題回 null)
  * JPREAD.html(q, opt)   → 文章區塊 HTML;opt.open(預設展開)、opt.same(與上一題同篇→收合)、
  *                         opt.full(顯示原卷說明)、opt.say(附朗讀鈕)、opt.fmt(段落格式化函式,例如振假名)
+ *                         opt.clue(有 jp_clue.js 時:句子編號、🖍 看線索,文章區加 .spsg)
  */
 const JPPSG = {
   "guide-106": [{"from": 71, "to": 75, "head": "読解問題１：", "text": ["オーストラリア・ブリスベン市（グラハム・クワーク市長）の訪問団が2016年9月上旬高雄市と台北市を訪問、投資誘致フォーラムを開いた。", "クワーク市長が率いる約20人の訪問団は、7日に高雄、8日に台北で投資フォーラムを開催。ブリスベンと同様、港湾都市であり、姉妹都市協定を結ぶ高雄では、100人①超える商業界の関係者が出席し、活発な意見交換がされた。クワーク市長が高雄を訪れるのは2005年以来7回目で、高雄との関係を非常に重視しているとし、現在建設を計画している大量高速輸送機関に②、高雄のライトレールを参考にしたいと述べた。"]}, {"from": 76, "to": 80, "head": "読解問題２：", "text": ["４月になり清明節を過ぎると、台湾は暖かくなります。①気温が30度近くまで上がることもあって、そんなときは、冬物はもう片付けてしまおうと②、また急に20度を切る日があるので、油断をしていると風邪を引いたりします。このように、暑くなったり寒くなったりする気候が端午節の前まで続きますから、冬の布団は端午節（旧暦の5月5日）までしまってはいけない、という昔の教えがあります。端午節を過ぎると、本格的な長い夏がやってくるのです。"]}],
@@ -43,9 +44,10 @@ const JPPSG = {
     var title = opt.same ? '文章同上(點開再看)' : '讀解文章(第 ' + p.from + '–' + p.to + ' 題)';
     var fmt = opt.fmt || esc;
     var say = opt.say ? ' <span class="say" data-lang="ja" data-say="' + esc(p.text.join('').replace(/（\d{2}(?:－[A-Z])?）|[①-⑩]/g, '')) + '" title="點我朗讀">🔊</span>' : '';   // 朗讀時略過空格題號
+    var C = opt.clue && typeof JPCLUE !== 'undefined' && JPCLUE.has(q);   // v350 看線索與句子編號(jp_clue.js)
     var body = (opt.full && p.head ? '<div class="psgh">' + esc(p.head) + '</div>' : '') +
-      p.text.map(function (t) { return '<p>' + mark(fmt(t)) + '</p>'; }).join('');
-    return '<details class="psg"' + (opt.open !== false && !opt.same ? ' open' : '') + '><summary>📖 ' + title + say + '</summary><div class="psgt">' + body + '</div></details>';
+      (C ? JPCLUE.body(q.c + '-' + q.y, p, fmt, mark) : p.text.map(function (t) { return '<p>' + mark(fmt(t)) + '</p>'; }).join(''));
+    return '<details class="psg"' + (opt.open !== false && !opt.same ? ' open' : '') + '><summary>📖 ' + title + say + '</summary><div class="psgt' + (C ? ' spsg' : '') + '">' + body + '</div></details>';
   }
   try {
     var css = '.psg{background:var(--chipt,#eef1f5);border:1px solid var(--line);border-radius:12px;margin:10px 0;font-size:.95rem}' +

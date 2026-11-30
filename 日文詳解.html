@@ -116,6 +116,7 @@
 <script src="jp.js"></script>
 <script src="jp_ana.js" onerror="window.JPANA=window.JPANA||{}"></script>
 <script src="jp_psg.js"></script>
+<script src="jp_clue.js"></script>
 <script src="strat.js"></script>
 <script src="kuromoji/kuromoji.js"></script>
 <script src="jplook.js"></script>
@@ -263,6 +264,7 @@ function revealHtml(q){
   let h='';
   h+=SCORE.banner(q);
   if(!SCORE.free(q)){h+=`<div class="lbl">正解</div><div class="ana">${SCORE.acc(q).map(k=>`<b class="ac">${LAB[k]}. ${esc(q.opts[k])}</b> ${sayBtn(q.opts[k])}`).join('<br>')}</div>`;}
+  if(typeof JPCLUE!=='undefined')h+=JPCLUE.line(q);   // v350 線索:題型 + 📍 答案句(點了在下面展開那一句)
   if(d){
     if(d.zh)h+=`<div class="lbl">中譯</div><div class="zh">${d.zh}</div>`;
     if(d.a)h+=`<div class="lbl">解析</div><div class="ana">${d.a}</div>`;
@@ -292,10 +294,10 @@ function render(){
 /* 一題的卡片(qi = 在 CUR 的位置,用來判斷是否與上一題同一篇閱讀文章) */
 function cardHtml(q,qi){
     const arr=CUR, d=jpData(q);
-    const psg=JPREAD.html(q,{same:qi>0&&JPREAD.get(q.c,q.y,q.no)&&JPREAD.get(q.c,q.y,q.no)===JPREAD.get(arr[qi-1].c,arr[qi-1].y,arr[qi-1].no),full:true,say:true,fmt:dsp});   // 讀解:同篇第一題前顯示文章
+    const psg=JPREAD.html(q,{same:qi>0&&JPREAD.get(q.c,q.y,q.no)&&JPREAD.get(q.c,q.y,q.no)===JPREAD.get(arr[qi-1].c,arr[qi-1].y,arr[qi-1].no),full:true,say:true,fmt:dsp,clue:true});   // 讀解:同篇第一題前顯示文章;v350 句子編號、看線索
     const tags=(d&&d.tt?`<span class="chip c-r">${esc(d.t||'日語')}</span><span class="chip c-t">${esc(d.tt)}</span>`:`<span class="chip c-r">外語日語</span>`)+(d&&d.jl?`<span class="chip c-jl">${esc(d.jl)}</span>`:'');
     const show=(MODE==='review')||(picks[qid(q)]!=null);
-    return `<div class="card" id="${EXAMSEL.cid(q,ONE)}">
+    return `<div class="card stc" id="${EXAMSEL.cid(q,ONE)}">
       <div class="qhead"><span class="qno">第 ${q.no} 題</span>${tags}
         ${FAV.btn('jp',q)}<span class="src">${CNAME[q.c]}${q.y}-${q.no}</span></div>
       ${psg}<div class="stem">${dsp(q.stem)} ${sayBtn(q.stem)}</div>

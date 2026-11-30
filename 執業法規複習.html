@@ -97,6 +97,8 @@
 <script src="stale.js"></script>
 <script src="optimg.js"></script>
 <script src="examsel.js"></script>
+<script src="strat.js"></script>
+<script src="zh_strat.js"></script>
 <script src="fav.js"></script>
 <script src="pwa.js" defer></script>
 <script src="backlink.js" defer></script>
@@ -127,15 +129,7 @@
     <button class="pbtn" id="printBtn">🖨 匯出 PDF</button>
     <span class="score" id="score"></span>
   </div>
-  <details class="strat"><summary>💡 執業法規 · 通用解題法</summary>
-  <ul>
-    <li><b>數字題(金額/天數/期限)</b>:法規最愛考數字。抓關鍵:責任險意外死亡最低 <b>250 萬</b>(112/7 起,最高 500 萬)、體傷醫療最低 <b>10 萬</b>(最高 20 萬)、家屬海外善後 <b>10 萬</b>;新臺幣逾 <b>10 萬</b>、外幣逾等值美金 <b>1 萬</b>須向海關申報;旅遊請求權時效 <b>1 年</b>。法規常修正,舊年份題目請留意 ⏱ 時效提醒。</li>
-    <li><b>「錯誤/不正確」題</b>:四個敘述挑一個被竄改數字或張冠李戴的,那個就是答案。</li>
-    <li><b>罰則題</b>:記區間端點(如民航法航站吐痰 <b>2.5 萬</b>、機上廁所吸菸 <b>3~15 萬</b>);未派領證領隊違約金每人 <b>1,500 元</b>。</li>
-    <li><b>兩岸/入出境</b>:主管機關要對清楚(觀光=交通部觀光署、兩岸=陸委會、大陸事務委由海基會)。</li>
-    <li><b>民法債編旅遊</b>:變更由第三人參加→增額付、減額不退;不可抗力變更→超支不向旅客收、節省須退還。</li>
-    <li><b>組合題(①②③)/送分題</b>:先鎖定一個最確定對或錯的敘述刪選項;官方標示一律給分的別糾結。</li>
-  </ul></details>
+  <div id="zstrat"></div><script>ZHSTRAT.mount('zstrat','pr2')</script>   <!-- v350 攻略卡(zh_strat.js),取代原本的通用解題法 -->
 </div>
 
 <main class="wrap" id="list"></main>

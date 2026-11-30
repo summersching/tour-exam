@@ -104,6 +104,8 @@
 <script src="stale.js"></script>
 <script src="optimg.js"></script>
 <script src="examsel.js"></script>
+<script src="strat.js"></script>
+<script src="zh_strat.js"></script>
 <script src="fav.js"></script>
 <script src="pwa.js" defer></script>
 <script src="backlink.js" defer></script>
@@ -134,15 +136,7 @@
     <button class="pbtn" id="printBtn">🖨 匯出 PDF</button>
     <span class="score" id="score"></span>
   </div>
-  <details class="strat"><summary>💡 觀光資源概要 · 通用解題法</summary>
-  <ul>
-    <li><b>組合題(①②③…)</b>:先鎖定一個你最確定「對」或「錯」的敘述,用它一次刪掉不符的選項,不必每項都會。</li>
-    <li><b>時序題</b>:先抓「最早」和「最晚」兩端,通常就能鎖定,中間不用全排。</li>
-    <li><b>地名/景點配對</b>:用地理位置反推(小野柳在臺東→東部海岸;野柳在北海岸)。</li>
-    <li><b>法規對應</b>:口訣—自然保留區/古蹟＝文資法、國家公園＝國家公園法、森林遊樂區＝森林法、風景區＝發展觀光條例。</li>
-    <li><b>「錯誤/不正確」題</b>:找一個張冠李戴(把甲的特徵套到乙)的敘述,那個通常就是答案。</li>
-    <li><b>送分題</b>:官方標示一律給分,遇到別糾結。</li>
-  </ul></details>
+  <div id="zstrat"></div><script>ZHSTRAT.mount('zstrat','gh')</script>   <!-- v350 攻略卡(zh_strat.js),取代原本的通用解題法 -->
 
   <details class="strat"><summary>🔀 易混對照表 · 高頻陷阱一次分清</summary>
   <div class="cmp">
