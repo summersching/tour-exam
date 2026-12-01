@@ -455,9 +455,10 @@ function pool(){
   const p=poolBase();
   return (isCn()&&cfg.mode!=='whole'&&cfg.stale!=='keep')?p.filter(q=>!isOld(q)):p;
 }
-/* v352 中文三科「全部年份」只抽 106 年起(已逐題對照現行規定、有解析);101–105 年舊題要練請選單一年份或整卷模擬 */
+/* v352 中文三科「全部年份」只抽 106 年起(已逐題對照現行規定、有解析);101–105 年舊題要練請選單一年份或整卷模擬
+   v355 外語日語同樣(101–105 年只有官方答案,沒有中譯與解析) */
 const CN_FROM=106;
-function cnOk(q){return !isCn()||cfg.year!=='all'||+q.y>=CN_FROM;}
+function cnOk(q){return !(isCn()||isJp())||cfg.year!=='all'||+q.y>=CN_FROM;}
 function poolBase(){
   if(isCn()||isJp())return curBank().filter(q=>(cfg.cert==='all'||q.c===cfg.cert)&&(cfg.year==='all'||q.y===cfg.year)&&cnOk(q)
     &&(cfg.gtopic==='all'||(ghData(q)&&ghData(q).t===cfg.gtopic)));
@@ -476,7 +477,7 @@ function updAvail(){const n=pool().length, m=cfg.mode==='whole'?n:Math.min(cfg.n
   const lim=cfg.time===-1?' · 限時 '+officialMin(m)+' 分(官方)':'';
   document.getElementById('avail').textContent = (cfg.mode==='whole'
     ? '整卷:'+CNAME[cfg.cert]+' '+cfg.year+' 年共 '+n+' 題 · 依題號順序作答 · 交卷後看及格判定(60%)'
-    : '符合條件題數:'+n+' 題'+(isCn()&&cfg.year==='all'?'(全部年份只抽 106–115 年;101–105 年舊題請選年份)':'')+oldTxt+(isCn()&&cfg.pick==='trend'?',依出題趨勢抽 '+m+' 題(近 3 年考得多的主題題數多、升溫主題加權)':',將隨機抽 '+m+' 題'))+(cfg.mode==='whole'?oldTxt:'')+lim;}
+    : '符合條件題數:'+n+' 題'+((isCn()||isJp())&&cfg.year==='all'?'(全部年份只抽 106–115 年;101–105 年舊題請選年份)':'')+oldTxt+(isCn()&&cfg.pick==='trend'?',依出題趨勢抽 '+m+' 題(近 3 年考得多的主題題數多、升溫主題加權)':',將隨機抽 '+m+' 題'))+(cfg.mode==='whole'?oldTxt:'')+lim;}
 
 /* ===== 作答 ===== */
 let paper=[],picks={},timerId=null,remain=0,warned5=false;

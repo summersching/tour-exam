@@ -273,7 +273,7 @@ function revealHtml(q){
     if(d.s)h+=`<div class="box skill"><b class="h">💡 解題技巧</b>${d.s}</div>`;
     if(d.n)h+=`<div class="box note"><b class="h">⚠️ 注意 / 易錯</b>${d.n}</div>`;
   }else if(!SCORE.free(q)){
-    h+=`<div class="noana">中譯 / 解析整理中…(官方答案已標示,正解選項以綠色標示)</div>`;
+    h+=`<div class="noana">${+q.y<106?'101–105 年舊題只收官方答案,沒有中譯與解析':'中譯 / 解析整理中…'}(官方答案已標示,正解選項以綠色標示)</div>`;
   }
   return h+NOTE.box('jp',q);   // C9 個人筆記
 }
