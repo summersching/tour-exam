@@ -5,14 +5,17 @@
      1) 載入時「立即」套用(在 <head> 非 defer 引入,盡量在畫面繪製前)
         - 主題:html[data-theme=light|dark];auto 則移除屬性,回到系統 @media
         - 字級:設 html 的 font-size(全站 rem 依此縮放)
-     2) DOM 就緒後注入右下角浮動「Aa」鈕 + 設定小面板
+     2) DOM 就緒後注入「Aa」鈕 + 設定小面板:放在頁首右上角(v352;沒有頁首的頁面才浮在右下角)
+     3) 複習頁、錯題本的篩選列(body>.bar 裡有 .rowf)加「收起篩選」(v352;記在 pref_filter_fold)
    儲存:localStorage
      pref_theme      auto | light | dark
      pref_fontscale  15px | 16px | 18px | 20px(未設=瀏覽器預設16px)
+     pref_filter_fold 1 = 篩選列收起(只剩一行)
    相依:各頁 CSS 皆定義 --card/--ink/--line/--accent/--sub(面板沿用,自動跟主題)
    需搭配:各頁深色區塊已改寫為
      @media(...dark){:root:not([data-theme="light"]){…}}  +  :root[data-theme="dark"]{…}
    變更履歷:
+     v352 (2026-12-01) 「Aa」改放頁首右上角(跟著頁首捲走,不再浮在右下角蓋住內容);複習頁、錯題本的篩選列可以「收起篩選」,收起後只剩一行
      v325 (2026-11-24) 頁首下方的切換列、篩選列黏在頂端時加 is-stuck(ui.css 依此顯示細線與淡陰影)
      v1 (2026-09-29) 初版
 */
@@ -57,6 +60,19 @@
         'font-weight:700;font-family:inherit;transition:.12s;white-space:nowrap}',
       '#prefsPanel .pbtn.on{background:var(--accent,#2563eb);color:#fff;border-color:var(--accent,#2563eb)}',
       '#prefsPanel .aa1{font-size:12px} #prefsPanel .aa2{font-size:15px} #prefsPanel .aa3{font-size:17px} #prefsPanel .aa4{font-size:19px}',
+      /* v352 放在頁首右上角:跟著頁首捲走,不蓋內容(右邊、上面的位置由程式依頁首留白設定) */
+      '#prefsFab.in-head{position:absolute;bottom:auto;width:34px;height:34px;font-size:15px;box-shadow:none;z-index:20}',
+      '#prefsPanel.in-head{position:absolute;bottom:auto}',
+      '@media print{#prefsFab,#prefsPanel,.fold-btn{display:none!important}}',
+      /* v352 篩選列「收起篩選」:收起後只剩一行(選中的條件 + 題數 + 展開篩選) */
+      '.fold-btn{float:right;margin:7px 0 0 8px;border:1px solid var(--line,#e2e8f2);background:var(--card,#fff);color:var(--sub,#5a6b82);',
+        'border-radius:999px;padding:2px 10px;font-size:.74rem;font-weight:700;font-family:inherit;cursor:pointer;line-height:1.5}',
+      '.has-fold::after{content:"";display:table;clear:both}',
+      '.fold-sum{display:none;font-weight:700;color:var(--ink,#1c2330)}',
+      '.bar.is-folded .rowf,.bar.is-folded #q{display:none!important}',
+      '.bar.is-folded .fold-sum{display:inline}',
+      '.bar.is-folded #cnt{display:inline}',
+      '.bar.is-folded .fold-btn{margin-top:-2px}',
       /* A2 觸控裝置(手機 / 平板)放大點擊範圍;滑鼠操作的電腦版外觀不變 */
       '@media (pointer:coarse){',
         '.chip2,.schip,.cbtn,.vbtn,.sbtn,.mbtn,.tabbtn,button[data-f],button[data-si]{min-height:34px}',
@@ -82,8 +98,20 @@
       '<div class="pl">主題配色</div><div class="grp" data-g="theme">'+
         THEMES.map(function(t){return '<button type="button" class="pbtn" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+
       '</div>';
-    document.body.appendChild(fab);
-    document.body.appendChild(panel);
+    /* v352 放在頁首右上角(跟著頁首捲走,不會蓋住題目);沒有頁首的頁面才浮在右下角 */
+    var host=document.querySelector('header .wrap')||document.querySelector('header')||document.querySelector('main.hub');
+    if(host){
+      var hs=getComputedStyle(host);
+      if(hs.position==='static')host.style.position='relative';
+      fab.classList.add('in-head'); panel.classList.add('in-head');
+      fab.style.right=panel.style.right=hs.paddingRight;
+      fab.style.top=hs.paddingTop;
+      panel.style.top='calc('+hs.paddingTop+' + 42px)';
+      host.appendChild(fab); host.appendChild(panel);
+    }else{
+      document.body.appendChild(fab);
+      document.body.appendChild(panel);
+    }
 
     function sync(){
       panel.querySelectorAll('[data-g="font"] .pbtn').forEach(function(b){
@@ -120,7 +148,45 @@
         {rootMargin:(-top-1)+'px 0px 0px 0px',threshold:0}).observe(p);
     });
   }
-  function ready(){ inject(); markStuck(); }
+  /* v352 複習頁、錯題本的篩選列(body>.bar 裡有 .rowf 與 #cnt)可以暫時收起:收起後只剩一行
+     (選中的條件、搜尋字 + 題數 + 「展開篩選」),記住選擇(pref_filter_fold);選中的條件跟著篩選變化自動更新 */
+  function foldBars(){
+    Array.prototype.forEach.call(document.querySelectorAll('body>.bar'),function(bar){
+      var w=bar.querySelector('.wrap')||bar, cnt=w.querySelector('#cnt');
+      if(!w.querySelector('.rowf')||!cnt||w.querySelector('.fold-btn'))return;
+      var btn=document.createElement('button'), sum=document.createElement('span'), q=w.querySelector('#q');
+      btn.type='button'; btn.className='fold-btn'; sum.className='fold-sum';
+      cnt.parentNode.insertBefore(btn,cnt); cnt.parentNode.insertBefore(sum,cnt);
+      w.classList.add('has-fold');
+      function update(){
+        var c=(cnt.textContent||'').replace(/\s+/g,''), parts=[];
+        Array.prototype.forEach.call(w.querySelectorAll('.rowf'),function(r){
+          if(r.style.display==='none')return;
+          var on=r.querySelector('.on'), v=on?on.textContent.trim():'';
+          if(v&&v!=='全部'&&c.indexOf(v.replace(/\s+/g,''))<0)parts.push(v);   // 題數那行已經寫了的(例如「領隊 · 全部年份」)不重複
+        });
+        if(q&&q.value.trim())parts.push('搜尋:'+q.value.trim());
+        var t=parts.length?parts.join(' · ')+' · ':'';
+        if(sum.textContent!==t)sum.textContent=t;
+      }
+      function set(f){
+        bar.classList.toggle('is-folded',f);
+        var t=f?'展開篩選 ▼':'收起篩選 ▲';
+        if(btn.textContent!==t)btn.textContent=t;
+        btn.setAttribute('aria-expanded',f?'false':'true');
+        update();
+      }
+      btn.addEventListener('click',function(e){
+        e.stopPropagation();
+        var f=!bar.classList.contains('is-folded');
+        LS.set('pref_filter_fold',f?'1':'0'); set(f);
+      });
+      if('MutationObserver' in window)new MutationObserver(update).observe(w,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style']});
+      if(q)q.addEventListener('input',update);
+      set(LS.get('pref_filter_fold')==='1');
+    });
+  }
+  function ready(){ inject(); markStuck(); foldBars(); }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);
   else ready();
 })();

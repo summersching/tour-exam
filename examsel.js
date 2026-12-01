@@ -15,6 +15,7 @@
      EXAMSEL.mount(box, units, render, opt)  分批顯示:先畫 opt.first 筆,捲到底自動再畫 opt.chunk 筆
        回傳 { all(), until(pred), shown() };opt.isQ(u) 判斷是不是題目(算「還有幾題」用)
    變更履歷:
+     v352 (2026-12-01) 年份、考點、題型篩選(#fYear #fTopic #fType)在手機上一排可左右滑(ui.css):內容換掉時把選中的晶片捲進看得到的地方
      v131 (2026-10-06) 初版:年份與證照可選「全部」(使用者回饋:年度不能選全部、導遊領隊不能一起選)
 */
 (function () {
@@ -114,6 +115,23 @@
       '.exh small{font-weight:600;color:var(--sub,#5a6b82);margin-left:6px}@media print{.lv-more{display:none}}';
     document.head.appendChild(css);
   } catch (e) {}
+  /* v352 年份、考點、題型篩選在手機上一排可左右滑(ui.css):晶片重畫後把選中的那顆捲進看得到的地方(只捲這一排,不動整頁) */
+  function showOn(box) {
+    var on = box && box.querySelector('.on');
+    if (!on || box.scrollWidth <= box.clientWidth + 1) return;
+    var br = box.getBoundingClientRect(), r = on.getBoundingClientRect();
+    if (r.left < br.left) box.scrollLeft += r.left - br.left - 12;
+    else if (r.right > br.right) box.scrollLeft += r.right - br.right + 12;
+  }
+  function watchRows() {
+    ['fYear', 'fTopic', 'fType'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if ('MutationObserver' in window) new MutationObserver(function () { showOn(el); }).observe(el, { childList: true });
+      showOn(el);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchRows); else watchRows();
   window.EXAMSEL = { cert: cert, years: years, year: year, match: match, sort: sort, single: single, cid: cid,
     certChips: certChips, yearChips: yearChips, scope: scope, hash: hash, mount: mount, syncUrl: syncUrl, CN: CN };
 })();

@@ -1,5 +1,5 @@
 /* stale.js — 時效提醒單一來源(依現行法規核對歷屆試題)
- * 版本:v218(2026-11-04 兩岸:臺灣省、福建省政府預算歸零補 1 則;v216 2026-11-03 外匯:結匯「個人」年齡改 18 歲補 1 則;v215 同日護照與簽證:泰國免簽天數變動補 2 則;v213 同日觀光局改制為觀光署:補 2 則;v212 同日星級旅館評鑑作業要點新制:補 2 則、更正 1 則;v199 2026-10-30 新增 STALE.all() 供「新制與法規異動」頁列出全部提醒;v196 同日補旅遊警示燈號現行名稱 9 題;v193 同日補導遊 106 法規第 33 題、113 法規第 4 題;v192 2026-10-29 更正:未滿 14 歲遺失補發護照仍以 3 年為限,刪除 2 則誤植提醒;v191 同日複查:10/21 後無新修正;v183 2026-10-28 補充;v170 全面核對 2026-10-21;v120 起 2026-10-01)
+ * 版本:v352(2026-12-01 101~105 年中文三科舊題每題附一句通用提醒 STALE.unverified,不列進 NOTES);v218(2026-11-04 兩岸:臺灣省、福建省政府預算歸零補 1 則;v216 2026-11-03 外匯:結匯「個人」年齡改 18 歲補 1 則;v215 同日護照與簽證:泰國免簽天數變動補 2 則;v213 同日觀光局改制為觀光署:補 2 則;v212 同日星級旅館評鑑作業要點新制:補 2 則、更正 1 則;v199 2026-10-30 新增 STALE.all() 供「新制與法規異動」頁列出全部提醒;v196 同日補旅遊警示燈號現行名稱 9 題;v193 同日補導遊 106 法規第 33 題、113 法規第 4 題;v192 2026-10-29 更正:未滿 14 歲遺失補發護照仍以 3 年為限,刪除 2 則誤植提醒;v191 同日複查:10/21 後無新修正;v183 2026-10-28 補充;v170 全面核對 2026-10-21;v120 起 2026-10-01)
  * NOTES  :key = 題庫:證照-年-題號(題庫 gh 觀光資源 / pr 執業實務 / pr2 執業法規)
  *          k='old'  → 法規已修正,依現行規定本題答案不同或已無正確選項(官方答案仍照原公告)
  *          k='info' → 法規有更新或屬時空背景題,本題答案不受影響
@@ -126,13 +126,22 @@
     for (var i = 0; i < RENAME.length; i++) if (RENAME[i][0].test(t)) out.push(RENAME[i][1]);
     return out;
   }
+  /* v352 101~105 年中文三科舊題:還沒逐題對照現行規定,每題附一句提醒(不列進 NOTES,不算在「新制與法規異動」清單) */
+  var OLDY = 105;
+  var OLDTXT = {
+    pr: '101–105 年舊題:還沒逐題對照現行規定,法規、機關名稱與金額、天數等數字可能已經改了;答案以當年官方公告為準。',
+    pr2: '101–105 年舊題:還沒逐題對照現行法規,條文、罰則、金額與天數可能已經修正;答案以當年官方公告為準。',
+    gh: '101–105 年舊題:還沒逐題核對,機關名稱、統計數字或現況可能已經改變;答案以當年官方公告為準。'
+  };
+  function unverified(bank, q) { return !!(q && OLDTXT[bank] && +q.y <= OLDY); }
   function box(bank, q) {
-    var n = note(bank, q), r = renames(q);
-    if (!n && !r.length) return '';
+    var n = note(bank, q), r = renames(q), u = unverified(bank, q);
+    if (!n && !r.length && !u) return '';
     var old = n && n.k === 'old';
     var h = '<div class="box stale' + (old ? '' : ' info') + '"><b class="h">⏱ 時效提醒' +
-      (old ? ':法規已修正(本題依出題當年規定作答)' : (n ? '(補充)' : '')) + '</b>';
+      (old ? ':法規已修正(本題依出題當年規定作答)' : (n ? '(補充)' : (u ? '(舊題)' : ''))) + '</b>';
     if (n) h += '<div class="st">' + n.t + '</div>';
+    if (u) h += '<div class="st">' + OLDTXT[bank] + '</div>';
     if (r.length) h += '<div class="ren">🏛 機關已改名:' + r.join(';') + '</div>';
     return h + '</div>';
   }
@@ -149,5 +158,5 @@
       return { bank: m[1], c: m[2], y: m[3], no: +m[4], k: NOTES[id].k, t: NOTES[id].t };
     });
   }
-  window.STALE = { note: note, renames: renames, box: box, all: all, count: function () { return Object.keys(NOTES).length; } };
+  window.STALE = { note: note, renames: renames, box: box, all: all, unverified: unverified, count: function () { return Object.keys(NOTES).length; } };
 })();

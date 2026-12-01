@@ -3,7 +3,8 @@
    是非快問、數字速記、兩岸與入出境、小測驗彈窗(miniquiz.js)共用:
      PRACTICE.SUBJ              三科資料(題庫檔 / 解析檔 / 複習頁 / 錯題本 key)
      PRACTICE.S(s)              取科目設定:中文三科 + 外語 en、jp(外語另列 XSUBJ,不混進 SUBJ)
-     PRACTICE.load(s)           延遲載入該科題庫 + 解析 → Promise<{bank, ana, map}>(map: 'c-y-no' → 題目)
+     PRACTICE.load(s)           延遲載入該科題庫 + 解析 → Promise<{bank, all, ana, map}>(map: 'c-y-no' → 題目)
+                                中文三科的 bank 只有 106 年起(CHECKED_FROM),all 與 map 含 101~105 年舊題
      PRACTICE.key(q)            'c-y-no'
      PRACTICE.href(s, q)        該科複習頁的這一題(?cert=&year=#q)
      PRACTICE.label(s, q)       「執業法規 · 領隊 110 年第 35 題」
@@ -12,6 +13,8 @@
      PRACTICE.addDaily(n)       首頁「今日已練」計數(localStorage practice_daily = {YYYY-MM-DD: 題數})
    題庫檔是 top-level const(不在 window 上),以間接 eval 在全域範圍取值。
    變更履歷:
+     v352 (2026-12-01) 中文三科 101~105 年舊題只放在歷屆試題、搜尋、錯題本、收藏:load() 的 bank 只取 106 年起(已逐題對照現行規定、有解析),
+                       all 是全部年份,map 仍含全部年份(依題號找得到);PRACTICE.CHECKED_FROM = 106
      v279 (2026-11-14) 匯出 PRACTICE.enAna(把英語題目整理成 { a, s } 解析,講義併入閱讀題時用)
      v251 (2026-11-11) 外語兩科另列 XSUBJ(en、jp),PRACTICE.S(s) 取設定:講義與小測驗可讀英語、日語題庫;英語錯題本存整題(同英語詳解頁)
      v127 (2026-10-05) 初版
@@ -32,6 +35,9 @@
   function S(s) { return SUBJ[s] || XSUBJ[s]; }
   var CNAME = { guide: '導遊', leader: '領隊' };
   var DATA = {}, LOADING = {};
+  /* v352 中文三科練習類功能(是非快問、數字速記、出題趨勢、兩岸與入出境、實務工具箱、觀光圖鑑的小測驗)只用 106 年起的題目;
+     101~105 年舊題還沒逐題對照現行規定、沒有解析,只放在歷屆試題、搜尋、錯題本、收藏 */
+  var CHECKED_FROM = 106;
 
   function gv(name) { try { return (0, eval)(name); } catch (e) { return undefined; } }
   function loadJs(src) {
@@ -45,9 +51,10 @@
     var C = S(s);
     var pre = gv(C.B) ? Promise.resolve() : loadJs(C.bank);
     LOADING[s] = pre.then(function () { return !C.A || gv(C.A) ? null : loadJs(C.ana); }).then(function () {
-      var bank = gv(C.B) || [], ana = C.A ? gv(C.A) || {} : enAna(bank), map = {};
-      bank.forEach(function (q) { map[key(q)] = q; });
-      DATA[s] = { bank: bank, ana: ana, map: map };
+      var all = gv(C.B) || [], ana = C.A ? gv(C.A) || {} : enAna(all), map = {};
+      var bank = SUBJ[s] ? all.filter(function (q) { return +q.y >= CHECKED_FROM; }) : all;
+      all.forEach(function (q) { map[key(q)] = q; });
+      DATA[s] = { bank: bank, all: all, ana: ana, map: map };
       return DATA[s];
     });
     return LOADING[s];
@@ -91,6 +98,6 @@
     pd[k] = (pd[k] || 0) + (n || 1);
     LSset('practice_daily', pd);
   }
-  window.PRACTICE = { SUBJ: SUBJ, XSUBJ: XSUBJ, S: S, CNAME: CNAME, load: load, key: key, href: href, label: label, short: short,
+  window.PRACTICE = { SUBJ: SUBJ, XSUBJ: XSUBJ, S: S, CNAME: CNAME, CHECKED_FROM: CHECKED_FROM, load: load, key: key, href: href, label: label, short: short,
     wbAdd: wbAdd, addDaily: addDaily, LSget: LSget, LSset: LSset, dkey: dkey, gv: gv, loadJs: loadJs, enAna: enAna };
 })();

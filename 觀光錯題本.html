@@ -228,7 +228,7 @@ function revealHtml(q){
     h+=`<div class="lbl">解析 <span style="font-weight:400;color:var(--sub)">(AI 輔助,以官方答案為準)</span></div><div class="ana">${d.a}</div>`;
     if(d.s)h+=`<div class="box skill"><b class="h">💡 解題技巧</b>${d.s}</div>`;
     if(d.n)h+=`<div class="box note"><b class="h">⚠️ 注意 / 易錯</b>${d.n}</div>`;
-  }else if(!SCORE.free(q)){h+=`<div class="noana">此題解析整理中…(官方答案已標示)</div>`;}
+  }else if(!SCORE.free(q)){h+=`<div class="noana">${+q.y<106?'101–105 年舊題只收官方答案,沒有解析':'此題解析整理中…'}(官方答案已標示)</div>`;}
   return h+NOTE.box('gh',q);   // C9 個人筆記
 }
 function render(){

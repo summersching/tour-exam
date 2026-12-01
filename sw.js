@@ -2,7 +2,7 @@
    更新內容後把 CACHE 版本號 +1(例 v1 -> v2),重新整理即自動汰換舊快取
    程式網址帶 ?v=版本(例 twgeo.js?v=148):改版時頁面直接要新網址,不會在舊 Service Worker 交棒前配到快取裡的舊版程式;
    ASSETS 也寫同樣的網址(改程式時兩邊一起改);離線時找不到完全相同的網址,會改找不看 ?v= 的快取 */
-const CACHE = 'ylenpass-v351';
+const CACHE = 'ylenpass-v352';
 const ASSETS = [
   './', 'index.html', '考照中心.html', 'manifest.json', 'pwa.js', 'lock_config.js', 'lock.js', 'examsel.js', 'ui.css', 'icons.js', 'examdates.js', '搜尋.html', '收藏.html', '歷屆試題.html', '英語詳解.html', '日文詳解.html',
   '學習中心.html', '日語學習中心.html', '考前衝刺.html', '法規速查.html', '法規異動.html', '條文反查.html', '學習計畫.html', '講義.html', '考點速記.html', '口試練習.html', '模擬測驗.html', '儀表板.html', '資料備份.html', '錯題本.html', '日文錯題本.html', '觀光複習.html', '觀光錯題本.html', '執業實務複習.html', '執業實務錯題本.html', '執業法規複習.html', '執業法規錯題本.html', '是非快問.html', '數字速記.html', '兩岸入出境.html', '實務工具箱.html', '觀光圖鑑.html', '出題趨勢.html',
@@ -18,6 +18,7 @@ const ASSETS = [
   'img/gh/guide-109-25-q.jpg', 'img/gh/guide-109-32-q.jpg', 'img/gh/guide-109-34-q.jpg', 'img/gh/guide-110-39-q.jpg', 'img/gh/leader-106-58-q.jpg', 'img/gh/leader-107-15-q.jpg',
   'img/gh/leader-108-34-q.jpg', 'img/gh/leader-109-33-q.jpg', 'img/gh/leader-109-44-q.jpg', 'img/gh/leader-110-26-q.jpg', 'img/gh/leader-110-28-q.jpg', 'img/gh/leader-110-33-q.jpg',
   'img/gh/leader-111-33-q.jpg', 'img/gh/leader-111-44-q.jpg', 'img/gh/leader-112-27-q.jpg', 'img/gh/leader-112-30-q.jpg', 'img/gh/leader-112-43-q.jpg', 'img/gh/leader-112-44-q.jpg',
+  'img/gh/guide-105-35-q.jpg', 'img/gh/guide-105-44-q.jpg', 'img/gh/guide-105-45-q.jpg', 'img/gh/guide-105-50-q.jpg', 'img/gh/guide-105-54-q.jpg', 'img/gh/guide-105-61-q.jpg', 'img/gh/leader-105-35-q.jpg', 'img/gh/leader-105-68-q.jpg', 'img/pr/guide-104-64-q.jpg', 'img/pr/guide-105-57-q.jpg', 'img/pr/guide-105-65-q.jpg', 'img/pr/leader-102-48-q.jpg', 'img/pr/leader-103-39-q.jpg', 'img/pr/leader-104-29-q.jpg', 'img/pr/leader-104-47-q.jpg', 'img/pr/leader-105-39-q.jpg',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'
 ];
 

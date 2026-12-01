@@ -1,4 +1,4 @@
-/* ui.css — 全站共用樣式(配色、頁首、篩選列)· v350(2026-11-30)
+/* ui.css — 全站共用樣式(配色、頁首、篩選列)· v352(2026-12-01)
    ------------------------------------------------------------------
    設計方向(A+B):暖米色底 + 深青綠主色,像紙本、安靜好讀;功能或分類各有自己的顏色(工具圖示底色),方便分辨。
    用法:每一頁在 </head> 前面加 <link rel="stylesheet" href="ui.css">(要放在頁面自己的 <style> 後面,才蓋得過各頁舊的設定)。
@@ -15,7 +15,9 @@
      .chip2.on          篩選小按鈕選中時用主色
      #fCert             「證照」篩選是分段切換(領隊 / 導遊 / 全部)
      頁首下方的列       切換列、篩選列、作答列(.bar .tabs .certbar .toolbar .nav .kbar)和頁面同底色,列裡的輸入框白底
-   變更履歷:v350 .psg .psgt.spsg:日文詳解的讀解文章套用看線索、句子編號,沿用讀解文章原本的外框;線索顏色加 fill(填空,紫)、yomi(讀音,青);中文攻略卡的線索顏色 subj(藍)、term/zone(青)、amt/exc(橘)、pen/ban(紅)
+   變更履歷:v352 複習頁、錯題本的「年份」「考點」「題型」篩選在手機上改一排、可左右滑(同學習中心;中文三科 101~115 年 15 屆,
+             換行會讓黏頂篩選列佔掉大半個手機畫面;選中的晶片由 examsel.js 捲進畫面)
+             v350 .psg .psgt.spsg:日文詳解的讀解文章套用看線索、句子編號,沿用讀解文章原本的外框;線索顏色加 fill(填空,紫)、yomi(讀音,青);中文攻略卡的線索顏色 subj(藍)、term/zone(青)、amt/exc(橘)、pen/ban(紅)
              v348 .passage.spsg:英語詳解的歷屆閱讀文章套用看線索、句子編號,沿用文章原本的外框與底色
              v345 攻略卡的範例短文(.spsg:看線索的題型顏色、遮住中文)、句子按鈕(.sref 與展開的 .spop)、可收合小節(.sx)、日語攻略卡(.jstcard)
              v334 攻略卡的例子(.egline、.egb 例 / .egb.no 反例),淺色、深色都看得清楚
@@ -68,6 +70,14 @@ header .home:hover,header .hubl:hover,header .home:focus-visible,header .hubl:fo
 #fCert .chip2{border:0;background:transparent;color:var(--sub);border-radius:8px;padding:4px 14px;margin:0}
 #fCert .chip2:hover{color:var(--ink)}
 #fCert .chip2.on{background:var(--card);color:var(--ink);box-shadow:var(--ui-shadow);font-weight:700}
+
+/* 複習頁、錯題本的「年份」「考點」「題型」篩選:手機上一排、可左右滑(同學習中心的主題標籤),篩選列才不會佔掉半個畫面;
+   選中的晶片由 examsel.js 自動捲進畫面;電腦版照舊換行 */
+@media (max-width:600px){
+  .rowf>#fYear,.rowf>#fTopic,.rowf>#fType{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;flex:1 1 0;min-width:0;padding:1px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .rowf>#fYear::-webkit-scrollbar,.rowf>#fTopic::-webkit-scrollbar,.rowf>#fType::-webkit-scrollbar{display:none}
+  .rowf>#fYear>*,.rowf>#fTopic>*,.rowf>#fType>*{flex:0 0 auto;margin:0;white-space:nowrap}
+}
 
 /* 頁首下方的切換列、篩選列、作答列:和頁面同底色(不再是整條白色橫帶),平常不顯示分隔線;
    黏在頂端、蓋住下方內容時(prefs.js 加 is-stuck)才出現細線與淡陰影 */
