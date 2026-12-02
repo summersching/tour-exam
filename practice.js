@@ -13,6 +13,7 @@
      PRACTICE.addDaily(n)       首頁「今日已練」計數(localStorage practice_daily = {YYYY-MM-DD: 題數})
    題庫檔是 top-level const(不在 window 上),以間接 eval 在全域範圍取值。
    變更履歷:
+     v356 (2026-12-02) 外語英語 101~105 年上線:同樣只進 all、map(bank 只用 106 年起)
      v355 (2026-12-01) 外語(日語 101~105 年上線)也只用 106 年起當 bank:講義單字出處次數、小測驗不受舊題影響;all、map 含全部年份
      v352 (2026-12-01) 中文三科 101~105 年舊題只放在歷屆試題、搜尋、錯題本、收藏:load() 的 bank 只取 106 年起(已逐題對照現行規定、有解析),
                        all 是全部年份,map 仍含全部年份(依題號找得到);PRACTICE.CHECKED_FROM = 106

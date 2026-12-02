@@ -90,7 +90,7 @@
   .ozh{color:var(--sub);margin-left:4px} body.hide-zh .ozh{display:none}
   .reveal{margin:12px 0 8px;border-top:1px dashed var(--line);padding-top:10px}
   .lbl{font-weight:700;font-size:.8rem;color:var(--accent);margin:10px 0 4px;letter-spacing:.03em} .lbl:first-child{margin-top:0}
-  .zh{color:var(--sub);font-size:.95rem} .ana{font-size:.95rem}
+  .zh{color:var(--sub);font-size:.95rem} .ana{font-size:.95rem} .noana{font-size:.82rem;color:var(--sub);margin-top:8px;font-style:italic}
   .ana b.ac{color:var(--ok);font-weight:700} .ana b.wr{color:var(--no);font-weight:700}
   .box{border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.92rem}
   .box .h{display:block;margin-bottom:2px;font-size:.82rem}
@@ -249,7 +249,7 @@ const stars=n=>[0,1,2].map(i=>i<n?'★':'<span class="dim">☆</span>').join('')
 const sayBtn=t=>`<span class="say" data-say="${String(t).replace(/"/g,'&quot;')}" title="點我朗讀">🔊</span>`;
 function vRows(v){return (v||[]).map(x=>`<tr><td><span class="vw">${esc(x[0])}</span>${x[1]?`<span class="kk">/${esc(x[1])}/</span>`:''} ${/^[A-Za-z]/.test(x[0])?sayBtn(x[0].replace(/\s*\(.*/,'')):''}</td><td>${x[2]}</td></tr>`).join('');}
 
-const YEARS=[115,114,113,112,111,110,109,108,107,106];
+const YEARS=[115,114,113,112,111,110,109,108,107,106,105,104,103,102,101];   // v356 加 101–105 年(考選部官方試題,只有官方答案)
 const QP=new URLSearchParams(location.search);
 let CERT=EXAMSEL.cert(QP.get('cert'),'leader');                     // all = 導遊 + 領隊
 let YEAR=EXAMSEL.year(QP.get('year'),YEARS.map(String));            // all = 全部年份
@@ -298,20 +298,20 @@ function qCard(item){
   const showCls=(MODE==='review'||answered[ansKey(item)]!=null)?' show':'';
   return `<div class="card${showCls}" id="${EXAMSEL.cid(item,ONE)}" data-ex="${item.c}-${item.y}">
     <div class="qhead"><span class="qno">第 ${item.no} 題</span>
-      <span class="chip ${cls}">${item.type}</span><span class="chip c-t">${item.topic}</span>
-      <span class="stars" title="重要度/出現頻率">${stars(item.star)}</span>${FAV.btn('en',qref(item))}${ONE?'':`<span class="src">${CNAME[item.c]}${item.y}-${item.no}</span>`}</div>
+      <span class="chip ${cls}">${item.type}</span>${item.topic?`<span class="chip c-t">${item.topic}</span>`:''}
+      <span class="stars"${item.star!=null?' title="重要度/出現頻率"':''}>${item.star!=null?stars(item.star):''}</span>${FAV.btn('en',qref(item))}${ONE?'':`<span class="src">${CNAME[item.c]}${item.y}-${item.no}</span>`}</div>
     <div class="stem">${stem} ${sayBtn(rawStem)}</div>
     <div class="opts">${item.opts.map((o,i)=>optBtn(item,i,o)).join('')}</div>
     <div class="reveal fold">
-      <div class="lbl">整句中譯</div><div class="zh">${item.zh}</div>
+      ${item.zh?`<div class="lbl">整句中譯</div><div class="zh">${item.zh}</div>`:''}
       ${SCORE.banner(item)}${SCORE.free(item)?'':`<div class="lbl">正解</div><div class="ana"><b style="color:var(--ok);font-weight:700">${SCORE.acc(item).map(k=>"ABCD"[k]+". "+item.opts[k]).join('<br>')}</b></div>`}
-      ${clueLine(item)}<div class="lbl">解析</div><div class="ana">${hlAna(item.ana,item.opts,SCORE.acc(item),item.stem)}</div>
+      ${clueLine(item)}${item.ana?`<div class="lbl">解析</div><div class="ana">${hlAna(item.ana,item.opts,SCORE.acc(item),item.stem)}</div>`:+item.y<106?'<div class="noana">101–105 年舊題只收官方答案(正解如上),沒有中譯與解析</div>':''}
       ${item.skill?`<div class="box skill"><b class="h">💡 考試技巧</b>${item.skill}</div>`:''}
       ${item.note?`<div class="box note"><b class="h">⚠️ 注意 / 易錯</b>${item.note}</div>`:''}
       ${item.gram?`<div class="box gram"><b class="h">📝 文法 / 句型</b>${item.gram}</div>`:''}
       ${item.real?`<div class="box real"><b class="h">🎧 現場實用 / 口試</b>${item.real}</div>`:''}
-      <div class="lbl">難字 / 片語(附 KK 音標,點 🔊 聽發音)</div>
-      <table class="vocab">${vRows(item.vocab)}</table>
+      ${(item.vocab&&item.vocab.length)?`<div class="lbl">難字 / 片語(附 KK 音標,點 🔊 聽發音)</div>
+      <table class="vocab">${vRows(item.vocab)}</table>`:''}
       ${NOTE.box('en',qref(item))}
     </div></div>`;
 }
@@ -324,11 +324,11 @@ function clueLine(item){
 /* 閱讀文章錨點:單一份卷 #p76 / 多份卷 #pg109-76(76 = 這篇的第一題),學習中心等處的「導109-76~80」出處連到這裡 */
 function psgId(u){return 'p'+(ONE?'':u.c.charAt(0)+u.y+'-')+u.start;}
 function passageHtml(item,u){
-  const ck=typeof ENCLUE!=='undefined'&&u&&u.c;   /* v348 有線索資料:句子編號 + 🖍 看線索 */
-  return `<div class="passage${ck?' spsg':''}"${u&&u.start?` id="${psgId(u)}"`:''}><div class="lbl">${item.label} ${sayBtn(item.text.join(' '))}</div>`+
+  const ck=typeof ENCLUE!=='undefined'&&u&&u.c&&+u.y>=106;   /* v348 有線索資料:句子編號 + 🖍 看線索(v356 101–105 年文章沒有線索資料,且含 <u> 底線標記) */
+  return `<div class="passage${ck?' spsg':''}"${u&&u.start?` id="${psgId(u)}"`:''}><div class="lbl">${item.label} ${sayBtn(item.text.join(' ').replace(/<[^>]+>/g,'').replace(/_{3}\(\d+\)_{3}/g,'blank'))}</div>`+
     (ck?ENCLUE.psg(u.c+'-'+u.y,item):item.text.map(t=>`<p>${t}</p>`).join(''))+
     (item.real?`<div class="box real"><b class="h">🎧 現場實用 / 口試</b>${item.real}</div>`:'')+
-    `<div class="reveal"><div class="lbl">難字</div><table class="vocab">${vRows(item.vocab)}</table></div></div>`;
+    ((item.vocab&&item.vocab.length)?`<div class="reveal"><div class="lbl">難字</div><table class="vocab">${vRows(item.vocab)}</table></div>`:'')+'</div>';
 }
 
 function render(){

@@ -99,7 +99,7 @@
   .reveal{display:none;margin:12px 0 6px;border-top:1px dashed var(--line);padding-top:10px}
   .card.done .reveal{display:block}
   .lbl{font-weight:700;font-size:.8rem;color:var(--accent);margin:10px 0 4px} .lbl:first-child{margin-top:0}
-  .zh{color:var(--sub);font-size:.94rem} .ana{font-size:.94rem}
+  .zh{color:var(--sub);font-size:.94rem} .ana{font-size:.94rem} .noana{font-size:.82rem;color:var(--sub);margin-top:8px;font-style:italic}
   .ana b.ac,.box b.ac{color:var(--ok)} .ana b.wr,.box b.wr{color:var(--no)}
   .box{border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.9rem}
   .box .h{display:block;margin-bottom:2px;font-size:.82rem}
@@ -347,9 +347,9 @@ function qChips(q){
     if(cfg.subj==='gh')return d?`<span class="chip c-r">${GT[d.t]||'觀光'}</span><span class="chip c-t">${d.tt}</span>`:'<span class="chip c-r">觀光資源概要</span>';
     return d?`<span class="chip c-r">${d.t}</span>${d.tt?`<span class="chip c-t">${d.tt}</span>`:''}`:`<span class="chip c-r">${cfg.subj==='pr2'?'執業法規':'執業實務'}</span>`;}
   const cls=q.type==='字彙'?'c-v':q.type==='對話'?'c-d':'c-r';
-  return `<span class="chip ${cls}">${q.type}</span><span class="chip c-t">${q.topic}</span>`;
+  return `<span class="chip ${cls}">${q.type}</span>${q.topic?`<span class="chip c-t">${q.topic}</span>`:''}`;
 }
-function starsHtml(q){return (isCn()||isJp())?'':`<span class="stars">${stars(q.star)}</span>`;}
+function starsHtml(q){return (isCn()||isJp()||q.star==null)?'':`<span class="stars">${stars(q.star)}</span>`;}   // v356 英語 101–105 年舊題沒有星等
 function revealHtml(q){
   if(isJp()){
     const d=ghData(q);
@@ -377,9 +377,9 @@ function revealHtml(q){
     h+=`<a class="revlink" href="${rev}?cert=${q.c}&year=${q.y}">🔍 看原卷複習</a>`;
     return h;
   }
-  return `<div class="lbl">整句中譯</div><div class="zh">${q.zh}</div>
+  return `${q.zh?`<div class="lbl">整句中譯</div><div class="zh">${q.zh}</div>`:''}
         ${SCORE.banner(q)}${SCORE.free(q)?'':`<div class="lbl">正解</div><div class="ana"><b style="color:var(--ok);font-weight:700">${SCORE.acc(q).map(k=>"ABCD"[k]+". "+q.opts[k]).join('<br>')}</b></div>`}
-        <div class="lbl">解析</div><div class="ana">${hlAna(q.ana,q.opts,SCORE.acc(q),q.stem)}</div>
+        ${q.ana?`<div class="lbl">解析</div><div class="ana">${hlAna(q.ana,q.opts,SCORE.acc(q),q.stem)}</div>`:+q.y<106?'<div class="noana">101–105 年舊題只收官方答案(正解如上),沒有中譯與解析</div>':''}
         ${q.skill?`<div class="box skill"><b class="h">💡 考試技巧</b>${q.skill}</div>`:''}
         ${q.note?`<div class="box note"><b class="h">⚠️ 注意 / 易錯</b>${q.note}</div>`:''}
         ${q.gram?`<div class="box gram"><b class="h">📝 文法 / 句型</b>${q.gram}</div>`:''}
@@ -456,13 +456,13 @@ function pool(){
   return (isCn()&&cfg.mode!=='whole'&&cfg.stale!=='keep')?p.filter(q=>!isOld(q)):p;
 }
 /* v352 中文三科「全部年份」只抽 106 年起(已逐題對照現行規定、有解析);101–105 年舊題要練請選單一年份或整卷模擬
-   v355 外語日語同樣(101–105 年只有官方答案,沒有中譯與解析) */
+   v355 外語日語同樣(101–105 年只有官方答案,沒有中譯與解析);v356 外語英語同樣 */
 const CN_FROM=106;
-function cnOk(q){return !(isCn()||isJp())||cfg.year!=='all'||+q.y>=CN_FROM;}
+function cnOk(q){return cfg.year!=='all'||+q.y>=CN_FROM;}   // 中文三科、日語、英語都一樣
 function poolBase(){
   if(isCn()||isJp())return curBank().filter(q=>(cfg.cert==='all'||q.c===cfg.cert)&&(cfg.year==='all'||q.y===cfg.year)&&cnOk(q)
     &&(cfg.gtopic==='all'||(ghData(q)&&ghData(q).t===cfg.gtopic)));
-  return enBank().filter(q=>(cfg.cert==='all'||q.c===cfg.cert)&&(cfg.type==='all'||q.type===cfg.type)&&(cfg.year==='all'||q.y===cfg.year));
+  return enBank().filter(q=>(cfg.cert==='all'||q.c===cfg.cert)&&(cfg.type==='all'||q.type===cfg.type)&&(cfg.year==='all'||q.y===cfg.year)&&cnOk(q));
 }
 /* A3 官方時間:官方試卷(106–115 年)每卷考試時間——執業實務 / 執業法規 / 觀光資源概要 1 小時,外語 1 小時 20 分;
    隨機組卷依官方節奏換算(非外語每題 1.2 分鐘、外語每題 1 分鐘) */
@@ -477,7 +477,7 @@ function updAvail(){const n=pool().length, m=cfg.mode==='whole'?n:Math.min(cfg.n
   const lim=cfg.time===-1?' · 限時 '+officialMin(m)+' 分(官方)':'';
   document.getElementById('avail').textContent = (cfg.mode==='whole'
     ? '整卷:'+CNAME[cfg.cert]+' '+cfg.year+' 年共 '+n+' 題 · 依題號順序作答 · 交卷後看及格判定(60%)'
-    : '符合條件題數:'+n+' 題'+((isCn()||isJp())&&cfg.year==='all'?'(全部年份只抽 106–115 年;101–105 年舊題請選年份)':'')+oldTxt+(isCn()&&cfg.pick==='trend'?',依出題趨勢抽 '+m+' 題(近 3 年考得多的主題題數多、升溫主題加權)':',將隨機抽 '+m+' 題'))+(cfg.mode==='whole'?oldTxt:'')+lim;}
+    : '符合條件題數:'+n+' 題'+(cfg.year==='all'?'(全部年份只抽 106–115 年;101–105 年舊題請選年份)':'')+oldTxt+(isCn()&&cfg.pick==='trend'?',依出題趨勢抽 '+m+' 題(近 3 年考得多的主題題數多、升溫主題加權)':',將隨機抽 '+m+' 題'))+(cfg.mode==='whole'?oldTxt:'')+lim;}
 
 /* ===== 作答 ===== */
 let paper=[],picks={},timerId=null,remain=0,warned5=false;
@@ -614,7 +614,7 @@ function submit(forced){
     else if(cfg.subj==='pr'){const gd=ghData(q);tp=gd&&gd.t?('執業實務·'+gd.t):'執業實務';ty='執業實務';}
     else if(cfg.subj==='pr2'){const gd=ghData(q);tp=gd&&gd.t?('執業法規·'+gd.t):'執業法規';ty='執業法規';}
     else if(cfg.subj==='jp'){const gd=ghData(q);tp=gd&&gd.t?('外語日語·'+gd.t):'外語日語';ty='外語日語';}
-    else{tp=q.topic;ty=q.type;}
+    else{tp=q.topic||'英語 101–105 年舊題';ty=q.type;}   // v356 舊題沒有考點分類
     (byTopic[tp]=byTopic[tp]||{ok:0,n:0}).n++;if(ok)byTopic[tp].ok++;
     (byType[ty]=byType[ty]||{ok:0,n:0}).n++;if(ok)byType[ty].ok++;
     if(ok)correct++;else{wrong.push(qi);if(p!=null){cfg.subj==='gh'?wbghAdd(q,p):cfg.subj==='pr'?wbprAdd(q,p):cfg.subj==='pr2'?wbpr2Add(q,p):cfg.subj==='jp'?wbjpAdd(q,p):wbAdd(q,p);}}  // 有作答且答錯 → 進對應科目錯題本

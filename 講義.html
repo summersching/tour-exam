@@ -843,7 +843,7 @@ function withRead(d){
   return ENRP.then(() => {
     if (d.readOk || !window.ENREAD) return d;
     const rs = ENREAD.list().filter(q => !d.map[PRACTICE.key(q)]);
-    d.bank = d.bank.concat(rs); rs.forEach(q => { d.map[PRACTICE.key(q)] = q; });
+    d.bank = d.bank.concat(rs.filter(q => +q.y >= PRACTICE.CHECKED_FROM)); rs.forEach(q => { d.map[PRACTICE.key(q)] = q; });   // v356 101–105 年閱讀題只進 map(同 PRACTICE.load 的 bank 只用 106 年起)
     Object.assign(d.ana, PRACTICE.enAna(rs)); d.readOk = true; return d;
   }).catch(() => { ENRP = null; return d; });
 }

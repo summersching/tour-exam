@@ -1,8 +1,8 @@
 /* enread.js — 英語閱讀題(第 71–80 題)單一來源
- * 版本:v121
+ * 版本:v356(101~105 年文章依 from、to 題號範圍分組;106 年起照舊是第 71~80 題)
  * 由 en_review.js(EN_REVIEW)即時組出與 bank.js 同格式的題目物件,另帶 psg(所屬文章)。
  * 不另存一份資料:閱讀題的解析/答案修正只要改 en_review.js,模擬測驗與錯題本自動同步。
- * ENREAD.list()            → 全部閱讀題(200 題)
+ * ENREAD.list()            → 全部閱讀題(106~115 年 200 題 + 101~105 年文章題組;練習類功能只用 106 年起)
  * ENREAD.get(c, y, no)     → 單題(找不到回 null)
  * ENREAD.html(q, opt)      → 文章區塊 HTML;opt.open 預設展開、opt.full 顯示完整標題(含主題)、
  *                            opt.same 與上一題同一篇(收合並標示「文章同上」)、opt.say 附朗讀鈕
@@ -17,8 +17,8 @@
     Object.keys(EN_REVIEW).forEach(function (k) {
       var parts = k.split('-'), c = parts[0], y = parts[1], cur = null;
       (EN_REVIEW[k] || []).forEach(function (x) {
-        if (x.kind === 'passage') { cur = { label: x.label, text: x.text || [], key: k }; return; }
-        if (x.kind !== 'q' || x.no <= 70 || !cur) return;
+        if (x.kind === 'passage') { cur = { label: x.label, text: x.text || [], key: k, from: x.from, to: x.to }; return; }
+        if (x.kind !== 'q' || !cur || (cur.from ? (x.no < cur.from || x.no > cur.to) : x.no <= 70)) return;   // v356 101~105 年:文章題號範圍 from~to
         var q = {
           c: c, y: y, no: x.no, type: '閱讀', topic: x.topic, star: x.star, stem: x.stem, zh: x.zh,
           opts: x.opts, ans: x.ans, ana: x.ana, skill: x.skill || '', note: x.note || '', gram: x.gram || '',

@@ -93,7 +93,7 @@
   .fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
   .reveal{margin:12px 0 8px;border-top:1px dashed var(--line);padding-top:10px}
   .lbl{font-weight:700;font-size:.8rem;color:var(--accent);margin:10px 0 4px;letter-spacing:.03em} .lbl:first-child{margin-top:0}
-  .zh{color:var(--sub);font-size:.95rem} .ana{font-size:.95rem}
+  .zh{color:var(--sub);font-size:.95rem} .ana{font-size:.95rem} .noana{font-size:.82rem;color:var(--sub);margin-top:8px;font-style:italic}
   .ana b.ac{color:var(--ok);font-weight:700} .ana b.wr{color:var(--no);font-weight:700}
   .box{border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.92rem}
   .box .h{display:block;margin-bottom:2px;font-size:.82rem}
@@ -287,18 +287,18 @@ function cardEl(e){
   const el=document.createElement('div');el.className='card'+(mode==='review'?' show':'');
   el.innerHTML=`
     <div class="qhead"><span class="qno">第 ${e.no} 題</span><span class="cbadge ${e.cert||'leader'}">${CNAME[e.cert||'leader']||''}</span><span class="ybadge">${e.y} 年</span>
-      <span class="chip ${cls}">${e.type}</span><span class="chip c-t">${e.topic}</span>
+      <span class="chip ${cls}">${e.type}</span>${e.topic?`<span class="chip c-t">${e.topic}</span>`:''}
       ${e.wrong>1?`<span class="wrongn">答錯 ${e.wrong} 次</span>`:''}${SRS.badge(e)}
-      <span class="stars">${stars(e.star)}</span>
+      <span class="stars">${e.star!=null?stars(e.star):''}</span>
       <button class="del" data-del="${e.id}" title="從錯題本移除">✕ 移除</button></div>
     ${(function(){const r=ENREAD.get(e.cert||'leader',e.y,e.no);return r?ENREAD.html(r,{open:mode!=='review',full:mode==='review',say:true}):'';})()}
     <div class="stem">${stem} ${sayBtn(rawStem)}</div>
     <div class="opts">${e.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="lab">${LAB[i]}</span><span>${splitOpt(o)}</span>${enPhrase(o)?sayBtn(enPhrase(o)):''}<span class="mk"></span></button>`).join('')}</div>
     <div class="fb"></div>
     <div class="reveal fold">
-      <div class="lbl">整句中譯</div><div class="zh">${e.zh}</div>
+      ${e.zh?`<div class="lbl">整句中譯</div><div class="zh">${e.zh}</div>`:''}
       ${SCORE.banner(e)}${SCORE.free(e)?'':`<div class="lbl">正解</div><div class="ana"><b style="color:var(--ok);font-weight:700">${SCORE.acc(e).map(k=>"ABCD"[k]+". "+e.opts[k]).join('<br>')}</b></div>`}
-      <div class="lbl">解析</div><div class="ana">${hlAna(e.ana,e.opts,SCORE.acc(e),e.stem)}</div>
+      ${e.ana?`<div class="lbl">解析</div><div class="ana">${hlAna(e.ana,e.opts,SCORE.acc(e),e.stem)}</div>`:+e.y<106?'<div class="noana">101–105 年舊題只收官方答案(正解如上),沒有中譯與解析</div>':''}
       ${e.skill?`<div class="box skill"><b class="h">💡 考試技巧</b>${e.skill}</div>`:''}
       ${e.note?`<div class="box note"><b class="h">⚠️ 注意 / 易錯</b>${e.note}</div>`:''}
       ${e.gram?`<div class="box gram"><b class="h">📝 文法 / 句型</b>${e.gram}</div>`:''}
