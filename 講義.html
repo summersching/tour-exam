@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>講義</title>
-<!-- 講義 · v351(2026-11-30)
+<!-- 講義 · v357(2026-12-07)
      五科講義閱讀頁:章節目錄(本章考情 · 已讀 · 章末測驗成績)、章節內容(📖 完整閱讀 / ⚡ 快速複習)、口訣總表、圖解與整理卡、易混比較
      內容檔:jy_pr2.js(執業法規)、jy_pr.js(執業實務)、jy_gh.js(觀光資源)、jy_en.js(外語英語)、jy_jp.js(外語日語)
      本章考情與章末測驗即時由題庫計算(practice.js);章末測驗用 miniquiz.js,排除法規已修正題(stale.js)
-     變更履歷:v351 考法拆解的例子加原題按鈕(how_ref.js,用例子全文對照;點了在例子下面展開原題與官方答案,朗讀略過)
+     變更履歷:v357 本節練習「看這節全部 N 題的問與答」每題列出 A~D 選項(正解綠色、其他灰色),上方切換「顯示選項 / 只看正解」(記住選擇,預設顯示選項)
+              v351 考法拆解的例子加原題按鈕(how_ref.js,用例子全文對照;點了在例子下面展開原題與官方答案,朗讀略過)
               v349 圖解可加 note(資料依據,圖下方小字);圖解加 tk 小標(12px 粗體,團體代號拆解用)
               v347 圖解加世界地圖的樣式:三個運輸會議區的陸地顏色、灰色陸地、海、分界虛線、航線與箭頭、城市點與小字
               v343 圖解加航線圖的樣式:虛線框(飛越的國家)、飛機、上下客的綠字、只加油的橘字
@@ -603,6 +604,13 @@
   .sqa-q{font-weight:600}
   .sqa-z{color:var(--sub);font-size:.8rem}
   .sqa-a{color:var(--ok);font-weight:700}
+  /* v357 問與答列出 A~D 選項:正解綠色、其他灰色;「只看正解」時收起選項、只留正解那行 */
+  .sqa-o{font-size:.8rem;color:var(--sub);line-height:1.6;margin:1px 0 2px}
+  .sqa-o>span{display:inline-block;margin-right:12px}
+  .sqa-o .ok{color:var(--ok);font-weight:700}
+  .sqa-tg{margin:0 12px 8px}
+  .sqa.opts .sqa-a:not(.free){display:none}
+  .sqa:not(.opts) .sqa-o{display:none}
   /* v305 考法拆解 */
   .jhow{background:var(--k-purple-bg,#eeedfe);border-radius:14px;padding:12px 14px;margin:12px 0 16px}
   .jhow .mh{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--k-purple,#534ab7);margin:0 0 6px}
@@ -1576,6 +1584,12 @@ function sqHtml(k, items, i){
 }
 /* v304 這節全部題目的問與答:依年份由新到舊,列題目與正解(送分題寫「全部給分」);英語、日語附題目中譯;最多 40 題 */
 const SQA_MAX = 40;
+/* v357 問與答「顯示選項 / 只看正解」:記在 pref_sqa_opts(0 = 只看正解;預設顯示選項),同一頁的每份清單一起切換 */
+function sqaOpts(){ try { return localStorage.getItem('pref_sqa_opts') !== '0'; } catch(e){ return true; } }
+function sqaToggle(on){
+  try { localStorage.setItem('pref_sqa_opts', on ? '1' : '0'); } catch(e){}
+  document.querySelectorAll('.sqa').forEach(d => { d.classList.toggle('opts', on); d.querySelectorAll('[data-sqo]').forEach(b => b.classList.toggle('on', (b.dataset.sqo === '1') === on)); });
+}
 /* v339 閱讀題的問與答依文章分組:每組先放文章(預設收合,點開看全文),再列這篇的題目與正解;沒有文章的題目照舊一張清單 */
 const psgFull = (k, q) => k === 'en' && q.psg && window.ENREAD ? ENREAD.html(q, { open: false, full: true }) : psgOf(k, q);
 function sqaBody(k, xs, li){
@@ -1588,8 +1602,10 @@ function sqAll(k, items){
   const d = CUR && CUR.d, list = items.slice().sort((a, b) => b.q.y - a.q.y || a.q.c.localeCompare(b.q.c) || a.q.no - b.q.no);
   const zh = q => { const z = k === 'en' ? q.zh : k === 'jp' ? ((d && d.ana && d.ana[PRACTICE.key(q)]) || {}).zh : ''; return z ? `<div class="sqa-z">${esc(plainText(String(z)).replace(/<[^>]*>/g, ''))}</div>` : ''; };
   const ans = q => SCORE.free(q) ? (q.sungei === 2 ? '有作答就給分(官方送分)' : '一律給分(官方送分)') : SCORE.acc(q).map(i => 'ABCD'[i] + '. ' + ZW(k, clean(q.opts[i]))).join(' / ');
-  const li = ({ q }) => `<li><span class="sqa-y">${PRACTICE.CNAME[q.c] || ''} ${q.y}-${q.no}</span><div class="sqa-q">${ZW(k, clean(q.stem))}</div>${zh(q)}<div class="sqa-a">${ans(q)}</div></li>`;
-  return `<details class="sqa"><summary>看這節全部 ${items.length} 題的問與答</summary>${sqaBody(k, list.slice(0, SQA_MAX), li)}` +
+  const O = window.OPTIMG, opt = q => (SCORE.free(q) || !q.opts) ? '' : `<div class="sqa-o">${q.opts.map((o, i) => `<span${SCORE.acc(q).includes(i) ? ' class="ok"' : ''}>${'ABCD'[i]}. ${O && O.html ? (O.html(q, i) || '') : ''}${ZW(k, clean(o))}</span>`).join('')}</div>`;   // v357 列出 A~D 選項,正解綠色
+  const li = ({ q }) => `<li><span class="sqa-y">${PRACTICE.CNAME[q.c] || ''} ${q.y}-${q.no}</span><div class="sqa-q">${ZW(k, clean(q.stem))}</div>${zh(q)}${opt(q)}<div class="sqa-a${SCORE.free(q) ? ' free' : ''}">${ans(q)}</div></li>`;
+  const on = sqaOpts();
+  return `<details class="sqa${on ? ' opts' : ''}"><summary>看這節全部 ${items.length} 題的問與答</summary>` + `<div class="sqa-tg"><span class="segc"><button type="button" class="chip2${on ? ' on' : ''}" data-sqo="1">顯示選項</button><button type="button" class="chip2${on ? '' : ' on'}" data-sqo="0">只看正解</button></span></div>` + `${sqaBody(k, list.slice(0, SQA_MAX), li)}` +
     (list.length > SQA_MAX ? `<p class="sq-more">只列最近的 ${SQA_MAX} 題,其他 ${list.length - SQA_MAX} 題可以用章末的「本章全部題目」練</p>` : '') + '</details>';
 }
 function sqAnswer(btn){
@@ -1855,6 +1871,7 @@ function openX(k, key, src, keep){
 }
 
 $('app').addEventListener('click', e=>{
+  const sqo = e.target.closest('[data-sqo]'); if (sqo){ sqaToggle(sqo.dataset.sqo === '1'); return; }   // v357 問與答:顯示選項 / 只看正解
   const qr = e.target.closest('.qref'); if (qr){ qrefToggle(qr); return; }   // v351 考法拆解例子的原題
   if (e.target.closest('.hidez')){ const pk = e.target.closest('.vz, .szh, .oz, .sqa-z, .zhr'); if (pk && !pk.classList.contains('peek')){ pk.classList.add('peek'); return; } }   // v341 遮住中文的區塊:點一下模糊的地方只看那一段
   const dcb = e.target.closest('[data-dcl]'); if (dcb){ const on = dcb.closest('.jdemo').classList.toggle('clue'); dcb.classList.toggle('on', on); dcb.textContent = on ? '🖍 收起線索' : '🖍 看線索'; return; }   // v341 示範短文看線索

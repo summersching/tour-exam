@@ -1,4 +1,4 @@
-/* ui.css — 全站共用樣式(配色、頁首、篩選列)· v352(2026-12-01)
+/* ui.css — 全站共用樣式(配色、頁首、篩選列)· v357(2026-12-07)
    ------------------------------------------------------------------
    設計方向(A+B):暖米色底 + 深青綠主色,像紙本、安靜好讀;功能或分類各有自己的顏色(工具圖示底色),方便分辨。
    用法:每一頁在 </head> 前面加 <link rel="stylesheet" href="ui.css">(要放在頁面自己的 <style> 後面,才蓋得過各頁舊的設定)。
@@ -14,8 +14,12 @@
      header .home/.hubl 返回連結(小字 + 線條箭頭)
      .chip2.on          篩選小按鈕選中時用主色
      #fCert             「證照」篩選是分段切換(領隊 / 導遊 / 全部)
+     .fbar .segc .hs    統一的篩選列(實務工具箱、考點速記、條文反查、歷屆試題):小標籤 + 一排小按鈕、分段切換、手機一排左右滑
+     .tools2 .howto     篩選列下面的工具列與「ⓘ 怎麼用」(說明收成一行)
      頁首下方的列       切換列、篩選列、作答列(.bar .tabs .certbar .toolbar .nav .kbar)和頁面同底色,列裡的輸入框白底
-   變更履歷:v352 複習頁、錯題本的「年份」「考點」「題型」篩選在手機上改一排、可左右滑(同學習中心;中文三科 101~115 年 15 屆,
+   變更履歷:v357 篩選列統一:實務工具箱、考點速記、條文反查、歷屆試題改用 .fbar(同複習頁的小標籤 + 一排小按鈕、分段切換、題數 + 收起篩選),
+             說明框收進「ⓘ 怎麼用」;原本各頁的大按鈕、換行好幾排的選項佔掉大半個手機畫面
+             v352 複習頁、錯題本的「年份」「考點」「題型」篩選在手機上改一排、可左右滑(同學習中心;中文三科 101~115 年 15 屆,
              換行會讓黏頂篩選列佔掉大半個手機畫面;選中的晶片由 examsel.js 捲進畫面)
              v350 .psg .psgt.spsg:日文詳解的讀解文章套用看線索、句子編號,沿用讀解文章原本的外框;線索顏色加 fill(填空,紫)、yomi(讀音,青);中文攻略卡的線索顏色 subj(藍)、term/zone(青)、amt/exc(橘)、pen/ban(紅)
              v348 .passage.spsg:英語詳解的歷屆閱讀文章套用看線索、句子編號,沿用文章原本的外框與底色
@@ -78,6 +82,41 @@ header .home:hover,header .hubl:hover,header .home:focus-visible,header .hubl:fo
   .rowf>#fYear::-webkit-scrollbar,.rowf>#fTopic::-webkit-scrollbar,.rowf>#fType::-webkit-scrollbar{display:none}
   .rowf>#fYear>*,.rowf>#fTopic>*,.rowf>#fType>*{flex:0 0 auto;margin:0;white-space:nowrap}
 }
+
+/* v357 統一的篩選列(實務工具箱、考點速記、條文反查、歷屆試題;樣式同複習頁):左邊小標籤 + 一排小按鈕(.rowf .lb .chip2);
+   兩三個選項用分段切換(.segc,同 #fCert);最下面一行是題數(#cnt),prefs.js 自動加「收起篩選」;手機上 .hs 一排可左右滑 */
+body>.bar.fbar{position:sticky;top:0;z-index:6}
+.fbar .wrap{padding:9px 16px}
+.fbar .rowf{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:3px 0}
+.fbar .rowf .lb,.mrow .lb{font-size:.76rem;color:var(--sub);font-weight:700;margin-right:2px;min-width:30px}
+.fbar .chip2,.segc .chip2{border:1.4px solid var(--line);background:var(--card);color:var(--ink);padding:4px 12px;border-radius:999px;cursor:pointer;
+  font-size:.82rem;font-family:inherit;font-weight:600;line-height:1.5}
+.fbar .chip2:hover{border-color:var(--sub)}
+.fbar .chip2.on{background:var(--ui-fill);border-color:var(--ui-fill);color:#fff}
+.fbar .chip2:disabled{opacity:.45;cursor:not-allowed}
+.fbar #q{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;
+  font-size:.9rem;font-family:inherit;margin:4px 0 0}
+.fbar .cnt{font-size:.78rem;color:var(--sub);padding:10px 0 0}
+.segc{display:inline-flex;gap:2px;padding:3px;background:var(--ui-seg);border:1px solid var(--line);border-radius:11px;vertical-align:middle;max-width:100%}
+.segc .chip2{border:0;background:transparent;color:var(--sub);border-radius:8px;padding:4px 14px;margin:0}
+.segc .chip2:hover{color:var(--ink)}
+.segc .chip2.on{background:var(--card);color:var(--ink);box-shadow:var(--ui-shadow);font-weight:700}
+.mrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+@media (max-width:600px){
+  .rowf>.hs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;flex:1 1 0;min-width:0;padding:1px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .rowf>.hs::-webkit-scrollbar{display:none}
+  .rowf>.hs>*{flex:0 0 auto;margin:0;white-space:nowrap}
+  .segc .chip2{padding:4px 10px}
+}
+/* 工具列:頁面自己的按鈕(遮住重點等)+ 右邊「ⓘ 怎麼用」;說明收成一行,點了才展開(展開時整行寬) */
+.tools2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}
+details.howto{margin:0 0 0 auto}
+details.howto[open]{flex:1 1 100%;margin:0}
+details.howto>summary{cursor:pointer;list-style:none;font-size:.8rem;font-weight:700;color:var(--sub);display:inline-flex;align-items:center;gap:6px;padding:4px 0}
+details.howto>summary::-webkit-details-marker{display:none}
+details.howto>summary::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 2px 3px;transition:transform .2s}
+details.howto[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+details.howto>.tip{margin-top:6px}
 
 /* 頁首下方的切換列、篩選列、作答列:和頁面同底色(不再是整條白色橫帶),平常不顯示分隔線;
    黏在頂端、蓋住下方內容時(prefs.js 加 is-stuck)才出現細線與淡陰影 */

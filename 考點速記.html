@@ -37,15 +37,6 @@
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;
     text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
   .bar{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-  .subbar{display:flex;gap:8px;padding:10px 0 4px}
-  .sbtn{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:9px 8px;
-    border-radius:999px;cursor:pointer;font-size:.92rem;font-weight:700;font-family:inherit}
-  .sbtn:hover{border-color:var(--sub)}
-  .sbtn.on{background:var(--sel);color:#fff;border-color:var(--sel)}
-  .srow{padding:4px 0 10px}
-  #q{width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
-    padding:9px 13px;border-radius:12px;font-size:.9rem;font-family:inherit}
-  .cnt{font-size:.75rem;color:var(--sub);padding:6px 2px 0}
   .grp{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 0;box-shadow:var(--shadow);overflow:hidden}
   .grp>summary{cursor:pointer;font-weight:800;font-size:1.04rem;padding:14px 16px;list-style:none;display:flex;align-items:center;gap:9px}
   .grp>summary::-webkit-details-marker{display:none}
@@ -72,10 +63,7 @@
   a.qs{display:inline-block;font-size:.68rem;font-weight:700;text-decoration:none;padding:0 6px;border-radius:6px;margin-left:4px;line-height:1.7;white-space:nowrap;vertical-align:1px}
   a.qs.l{background:var(--chipbg);color:var(--chipk)} a.qs.g{background:var(--gbg);color:var(--gk)}
   .qmore{font-size:.68rem;color:var(--sub);margin-left:4px;white-space:nowrap}
-  .orow{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:0 0 4px}
-  .ochip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font-size:.84rem;font-weight:700;cursor:pointer;font-family:inherit}
-  .ochip.on{background:var(--sel);border-color:var(--sel);color:#fff}
-  .mbtn{margin-left:auto;border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:5px 11px;cursor:pointer;font-family:inherit;font-size:.82rem}
+  .mbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:5px 11px;cursor:pointer;font-family:inherit;font-size:.82rem}
   .mbtn.on{background:var(--sel);color:#fff}
 </style>
 <link rel="manifest" href="manifest.json">
@@ -95,20 +83,16 @@
   <p>觀光資源概要、執業實務、執業法規考過 3 次以上的考點,每個一句話重點</p>
 </div></header>
 
-<div class="bar"><div class="wrap">
-  <div class="subbar">
-    <button class="sbtn on" data-s="gh">🗺️ 觀光資源概要</button>
-    <button class="sbtn" data-s="pr">🚩 執業實務</button>
-    <button class="sbtn" data-s="pr2">⚖️ 執業法規</button>
-  </div>
-  <div class="srow"><input id="q" placeholder="搜尋考點關鍵字…(如 慢城、CPR、履約保證、護照)"></div>
-  <div class="orow"><button class="ochip" type="button" data-r="all">全部年度</button><button class="ochip" type="button" data-r="recent">近 3 年考過</button>
-    <button class="mbtn" type="button" id="maskBtn">🙈 遮住重點</button><button class="mbtn" type="button" id="resetBtn" hidden>↺</button></div>
+<div class="bar fbar"><div class="wrap">
+  <div class="rowf"><span class="lb">科目</span><span class="segc subbar"><button class="chip2 sbtn on" type="button" data-s="gh">觀光資源概要</button><button class="chip2 sbtn" type="button" data-s="pr">執業實務</button><button class="chip2 sbtn" type="button" data-s="pr2">執業法規</button></span></div>
+  <div class="rowf orow"><span class="lb">範圍</span><span class="hs"><button class="chip2 ochip" type="button" data-r="all">全部</button><button class="chip2 ochip" type="button" data-r="recent">近 3 年考過</button></span></div>
+  <input id="q" placeholder="搜尋考點關鍵字…(如 慢城、CPR、履約保證、護照)">
   <div class="cnt" id="cnt"></div>
 </div></div>
 
 <div class="wrap">
-  <div class="tip">💡 依「大類 → 細類」按<b>考試頻率</b>排序,數字=考過次數。點大類展開,右側越紅的越常考,優先背。每條後面的「領 / 導 年-題號」可點,跳回原題看完整解析。<br>🙈「遮住重點」會蓋住「=」後面的答案(沒有「=」的蓋數字),點一下看答案;「近 3 年考過」只列最近三屆出現過的重點。</div>
+  <div class="tools2"><button class="mbtn" type="button" id="maskBtn">🙈 遮住重點</button><button class="mbtn" type="button" id="resetBtn" hidden>↺</button>
+    <details class="howto"><summary>ⓘ 怎麼用</summary><div class="tip">💡 依「大類 → 細類」按<b>考試頻率</b>排序,數字=考過次數。點大類展開,右側越紅的越常考,優先背。每條後面的「領 / 導 年-題號」可點,跳回原題看完整解析。<br>🙈「遮住重點」會蓋住「=」後面的答案(沒有「=」的蓋數字),點一下看答案;「近 3 年考過」只列最近三屆出現過的重點。</div></details></div>
   <div id="app"></div>
 </div>
 

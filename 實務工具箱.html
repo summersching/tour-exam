@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>實務工具箱</title>
-<!-- 實務工具箱 · v319(2026-11-23)
+<!-- 實務工具箱 · v357(2026-12-07)
      執業實務四大工具題:急救 SOP 卡、時差計算練習(即時出題)、航空 / 旅遊代碼速查與測驗、國際禮儀圖解。
      內容依歷屆官方答案整理(資料在 toolbox_data.js),急救依衛生福利部 2021 年民眾版心肺復甦術參考指引。
-     變更履歷:v319 分頁按鈕列的左右邊界對齊下方內容(列改成米色底後,延伸到畫面兩側的按鈕看起來比內容寬)
+     變更履歷:v357 篩選列統一(同複習頁):四個工具改分段切換,代碼的類別、搜尋放進篩選列(只在代碼分頁顯示,可收起),練習方式改分段切換
+               v319 分頁按鈕列的左右邊界對齊下方內容(列改成米色底後,延伸到畫面兩側的按鈕看起來比內容寬)
                v128 初版 -->
 <style>
   :root{
@@ -43,10 +44,6 @@
   header h1{margin:0 0 4px;font-size:1.3rem;padding-right:70px} header p{margin:0;opacity:.9;font-size:.8rem}
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;
     text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
-  .tabs{display:flex;gap:6px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow);padding:10px max(16px,calc((100% - 780px) / 2 + 16px));overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:6}
-  .tabs::-webkit-scrollbar{display:none}
-  .tab{flex:1 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:999px;font-weight:800;font-size:.9rem;cursor:pointer;font-family:inherit}
-  .tab.on{background:var(--sel);border-color:var(--sel);color:#fff}
   .pane{display:none} .pane.on{display:block}
   .tip{font-size:.78rem;color:var(--sub);background:var(--soft);border-radius:10px;padding:10px 12px;margin:14px 0 4px}
   .tip b{color:var(--ink)}
@@ -94,7 +91,7 @@
   table.cd td:first-child{font-weight:800;color:var(--sel);white-space:nowrap;font-family:Consolas,"Segoe UI",monospace;width:8.5em}
   .cdh{font-weight:800;font-size:.86rem;color:var(--sub);margin:14px 0 4px}
   .basis{font-size:.72rem;color:var(--sub);margin:16px 2px}
-  @media print{.tabs,.home,.qzb,.tools,.gq{display:none!important}.pane{display:block!important}.card{break-inside:avoid;box-shadow:none}}
+  @media print{.fbar,.home,.qzb,.tools,.mrow,.gq{display:none!important}.pane{display:block!important}.card{break-inside:avoid;box-shadow:none}}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -118,12 +115,12 @@
   <h1>實務工具箱</h1>
   <p>急救步驟、時差計算、航空代碼與國際禮儀圖解,都是執業實務年年必考的題目</p>
 </div></header>
-<nav class="tabs" id="tabs">
-  <button class="tab" type="button" data-t="aid">🚑 急救</button>
-  <button class="tab" type="button" data-t="tz">🕐 時差</button>
-  <button class="tab" type="button" data-t="code">✈️ 代碼</button>
-  <button class="tab" type="button" data-t="etiq">🍽️ 禮儀</button>
-</nav>
+<div class="bar fbar" id="tabs"><div class="wrap">
+  <div class="rowf"><span class="lb">工具</span><span class="segc"><button class="chip2 tab" type="button" data-t="aid">🚑 急救</button><button class="chip2 tab" type="button" data-t="tz">🕐 時差</button><button class="chip2 tab" type="button" data-t="code">✈️ 代碼</button><button class="chip2 tab" type="button" data-t="etiq">🍽️ 禮儀</button></span></div>
+  <div class="rowf" id="codeRow"><span class="lb">類別</span><span class="hs" id="codeCats"></span></div>
+  <input id="q" placeholder="搜尋代碼或中文(如 KSML、羽田、候補)" aria-label="搜尋代碼">
+  <div class="cnt" id="cnt"></div>
+</div></div>
 <div class="wrap">
   <section class="pane" id="p-aid">
     <div class="tip nomask">🚑 依<b>衛生福利部 2021 年「民眾版心肺復甦術參考指引」</b>與歷屆官方答案整理。考試以題目情境為準;真的遇到狀況請立即撥 <b>119</b>(國外撥當地急救電話)。</div>
@@ -133,15 +130,13 @@
   </section>
   <section class="pane" id="p-tz">
     <div class="tip">🕐 <b>口訣</b>:當地時間 = 已知時間 +(當地 UTC − 已知地 UTC)。往東時間較快、往西較慢;經度每 15° 差 1 小時。<b>飛行時間</b> = 把抵達時間換回出發地時間,再減出發時間。臺灣是 <b>UTC+8</b>,不實施夏令時間;夏令時間時鐘撥快 1 小時(美國 3 月第 2 個週日至 11 月第 1 個週日;歐洲 3 月最後一個週日至 10 月最後一個週日;南半球澳洲、紐西蘭約 10 月至隔年 4 月)。</div>
-    <div class="row" id="tzMode"></div>
+    <div class="mrow"><span class="lb">練習</span><span class="segc" id="tzMode"></span></div>
     <div class="gq" id="tzQ"></div>
     <details class="card"><summary><span class="ci">🌍</span><span class="ct">城市時區表</span></summary><div class="cb" id="tzTable"></div></details>
     <button class="qzb" type="button" data-quiz="tz">📝 歷屆時差、時區題</button>
   </section>
   <section class="pane" id="p-code">
-    <div class="row" id="codeCats"></div>
-    <div class="tools"><input id="q" placeholder="搜尋代碼或中文(如 KSML、羽田、候補)" aria-label="搜尋代碼"></div>
-    <div class="row" id="codeMode"></div>
+    <div class="mrow"><span class="lb">測驗</span><span class="segc" id="codeMode"></span></div>
     <div class="gq" id="codeQ"></div>
     <div id="codeList"></div>
     <button class="qzb" type="button" data-quiz="code">📝 票務題庫測驗(抽 10 題)</button>
@@ -176,6 +171,8 @@ function showTab(t){
   TAB = t; try { localStorage.setItem('pref_tb_tab', t); } catch(e){}
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.t===t));
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on', p.id==='p-'+t));
+  $('codeRow').style.display = t==='code' ? '' : 'none'; $('q').style.display = t==='code' ? '' : 'none';   // v357 代碼的類別、搜尋在篩選列裡,只在代碼分頁顯示
+  setCnt();
   if (t==='tz' && !$('tzQ').innerHTML) tzNext();
   if (t==='code' && !$('codeQ').innerHTML) codeNext();
 }
@@ -324,9 +321,9 @@ function tzMake(){
     explain:`① 先用${A.n}時間算:${clock(t0)} + ${dur(fly)} = ${hm(t0+fly)}(${A.n}時間)<br>② ${diffText(A,B)} → ${hm(t0+fly)} ${d>=0?'+':'−'} ${dur(Math.abs(d))} = <b>${c}</b>` };
 }
 function tzNext(){ genQuiz($('tzQ'), tzMake, tzTally); }
-$('tzMode').innerHTML = TZM.map(([v,l])=>`<button class="chip${v===tzMode?' on':''}" type="button" data-v="${v}">${l}</button>`).join('');
-$('tzMode').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(!b) return; tzMode=b.dataset.v;
-  $('tzMode').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===b)); tzNext(); });
+$('tzMode').innerHTML = TZM.map(([v,l])=>`<button class="chip2${v===tzMode?' on':''}" type="button" data-v="${v}">${l}</button>`).join('');
+$('tzMode').addEventListener('click', e=>{ const b=e.target.closest('.chip2'); if(!b) return; tzMode=b.dataset.v;
+  $('tzMode').querySelectorAll('.chip2').forEach(x=>x.classList.toggle('on', x===b)); tzNext(); });
 $('tzTable').innerHTML = `<table class="tz"><tr><th>城市</th><th>標準時間</th><th>夏令時間</th><th>與臺北</th></tr>`+
   T.TZ.map(([n,o,ds])=>`<tr><td>${n}</td><td>${utc(o)}</td><td>${ds==null?'—':utc(ds)}</td><td>${o===8?'—':(o>8?'快 ':'慢 ')+dur(Math.abs(o-8)*60).replace(' 0 分','')}</td></tr>`).join('')+`</table>
   <div class="tz" style="font-size:.78rem;color:var(--sub)">美國本土分 4 個時區;中國全境統一使用 UTC+8;國際換日線大致沿 180° 經線、有偏折。</div>`;
@@ -334,17 +331,29 @@ $('tzTable').innerHTML = `<table class="tz"><tr><th>城市</th><th>標準時間<
 /* ===== 代碼 ===== */
 const CATS = Object.keys(T.CODES);
 let codeCat = '__ALL__', codeDir = 'c2m'; const codeTally = { ok:0, ng:0 };
+let CODE_N = 0;
+/* v357 篩選列最下面一行:目前工具的內容(收起篩選後只剩這一行;開頭和選中的工具同名,收起時不重複) */
+function setCnt(){
+  const el = $('cnt'); if (!el) return;
+  el.textContent = TAB==='aid' ? '🚑 急救 · ' + T.AID.length + ' 張重點卡'
+    : TAB==='tz' ? '🕐 時差 · 計算練習 + ' + T.TZ.length + ' 個城市時區'
+    : TAB==='etiq' ? '🍽️ 禮儀 · ' + T.ETIQ.length + ' 張重點卡'
+    : '✈️ 代碼 · ' + (codeCat==='__ALL__' ? '全部類別' : codeCat) + ' · ' + CODE_N + ' 個代碼';
+}
 function codePool(){ return codeCat==='__ALL__' ? CATS.flatMap(c=>T.CODES[c].map(x=>[x[0],x[1],c])) : T.CODES[codeCat].map(x=>[x[0],x[1],codeCat]); }
 function renderCodes(){
-  $('codeCats').innerHTML = [['__ALL__','全部']].concat(CATS.map(c=>[c,c])).map(([v,l])=>`<button class="chip${v===codeCat?' on':''}" type="button" data-v="${esc(v)}">${esc(l)}</button>`).join('');
-  $('codeMode').innerHTML = [['c2m','看代碼選意思'],['m2c','看意思選代碼']].map(([v,l])=>`<button class="chip${v===codeDir?' on':''}" type="button" data-v="${v}">🎯 ${l}</button>`).join('');
+  $('codeCats').innerHTML = [['__ALL__','全部']].concat(CATS.map(c=>[c,c])).map(([v,l])=>`<button class="chip2${v===codeCat?' on':''}" type="button" data-v="${esc(v)}">${esc(l)}</button>`).join('');
+  $('codeMode').innerHTML = [['c2m','看代碼選意思'],['m2c','看意思選代碼']].map(([v,l])=>`<button class="chip2${v===codeDir?' on':''}" type="button" data-v="${v}">${l}</button>`).join('');
   const kw = $('q').value.trim().toLowerCase();
   const cats = codeCat==='__ALL__' ? CATS : [codeCat];
+  let n = 0;
   $('codeList').innerHTML = cats.map(c=>{
     const rows = T.CODES[c].filter(([k,v])=>!kw || (k+' '+v).toLowerCase().includes(kw));
     if (!rows.length) return '';
+    n += rows.length;
     return `<div class="cdh">${esc(c)} · ${rows.length}</div><table class="cd">${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`;
   }).join('') || '<div class="tip">找不到相關代碼</div>';
+  CODE_N = n; setCnt();
 }
 function codeMake(){
   const pool = codePool(), it = pool[rnd(pool.length)];
@@ -358,8 +367,8 @@ function codeMake(){
   return { tag:it[2], prompt:`「${esc(it[1])}」的代碼是?`, opts:sh, ans:sh.indexOf(it[0]), explain:`${esc(it[1])} = <b>${esc(it[0])}</b>` };
 }
 function codeNext(){ genQuiz($('codeQ'), codeMake, codeTally); }
-$('codeCats').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(!b) return; codeCat=b.dataset.v; renderCodes(); codeNext(); });
-$('codeMode').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(!b) return; codeDir=b.dataset.v; renderCodes(); codeNext(); });
+$('codeCats').addEventListener('click', e=>{ const b=e.target.closest('.chip2'); if(!b) return; codeCat=b.dataset.v; renderCodes(); codeNext(); });
+$('codeMode').addEventListener('click', e=>{ const b=e.target.closest('.chip2'); if(!b) return; codeDir=b.dataset.v; renderCodes(); codeNext(); });
 let tmr; $('q').addEventListener('input', ()=>{ clearTimeout(tmr); tmr=setTimeout(renderCodes,180); });
 renderCodes();
 

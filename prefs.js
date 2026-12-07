@@ -6,7 +6,8 @@
         - 主題:html[data-theme=light|dark];auto 則移除屬性,回到系統 @media
         - 字級:設 html 的 font-size(全站 rem 依此縮放)
      2) DOM 就緒後注入「Aa」鈕 + 設定小面板:放在頁首右上角(v352;沒有頁首的頁面才浮在右下角)
-     3) 複習頁、錯題本的篩選列(body>.bar 裡有 .rowf)加「收起篩選」(v352;記在 pref_filter_fold)
+     3) 複習頁、錯題本的篩選列(body>.bar 裡有 .rowf)加「收起篩選」(v352;記在 pref_filter_fold;v357 起實務工具箱、考點速記、條文反查、歷屆試題也是)
+     4) 篩選列一排可左右滑的選項(.rowf>.hs):選中的那個自動捲進看得到的地方(v357)
    儲存:localStorage
      pref_theme      auto | light | dark
      pref_fontscale  15px | 16px | 18px | 20px(未設=瀏覽器預設16px)
@@ -15,6 +16,7 @@
    需搭配:各頁深色區塊已改寫為
      @media(...dark){:root:not([data-theme="light"]){…}}  +  :root[data-theme="dark"]{…}
    變更履歷:
+     v357 (2026-12-07) 篩選列一排左右滑的選項(.rowf>.hs)選中的自動捲進畫面;收起篩選也用在實務工具箱、考點速記、條文反查、歷屆試題
      v352 (2026-12-01) 「Aa」改放頁首右上角(跟著頁首捲走,不再浮在右下角蓋住內容);複習頁、錯題本的篩選列可以「收起篩選」,收起後只剩一行
      v325 (2026-11-24) 頁首下方的切換列、篩選列黏在頂端時加 is-stuck(ui.css 依此顯示細線與淡陰影)
      v1 (2026-09-29) 初版
@@ -186,7 +188,19 @@
       set(LS.get('pref_filter_fold')==='1');
     });
   }
-  function ready(){ inject(); markStuck(); foldBars(); }
+  /* v357 篩選列一排可左右滑的選項(.rowf>.hs):選中的那個捲進看得到的地方(內容換掉、選項改變時也會) */
+  function hsShow(){
+    Array.prototype.forEach.call(document.querySelectorAll('.rowf>.hs'),function(el){
+      function f(){
+        var on=el.querySelector('.on'); if(!on||el.scrollWidth<=el.clientWidth)return;
+        var l=on.offsetLeft-el.offsetLeft, r=l+on.offsetWidth;
+        if(l<el.scrollLeft)el.scrollLeft=Math.max(0,l-8); else if(r>el.scrollLeft+el.clientWidth)el.scrollLeft=r-el.clientWidth+8;
+      }
+      f();
+      if('MutationObserver' in window)new MutationObserver(f).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+    });
+  }
+  function ready(){ inject(); markStuck(); foldBars(); hsShow(); }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);
   else ready();
 })();

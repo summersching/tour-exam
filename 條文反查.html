@@ -44,15 +44,6 @@
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;
     text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
   .bar{background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-  .row{display:flex;flex-wrap:wrap;gap:7px;padding:8px 0 0}
-  .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 13px;border-radius:999px;
-    font-size:.86rem;font-weight:700;cursor:pointer;font-family:inherit}
-  .chip:hover{border-color:var(--sub)} .chip.on{background:var(--sel);border-color:var(--sel);color:#fff}
-  .chip .n{font-weight:600;font-size:.72rem;opacity:.8;margin-left:3px}
-  .scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  .scroll::-webkit-scrollbar{display:none} .scroll .chip{flex:0 0 auto}
-  .tools{display:flex;gap:8px;align-items:center;padding:8px 0 10px;flex-wrap:wrap}
-  #q{flex:1;min-width:150px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:12px;font-size:.9rem;font-family:inherit}
   .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.86rem;white-space:nowrap}
   .tbtn.fill{background:var(--sel);color:#fff}
   .tip{font-size:.8rem;color:var(--sub);background:var(--soft);border-radius:10px;padding:10px 12px;margin:14px 0 4px;line-height:1.7}
@@ -105,15 +96,17 @@
   <p>依條號查這一條法規考過哪些歷屆題,也列出近 3 年的熱門條文</p>
 </div></header>
 
-<div class="bar"><div class="wrap">
-  <div class="row scroll" id="subjRow"></div>
-  <div class="tools"><input id="q" placeholder="搜尋法規或條號,例:旅行業管理規則 66" autocomplete="off"><span id="sortBox"></span></div>
+<div class="bar fbar"><div class="wrap">
+  <div class="rowf"><span class="lb">科目</span><span class="hs" id="subjRow"></span></div>
+  <div class="rowf" id="sortRow" style="display:none"><span class="lb">排序</span><span class="segc" id="sortBox"></span></div>
+  <input id="q" placeholder="搜尋法規或條號,例:旅行業管理規則 66" autocomplete="off">
+  <div class="cnt" id="cnt"></div>
 </div></div>
 
 <main class="wrap" id="app"></main>
 
 <script>
-const SUBJS = [['all','全部'],['pr2','⚖️ 執業法規'],['pr','🚩 執業實務'],['gh','🗺️ 觀光']];
+const SUBJS = [['all','全部'],['pr2','執業法規'],['pr','執業實務'],['gh','觀光資源']];
 const SNAME = { pr2:'法規', pr:'實務', gh:'觀光' };
 /* 常用簡稱(搜尋也認得;列表顯示在法規名旁) */
 const AKA = { '臺灣地區與大陸地區人民關係條例':'兩岸條例 兩岸人民關係條例', '臺灣地區與大陸地區人民關係條例施行細則':'兩岸條例施行細則 兩岸人民關係條例施行細則',
@@ -143,8 +136,9 @@ function lawsScoped(){
   }).filter(L=>L.q).sort((a,b)=>b.q-a.q||a.n.localeCompare(b.n));
 }
 function renderBar(){
-  $('subjRow').innerHTML = SUBJS.map(([k,n])=>`<button class="chip${cfg.subj===k?' on':''}" type="button" data-subj="${k}">${n}</button>`).join('');
-  $('sortBox').innerHTML = LAW ? `<button class="tbtn${cfg.sort==='art'?' fill':''}" type="button" data-sort="art">依條號</button> <button class="tbtn${cfg.sort==='cnt'?' fill':''}" type="button" data-sort="cnt">依題數</button>` : '';
+  $('subjRow').innerHTML = SUBJS.map(([k,n])=>`<button class="chip2${cfg.subj===k?' on':''}" type="button" data-subj="${k}">${n}</button>`).join('');
+  $('sortBox').innerHTML = LAW ? `<button class="chip2${cfg.sort==='art'?' on':''}" type="button" data-sort="art">依條號</button><button class="chip2${cfg.sort==='cnt'?' on':''}" type="button" data-sort="cnt">依題數</button>` : '';
+  $('sortRow').style.display = LAW ? '' : 'none';   // v357 看單一法規時才有排序
 }
 /* 搜尋字串 → { name 法規名關鍵字, art 條號 }:「旅行業管理規則 66」「民法第514條之1」「發展觀光條例 27-1」「66」 */
 function parseQuery(){
@@ -168,9 +162,10 @@ function renderList(){
   const Q = parseQuery();
   let laws = matchLaws(lawsScoped(), Q && Q.name);
   if (Q && Q.art) laws = laws.filter(L=>L.arts.some(x=>x[0] === Q.art));
-  const tip = `<div class="tip">📜 詳解中寫到「《法規名》第 N 條」的題目都整理在這裡:共 <b>${LAW_REF.laws.length}</b> 部法規、<b>${LAW_REF.laws.reduce((t,L)=>t+L.arts.length,0)}</b> 條、<b>${Object.keys(LAW_REF.qs).length}</b> 題。點法規看各條文考過哪些題;<span class="rc">近 3 年</span> 是 ${RECENT[0]}~${RECENT[RECENT.length-1]} 年的題數。搜尋可直接打「旅行業管理規則 66」「兩岸條例 9」。</div>`;
+  const tip = `<div class="tools2"><details class="howto"><summary>ⓘ 怎麼用</summary><div class="tip">📜 詳解中寫到「《法規名》第 N 條」的題目都整理在這裡:共 <b>${LAW_REF.laws.length}</b> 部法規、<b>${LAW_REF.laws.reduce((t,L)=>t+L.arts.length,0)}</b> 條、<b>${Object.keys(LAW_REF.qs).length}</b> 題。點法規看各條文考過哪些題;<span class="rc">近 3 年</span> 是 ${RECENT[0]}~${RECENT[RECENT.length-1]} 年的題數。搜尋可直接打「旅行業管理規則 66」「兩岸條例 9」。</div></details></div>`;
   const head = Q && Q.art ? `有「${artLabel(Q.art)}」考題的法規 ${laws.length} 部` : `共 ${laws.length} 部法規`;
-  $('app').innerHTML = tip + `<div class="cnt">${head}</div>` + (laws.length ? laws.map(L=>{
+  $('cnt').textContent = head;   // v357 題數移到篩選列最下面一行
+  $('app').innerHTML = tip + (laws.length ? laws.map(L=>{
     let hot = L.arts.slice().sort((a,b)=>b[1].length-a[1].length).slice(0,4);
     if (Q && Q.art){ const hit = L.arts.find(x=>x[0] === Q.art); hot = [hit].concat(hot.filter(x=>x !== hit)).slice(0,4); }
     const rc = recentCount(L), aka = AKA[L.n] ? AKA[L.n].split(' ')[0] : '';
@@ -185,6 +180,7 @@ function qHtml(id){
 }
 function renderLaw(){
   const L = lawsScoped().find(x=>x.n===LAW);
+  $('cnt').textContent = L ? `${L.n} · 考過 ${L.q} 題 · ${L.arts.length} 條` : LAW;
   if (!L){
     if (cfg.subj !== 'all' && LAW_REF.laws.some(x=>x.n===LAW)){ cfg.subj = 'all'; return render(); }   // 從別頁連過來、但目前只看單一科目 → 自動切回全部(不存設定)
     $('app').innerHTML = `<div class="lhead"><div class="ln">${esc(LAW)}</div><div class="lm">歷屆詳解中沒有引用這部法規條號的題目</div></div><button class="tbtn" type="button" data-back="1">← 回法規列表</button>`; return;
