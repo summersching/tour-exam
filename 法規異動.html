@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>新制與法規異動</title>
-<!-- 新制與法規異動 · v358(2026-12-07)
+<!-- 新制與法規異動 · v359(2026-12-08)
      一、異動總覽:stale.js 全部時效提醒,依主題分組;「答案已不同」= 依現行規定答案改變或已無正確選項,「答案不受影響」= 規定有更新但該題答案不變
      二、新制必背:newlaw.js 的現行規定卡,遮住答案自測
      三、新制測驗:同一批卡片出四選一,選項含舊規定的數字;答錯的記在 newlaw_wrong,可只練答錯的
-     變更履歷:v358 功能分頁、科目、類別改成「小標籤 + 分段按鈕」(手機一排左右滑、選中的自動捲進畫面)
+     變更履歷:v359 篩選列可以「收起篩選」(同考點速記:黏在頂端,收起後只剩一行);搜尋框直接放進篩選列(新制測驗時不顯示),「遮住答案」移到篩選列下面,說明收成「ⓘ 怎麼用」
+               v358 功能分頁、科目、類別改成「小標籤 + 分段按鈕」(手機一排左右滑、選中的自動捲進畫面)
                v199 初版 -->
 <style>
   :root{
@@ -45,7 +46,7 @@
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;
     text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
   .bar{background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-  .bar>.wrap{padding-top:7px}   /* v358 功能、科目、類別:小標籤 + 分段按鈕(ui.css .srow .segc) */
+  /* v359 篩選列同考點速記(ui.css .fbar:黏在頂端,小標籤 + 分段按鈕、搜尋框、題數行,prefs.js 加「收起篩選」) */
   .tab{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 6px;border-radius:12px;
     font-size:.88rem;font-weight:800;cursor:pointer;font-family:inherit}
   .tab.on{background:var(--sel);border-color:var(--sel);color:#fff}
@@ -54,11 +55,8 @@
     font-size:.86rem;font-weight:700;cursor:pointer;font-family:inherit}
   .chip:hover{border-color:var(--sub)} .chip.on{background:var(--sel);border-color:var(--sel);color:#fff}
   .chip .n{font-weight:600;font-size:.72rem;opacity:.8;margin-left:3px}
-  .tools{display:flex;gap:8px;align-items:center;padding:8px 0 10px;flex-wrap:wrap}
-  #q{flex:1;min-width:150px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:12px;font-size:.9rem;font-family:inherit}
   .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.86rem;white-space:nowrap}
   .tbtn.fill{background:var(--sel);color:#fff} .tbtn:disabled{opacity:.45;cursor:default}
-  .cnt{font-size:.78rem;color:var(--sub);padding:2px 2px 8px}
   .tip{font-size:.78rem;color:var(--sub);background:var(--soft);border-radius:10px;padding:10px 12px;margin:14px 0 4px}
   .tip b{color:var(--ink)}
   .grp{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 0;box-shadow:var(--shadow);overflow:hidden}
@@ -103,7 +101,7 @@
   .wl{margin-top:10px}
   .wl .it{padding:8px 0}
   .empty{text-align:center;color:var(--sub);padding:50px 10px}
-  @media print{.bar,.home,.tip,#quizPane{display:none!important}.grp{break-inside:avoid;box-shadow:none}
+  @media print{.bar,.home,.tools2,#quizPane{display:none!important}.grp{break-inside:avoid;box-shadow:none}
     .ans.mask{color:inherit;text-shadow:none;background:none}.ans.mask::after{content:none}.card.hide .cx{display:block}}
 </style>
 <link rel="manifest" href="manifest.json">
@@ -123,21 +121,19 @@
   <p>修法後答案改變的歷屆題、現行新制重點,以及新制測驗</p>
 </div></header>
 
-<div class="bar"><div class="wrap">
-  <div class="srow"><span class="lb">功能</span><span class="segc" id="tabs"></span></div>
+<div class="bar fbar"><div class="wrap">
+  <div class="rowf"><span class="lb">功能</span><span class="segc" id="tabs"></span></div>
   <div id="listBar">
-    <div class="srow"><span class="lb">科目</span><span class="segc" id="subjRow"></span></div>
-    <div class="srow"><span class="lb">類別</span><span class="segc" id="kindRow"></span></div>
+    <div class="rowf"><span class="lb">科目</span><span class="segc" id="subjRow"></span></div>
+    <div class="rowf"><span class="lb">類別</span><span class="segc" id="kindRow"></span></div>
   </div>
-  <div class="tools" id="toolRow">
-    <input id="q" placeholder="搜尋…(如 履約保證保險、酒、機場服務費)" aria-label="搜尋">
-    <button class="tbtn" id="maskBtn" type="button"></button>
-  </div>
+  <input id="q" placeholder="搜尋…(如 履約保證保險、酒、機場服務費)" aria-label="搜尋">
   <div class="cnt" id="cnt">載入中…</div>
 </div></div>
 
 <div class="wrap">
-  <div class="tip" id="tip"></div>
+  <div class="tools2"><button class="tbtn" id="maskBtn" type="button"></button>
+    <details class="howto"><summary>ⓘ 怎麼用</summary><div class="tip" id="tip"></div></details></div>
   <div id="app"></div>
   <div id="quizPane"></div>
 </div>
@@ -188,7 +184,7 @@ function renderBar(){
   }).join('');
   const isList = cfg.tab === 'list', isQuiz = cfg.tab === 'quiz';
   $('listBar').style.display = isList ? '' : 'none';
-  $('toolRow').style.display = isQuiz ? 'none' : '';
+  $('q').style.display = isQuiz ? 'none' : '';   // v359 搜尋框直接放在篩選列;新制測驗不用搜尋
   $('maskBtn').style.display = cfg.tab === 'cards' ? '' : 'none';
   $('maskBtn').textContent = cfg.mask ? '👀 顯示答案' : '🙈 遮住答案';
   if (isList){

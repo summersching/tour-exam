@@ -6,7 +6,7 @@
         - 主題:html[data-theme=light|dark];auto 則移除屬性,回到系統 @media
         - 字級:設 html 的 font-size(全站 rem 依此縮放)
      2) DOM 就緒後注入「Aa」鈕 + 設定小面板:放在頁首右上角(v352;沒有頁首的頁面才浮在右下角)
-     3) 複習頁、錯題本的篩選列(body>.bar 裡有 .rowf)加「收起篩選」(v352;記在 pref_filter_fold;v357 起實務工具箱、考點速記、條文反查、歷屆試題也是)
+     3) 複習頁、錯題本的篩選列(body>.bar 裡有 .rowf)加「收起篩選」(v352;記在 pref_filter_fold;v357 起實務工具箱、考點速記、條文反查、歷屆試題也是;v359 起數字速記、兩岸與入出境、新制與法規異動、出題趨勢也是)
      4) 分段按鈕(.segc,手機上一排可左右滑):選中的那格自動捲進看得到的地方(v358 起全站的 .segc;v357 只有 .rowf>.hs)
    儲存:localStorage
      pref_theme      auto | light | dark
@@ -16,6 +16,7 @@
    需搭配:各頁深色區塊已改寫為
      @media(...dark){:root:not([data-theme="light"]){…}}  +  :root[data-theme="dark"]{…}
    變更履歷:
+     v359 (2026-12-08) 收起篩選後那一行:不列選項後面的題數(.n)、不列被頁面藏起來的列與搜尋框、不列「排列」這類不是篩選的列(.rowf[data-nosum]);數字速記、兩岸與入出境、新制與法規異動、出題趨勢也能收起篩選
      v358 (2026-12-07) 全站分段按鈕(.segc)選中的那格自動捲進畫面(取代 .rowf>.hs);「Aa」面板的字級、主題改成分段按鈕(每格同寬同高)
      v357 (2026-12-07) 篩選列一排左右滑的選項(.rowf>.hs)選中的自動捲進畫面;收起篩選也用在實務工具箱、考點速記、條文反查、歷屆試題
      v352 (2026-12-01) 「Aa」改放頁首右上角(跟著頁首捲走,不再浮在右下角蓋住內容);複習頁、錯題本的篩選列可以「收起篩選」,收起後只剩一行
@@ -159,14 +160,16 @@
       btn.type='button'; btn.className='fold-btn'; sum.className='fold-sum';
       cnt.parentNode.insertBefore(btn,cnt); cnt.parentNode.insertBefore(sum,cnt);
       w.classList.add('has-fold');
+      function hid(el){ for(var e=el;e&&e!==w;e=e.parentNode){ if(e.style&&e.style.display==='none')return true; } return false; }   // v359 頁面藏起來的(含外層藏起來的,例如法規異動「新制必背」時的科目、類別)
+      function txt(on){ var k=on.cloneNode(true); Array.prototype.forEach.call(k.querySelectorAll('.n'),function(x){ x.parentNode.removeChild(x); }); return k.textContent.trim(); }   // v359 選項後面的題數(.n)不列
       function update(){
         var c=(cnt.textContent||'').replace(/\s+/g,''), parts=[];
         Array.prototype.forEach.call(w.querySelectorAll('.rowf'),function(r){
-          if(r.style.display==='none')return;
-          var on=r.querySelector('.on'), v=on?on.textContent.trim():'';
+          if(hid(r)||r.hasAttribute('data-nosum'))return;   // data-nosum:「排列」這類不是篩選的列(v359 數字速記)
+          var on=r.querySelector('.on'), v=on?txt(on):'';
           if(v&&!/^全部/.test(v)&&c.indexOf(v.replace(/\s+/g,''))<0)parts.push(v);   // 題數那行已經寫了的(例如「領隊 · 全部年份」)不重複;「全部」「全部 (12)」不列
         });
-        if(q&&q.value.trim())parts.push('搜尋:'+q.value.trim());
+        if(q&&q.value.trim()&&!hid(q))parts.push('搜尋:'+q.value.trim());
         var t=parts.length?parts.join(' · ')+' · ':'';
         if(sum.textContent!==t)sum.textContent=t;
       }

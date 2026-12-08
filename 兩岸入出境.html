@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>兩岸與入出境</title>
-<!-- 兩岸與入出境 · v358(2026-12-07)
+<!-- 兩岸與入出境 · v359(2026-12-08)
      執業法規最常考的兩岸、入出境(含護照、簽證、攜帶規定、役男出境)、港澳、外匯,系統整理成表;
      每條附出處題號與法源,可遮住重點自測,每區可抽題測驗(miniquiz.js)。資料在 cs_data.js。
-     變更履歷:v358 分區改成「小標籤 + 分段按鈕」(手機一排左右滑、選中的自動捲進畫面)
+     變更履歷:v359 篩選列可以「收起篩選」(同考點速記:黏在頂端,收起後只剩一行),加題數行(共幾條重點);「遮住重點」移到篩選列下面,說明收成「ⓘ 怎麼用」
+               v358 分區改成「小標籤 + 分段按鈕」(手機一排左右滑、選中的自動捲進畫面)
                v127 初版 -->
 <style>
   :root{
@@ -42,12 +43,10 @@
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;
     text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
   .bar{background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-  .bar>.wrap{padding-top:7px}   /* v358 分區:小標籤 + 分段按鈕(ui.css .srow .segc),手機一排左右滑 */
+  /* v359 篩選列同考點速記(ui.css .fbar:黏在頂端,小標籤 + 分段按鈕、搜尋框、題數行,prefs.js 加「收起篩選」) */
   .chip{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:999px;
     font-size:.86rem;font-weight:700;cursor:pointer;font-family:inherit}
   .chip:hover{border-color:var(--sub)} .chip.on{background:var(--sel);border-color:var(--sel);color:#fff}
-  .tools{display:flex;gap:8px;align-items:center;padding:8px 0 10px;flex-wrap:wrap}
-  #q{flex:1;min-width:150px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:12px;font-size:.9rem;font-family:inherit}
   .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.85rem;white-space:nowrap}
   .tbtn.on{background:var(--sel);color:#fff}
   .tip{font-size:.78rem;color:var(--sub);background:var(--soft);border-radius:10px;padding:10px 12px;margin:14px 0 4px}
@@ -77,7 +76,7 @@
   .empty{text-align:center;color:var(--sub);padding:40px 10px}
   mark{background:#fde68a;color:inherit;border-radius:3px}
   @media (max-width:420px){.r{grid-template-columns:1fr}.meta,.upd{grid-column:1}}
-  @media print{.bar,.home,.qz,.tip{display:none!important}.sec{break-inside:avoid;box-shadow:none}}
+  @media print{.bar,.home,.qz,.tools2{display:none!important}.sec{break-inside:avoid;box-shadow:none}}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -102,17 +101,15 @@
   <p>執業法規最常考的兩岸、護照、簽證、攜帶規定、役男出境、港澳與外匯,分區整理,附出處題號和測驗</p>
 </div></header>
 
-<div class="bar"><div class="wrap">
-  <div class="srow"><span class="lb">分區</span><span class="segc" id="secRow"></span></div>
-  <div class="tools">
-    <input id="q" placeholder="搜尋…(如 人民幣、e-Gate、海基會、183)" aria-label="搜尋">
-    <button class="tbtn" id="maskBtn" type="button">🙈 遮住重點</button>
-    <button class="tbtn" id="resetBtn" type="button" hidden>↺ 重新遮住</button>
-  </div>
+<div class="bar fbar"><div class="wrap">
+  <div class="rowf"><span class="lb">分區</span><span class="segc" id="secRow"></span></div>
+  <input id="q" placeholder="搜尋…(如 人民幣、e-Gate、海基會、183)" aria-label="搜尋">
+  <div class="cnt" id="cnt"></div>
 </div></div>
 
 <div class="wrap">
-  <div class="tip">💡 <b>怎麼用</b>:先整區念過,再按「遮住重點」把粗體與數字蓋起來自測(點一下看答案)。每區最下面可「抽 10 題」用歷屆原題測驗,答錯會收進執業法規 / 執業實務錯題本。<b>黃色</b>是修法提醒:舊題答案與現行規定不同時,考試以現行規定為準。後面的「導 / 領 年-題號」可點,看原題詳解(綠色 = 執業實務題)。</div>
+  <div class="tools2"><button class="tbtn" id="maskBtn" type="button">🙈 遮住重點</button><button class="tbtn" id="resetBtn" type="button" hidden>↺ 重新遮住</button>
+    <details class="howto"><summary>ⓘ 怎麼用</summary><div class="tip">💡 先整區念過,再按「遮住重點」把粗體與數字蓋起來自測(點一下看答案)。每區最下面可「抽 10 題」用歷屆原題測驗,答錯會收進執業法規 / 執業實務錯題本。<b>黃色</b>是修法提醒:舊題答案與現行規定不同時,考試以現行規定為準。後面的「導 / 領 年-題號」可點,看原題詳解(綠色 = 執業實務題)。</div></details></div>
   <div id="app"></div>
   <div class="basis" id="basis"></div>
 </div>
@@ -163,6 +160,7 @@ function render(){
     html += `<details class="sec" id="s-${sec.id}"${open}><summary class="nomask"><span class="si">${sec.icon}</span><span><span class="st">${esc(sec.t)}</span><span class="sd">${esc(sec.desc)} · ${n} 條</span></span></summary>
       <div class="sb">${body}<div class="qz"><button type="button" data-quiz="${sec.id}">📝 抽 ${QUIZ_N} 題測驗</button><button class="o" type="button" data-quiz="${sec.id}" data-all="1">全部題目逐題做</button></div></div></details>`;
   });
+  $('cnt').textContent = kw ? `找到 ${shown} 條` : `共 ${shown} 條重點`;   // v359 篩選列最下面一行(收起篩選後只剩這行)
   $('app').innerHTML = html || `<div class="empty">找不到「${esc(kw)}」<br><span style="font-size:.85rem">換個關鍵字或切到「全部」</span></div>`;
   MASK.prepare($('app'));
   MASK.set($('app'), MASKON);

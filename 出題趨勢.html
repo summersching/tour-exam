@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>出題趨勢</title>
-<!-- 出題趨勢 · v358(2026-12-07)
+<!-- 出題趨勢 · v359(2026-12-08)
      中文三科(觀光資源概要、執業實務、執業法規)各主題 106–115 年出題熱圖:
      依「占當年題數比例」比較近 3 年與前 7 年 → 升溫 / 降溫;點主題看細項、近 3 年考題,並可直接抽題練(miniquiz.js)。
      主題分類來自各科解析檔的 t / tt 欄。
-     變更履歷:v358 科目、範圍改成「小標籤 + 分段按鈕」(手機一排左右滑)
+     變更履歷:v359 篩選列可以「收起篩選」(同考點速記:黏在頂端,收起後只剩一行「科目 · 範圍 · 年份與題數」)
+              v358 科目、範圍改成「小標籤 + 分段按鈕」(手機一排左右滑)
               v208 加「依這個趨勢組卷」(模擬測驗 ?pick=trend:依近 3 年占比分配各主題題數、升溫主題加權)
               v129 初版 -->
 <style>
@@ -46,7 +47,7 @@
   header h1{margin:0 0 4px;font-size:1.3rem;padding-right:70px} header p{margin:0;opacity:.9;font-size:.8rem}
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;
     text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
-  .bar{background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow);padding:6px 0 10px}
+  .bar{background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}   /* v359 上下留白改由 ui.css .fbar .wrap */
   .lb{font-size:.78rem;color:var(--sub);font-weight:700;margin-right:2px}
   .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;
     font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit}
@@ -126,9 +127,10 @@
   <p>中文三科各主題近 10 年各考幾題、近 3 年哪些升溫,點主題就能看考題、抽題練習</p>
 </div></header>
 
-<div class="bar"><div class="wrap">
-  <div class="srow"><span class="lb">科目</span><span class="segc" id="subjRow"></span></div>
-  <div class="srow"><span class="lb">範圍</span><span class="segc" id="certRow"></span></div>
+<div class="bar fbar"><div class="wrap">
+  <div class="rowf"><span class="lb">科目</span><span class="segc" id="subjRow"></span></div>
+  <div class="rowf"><span class="lb">範圍</span><span class="segc" id="certRow"></span></div>
+  <div class="cnt" id="cnt">載入中…</div>
 </div></div>
 
 <div class="wrap">
@@ -201,6 +203,7 @@ function cellStyle(share, max){
 function render(){
   chips();
   const M = MODEL, ys = M.years;
+  $('cnt').textContent = `${PRACTICE.SUBJ[S].name} · ${CERTS.find(c=>c[0]===CERT)[1]}` + (ys.length ? ` · ${ys[0]}–${ys[ys.length-1]} 年共 ${M.rows.reduce((a,r)=>a+r.total,0)} 題` : '');   // v359 篩選列最下面一行(收起篩選後只剩這行)
   const ups = M.rows.filter(r=>r.trend==='up').sort((a,b)=>(b.sNew-b.sOld)-(a.sNew-a.sOld));
   const downs = M.rows.filter(r=>r.trend==='down').sort((a,b)=>(a.sNew-a.sOld)-(b.sNew-b.sOld));
   const li = r => `<li><button type="button" data-open="${esc(r.key)}">${esc(r.label)}</button> <span style="color:var(--sub)">${pct(r.sOld)} → ${pct(r.sNew)}</span></li>`;
@@ -239,9 +242,9 @@ function detail(r){
 }
 
 function load(){
-  $('app').innerHTML = '<div class="empty">載入題庫中…</div>';
+  $('app').innerHTML = '<div class="empty">載入題庫中…</div>'; $('cnt').textContent = '載入中…';
   PRACTICE.load(S).then(d=>{ MODEL = build(d); render(); })
-    .catch(()=>{ $('app').innerHTML = '<div class="empty">題庫載入失敗,請重新整理再試</div>'; });
+    .catch(()=>{ $('app').innerHTML = '<div class="empty">題庫載入失敗,請重新整理再試</div>'; $('cnt').textContent = '題庫載入失敗'; });
 }
 $('subjRow').addEventListener('click', e=>{ const b = e.target.closest('[data-s]'); if (!b || b.dataset.s===S) return; S = b.dataset.s; LSS('pref_trend_subj', S); OPEN = null; load(); });
 $('certRow').addEventListener('click', e=>{ const b = e.target.closest('[data-c]'); if (!b || b.dataset.c===CERT) return; CERT = b.dataset.c; LSS('pref_trend_cert', CERT); OPEN = null; load(); });
