@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>外語英語 學習中心</title>
-<!-- v220 (2026-11-04) 分頁列放進置中欄(桌機與下方內容對齊);手機工具列改成「搜尋 + 字數」一列、按鈕一列左右滑,分頁 5 格排滿 -->
+<!-- v358 (2026-12-07) 範圍、分頁、清單 / 單字卡 / 測驗、排序、主題、片語分類與排序、文法檢視、測驗方向與分級改成分段按鈕(.segc,手機一排左右滑)
+     v220 (2026-11-04) 分頁列放進置中欄(桌機與下方內容對齊);手機工具列改成「搜尋 + 字數」一列、按鈕一列左右滑,分頁 5 格排滿 -->
 <style>
   :root{--bg:#f4f6f9;--card:#fff;--ink:#1c2330;--sub:#5a6b82;--line:#e2e8f2;--accent:#2563eb;--kk:#0e7c86;--chip:#eef2ff;--chipk:#3b4fd6;--grp:#0d9488;--yrc:#7a5b12;--yrbg:#fff4cc;--ok:#15904a;--okbg:#e5f6ec;--no:#c62a2a;--nobg:#fbe9e9;--gc:#6b34c9;--sc:#1d4ed8;--nc:#b5560c;--star:#e8a72b;}
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1b2029;--ink:#e8edf5;--sub:#9aa8bd;--line:#2b333f;--accent:#5b8cff;--kk:#57cdd8;--chip:#22284a;--chipk:#9db0ff;--grp:#5eead4;--yrc:#f2d778;--yrbg:#3d3413;--ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#331a1a;--gc:#c9adff;--sc:#9db8ff;--nc:#f4b877;--star:#f0b840;}}
@@ -20,7 +21,7 @@
   header p{margin:2px 0;opacity:.92;font-size:.82rem}
   .home{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;color:#fff;text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.18);padding:4px 11px;border-radius:16px}
   /* 頂層分頁 */
-  .tabs{position:sticky;top:0;z-index:8;background:var(--card);border-bottom:1px solid var(--line);padding:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .tabs{position:sticky;top:0;z-index:8;background:var(--card);border-bottom:1px solid var(--line);padding:4px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
   .tabs .wrap{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}   /* v220 分頁放進置中欄,和下方內容對齊 */
   .tabs .wrap::-webkit-scrollbar{display:none}
   .tabbtn{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 15px;border-radius:20px;cursor:pointer;font-size:.86rem;font-weight:700;font-family:inherit}
@@ -34,7 +35,6 @@
   .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 11px;border-radius:10px;cursor:pointer;font-size:.82rem;font-family:inherit}
   .btn:hover{border-color:var(--accent)}
   .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .sep{width:1px;height:22px;background:var(--line)}
   .cnt{font-size:.8rem;color:var(--sub);margin-left:auto}
   .chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 2px}
   .tchip{font-size:.78rem;padding:4px 10px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -73,6 +73,7 @@
   header .tip{color:var(--sub)}
   .qset{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}
   .qset .lab{font-size:.76rem;color:var(--sub);align-self:center}
+  .qset .qg{display:inline-flex;align-items:center;gap:6px;max-width:100%}   /* v358 小標籤 + 分段按鈕一起換行 */
   .schip{font-size:.78rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
   .schip.on{background:var(--chip);color:var(--chipk);border-color:var(--chipk);font-weight:700}
   .qscore{font-size:.85rem;color:var(--sub);margin:2px 0 8px}
@@ -118,8 +119,7 @@
     .toolbar .cnt{order:2;margin-left:0;flex:0 0 auto}
     .tbtns{order:3;display:flex;flex:1 1 100%;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
     .tbtns::-webkit-scrollbar{display:none}
-    .tbtns .btn{flex:0 0 auto;white-space:nowrap}
-    .tbtns .sep{flex:0 0 1px}
+    .tbtns .btn,.tbtns .segc{flex:0 0 auto;white-space:nowrap}   /* v358 分段按鈕整組一起左右滑 */
     .tabbtn{flex:1 0 auto;padding:7px 8px;font-size:.82rem}
   }
   /* 單字用法(word_use.js + word_src.js) */
@@ -199,17 +199,9 @@
 
 <div class="certbar"><div class="wrap">
   <span class="clb">範圍</span>
-  <button class="cbtn" data-c="all">全部</button>
-  <button class="cbtn" data-c="leader">領隊</button>
-  <button class="cbtn" data-c="guide">導遊</button>
+  <span class="segc"><button class="cbtn" data-c="all">全部</button><button class="cbtn" data-c="leader">領隊</button><button class="cbtn" data-c="guide">導遊</button></span>
 </div></div>
-<div class="tabs"><div class="wrap">
-  <button class="tabbtn on" data-tab="vocab">📖 單字</button>
-  <button class="tabbtn" data-tab="phr">🧩 片語</button>
-  <button class="tabbtn" data-tab="gram">📝 文法</button>
-  <button class="tabbtn" data-tab="skill">💡 技巧</button>
-  <button class="tabbtn" data-tab="note">⚠️ 陷阱</button>
-</div></div>
+<div class="tabs"><div class="wrap"><span class="segc"><button class="tabbtn on" data-tab="vocab">📖 單字</button><button class="tabbtn" data-tab="phr">🧩 片語</button><button class="tabbtn" data-tab="gram">📝 文法</button><button class="tabbtn" data-tab="skill">💡 技巧</button><button class="tabbtn" data-tab="note">⚠️ 陷阱</button></span></div></div>
 
 <!-- ===== 單字 ===== -->
 <div id="tab-vocab" class="ktab on">
@@ -217,21 +209,14 @@
     <div class="wrap">
       <input id="q" placeholder="搜尋英文或中文…">
       <div class="tbtns">
-      <button class="btn on" id="mList">清單</button>
-      <button class="btn" id="mFlash">單字卡</button>
-      <button class="btn" id="mQuiz">測驗</button>
-      <span class="sep"></span>
-      <button class="btn on" id="sTopic">主題</button>
-      <button class="btn" id="sFreq">頻率</button>
-      <button class="btn" id="sAz">A-Z</button>
-      <span class="sep"></span>
+      <span class="segc"><button class="btn on" id="mList">清單</button><button class="btn" id="mFlash">單字卡</button><button class="btn" id="mQuiz">測驗</button></span>
+      <span class="segc"><button class="btn on" id="sTopic">主題</button><button class="btn" id="sFreq">頻率</button><button class="btn" id="sAz">A-Z</button></span>
       <button class="btn" id="sUse" title="只看附用法說明的單字">💡 有用法</button>
-      <span class="sep"></span>
       <button class="btn" id="printBtn">🖨 匯出 PDF</button>
       </div>
       <span class="cnt" id="cnt"></span>
     </div>
-    <div class="wrap"><div class="chips" id="chips"></div></div>
+    <div class="wrap"><div class="chips"><span class="segc" id="chips"></span></div></div>
   </div>
   <main class="wrap">
     <div id="list"></div>
@@ -249,14 +234,8 @@
     </div>
     <div id="quiz">
       <div class="qset">
-        <span class="lab">方向</span>
-        <span class="schip on" data-dir="e2c">看英選中</span>
-        <span class="schip" data-dir="c2e">看中選英</span>
-        <span class="sep"></span>
-        <span class="lab">分級</span>
-        <span class="schip on" data-lv="all">全部</span>
-        <span class="schip" data-lv="core">★ 核心(考 ≥3 次)</span>
-        <span class="schip" data-lv="common">常考(考 2 次)</span>
+        <span class="qg"><span class="lab">方向</span><span class="segc"><span class="schip on" data-dir="e2c">看英選中</span><span class="schip" data-dir="c2e">看中選英</span></span></span>
+        <span class="qg"><span class="lab">分級</span><span class="segc"><span class="schip on" data-lv="all">全部</span><span class="schip" data-lv="core">★ 核心(考 ≥3 次)</span><span class="schip" data-lv="common">常考(考 2 次)</span></span></span>
       </div>
       <div class="qscore">答對 <b id="qc">0</b> / 已答 <b id="qd">0</b>　正確率 <span class="acc" id="qa">—</span>　連對 <b id="qs">0</b></div>
       <div class="qcard">
@@ -278,13 +257,13 @@
 
 <!-- ===== 片語 ===== -->
 <div id="tab-phr" class="ktab">
-  <div class="kbar"><div class="wrap"><input id="phr-q" placeholder="搜尋片語、中文、例句…"><span class="pseg"><button class="btn" type="button" data-ps="freq">常考</button><button class="btn" type="button" data-ps="az">A-Z</button></span><span class="cnt" id="phr-cnt"></span></div></div>
-  <main class="wrap"><div class="kintro" id="phr-intro">🧩 片語資料載入中…</div><div class="gtoc" id="phr-cats"></div><div id="phr-list"></div></main>
+  <div class="kbar"><div class="wrap"><input id="phr-q" placeholder="搜尋片語、中文、例句…"><span class="pseg segc"><button class="btn" type="button" data-ps="freq">常考</button><button class="btn" type="button" data-ps="az">A-Z</button></span><span class="cnt" id="phr-cnt"></span></div></div>
+  <main class="wrap"><div class="kintro" id="phr-intro">🧩 片語資料載入中…</div><div class="gtoc"><span class="segc" id="phr-cats"></span></div><div id="phr-list"></div></main>
 </div>
 
 <!-- ===== 文法 ===== -->
 <div id="tab-gram" class="ktab">
-  <div class="kbar"><div class="wrap"><input id="gram-q" placeholder="搜尋文法、例句…"><span class="gseg"><button class="btn" type="button" data-gv="ch">📚 章節</button><button class="btn" type="button" data-gv="list">📋 清單</button></span><span class="cnt" id="gram-cnt"></span></div></div>
+  <div class="kbar"><div class="wrap"><input id="gram-q" placeholder="搜尋文法、例句…"><span class="gseg segc"><button class="btn" type="button" data-gv="ch">📚 章節</button><button class="btn" type="button" data-gv="list">📋 清單</button></span><span class="cnt" id="gram-cnt"></span></div></div>
   <main class="wrap"><div class="kintro" id="gram-intro"></div><div class="gtoc" id="gram-toc"></div><div id="gram-list"></div></main>
 </div>
 

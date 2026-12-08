@@ -101,7 +101,7 @@ function lv(p){return p<50?'no':p<70?'warn':'ok';}
 function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
 
 function tabsHtml(){
-  return `<div class="tabs">`+[{k:'all',name:'全部'}].concat(SUBJECTS).map(s=>
+  return `<div class="tabs segc">`+[{k:'all',name:'全部'}].concat(SUBJECTS).map(s=>
     `<button class="tab${subjFilter===s.k?' on':''}" data-k="${s.k}">${s.name}</button>`).join('')+`</div>`;
 }
 function bindTabs(){app.querySelectorAll('.tab').forEach(b=>{b.onclick=()=>{subjFilter=b.dataset.k;render();window.scrollTo({top:0,behavior:'smooth'});};});}

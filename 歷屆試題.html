@@ -91,7 +91,7 @@
 
 <div class="bar fbar"><div class="wrap">
   <div class="rowf"><span class="lb">證照</span><span class="segc" id="segCat"></span></div>
-  <div class="rowf"><span class="lb">科目</span><span class="hs" id="segSub"></span></div>
+  <div class="rowf"><span class="lb">科目</span><span class="segc" id="segSub"></span></div>
   <div class="cnt" id="cnt"></div>
 </div></div>
 
@@ -255,8 +255,7 @@ function renderMain(){
   main.innerHTML = `
     <div class="modebar">
       <span class="lbl">模式</span>
-      <button class="mtog ${!test?'on':''}" data-vm="view">📖 看題目詳解</button>
-      <button class="mtog ${test?'on':''}" data-vm="test">✍️ 測驗計分</button>
+      <span class="segc"><button class="mtog ${!test?'on':''}" data-vm="view">📖 看題目詳解</button><button class="mtog ${test?'on':''}" data-vm="test">✍️ 測驗計分</button></span>
       <span class="hint">${test?'點年份 → 直接進「自測」:作答即批改,上方顯示分數':'點年份 → 看整卷題目 + 官方答案 + 解析'}</span>
     </div>
     <div class="sect"><h2>📚 ${test?'測驗計分 · 選一屆開始作答':headLbl}</h2><span class="n">共 ${sub.years.length} 屆 · ${cntTxt}</span></div>

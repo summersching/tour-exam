@@ -34,7 +34,7 @@
   header h1{margin:0 0 5px;font-size:1.3rem} header p{margin:2px 0;opacity:.92;font-size:.83rem}
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
   .tabs{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.05)}
-  .tabs .wrap{display:flex;gap:8px;padding:10px 16px 0}
+  .tabs .wrap{display:flex;padding:8px 16px}   /* v358 分頁改成分段按鈕(ui.css .segc) */
   .tab{flex:1;border:none;background:none;color:var(--sub);padding:9px 6px;cursor:pointer;font-size:.9rem;font-weight:700;font-family:inherit;border-bottom:3px solid transparent}
   .tab.on{color:var(--tabk);border-bottom-color:var(--tabk)}
   .bar{background:var(--card);border-bottom:1px solid var(--line);padding:8px 0}
@@ -105,18 +105,10 @@
   <p id="sub">帶團現場的英語實用句與口試主題範例,也能計時錄音模擬口試</p>
 </div></header>
 
-<div class="tabs"><div class="wrap" id="tabs">
-  <button class="tab on" data-k="phrases">🗣️ 帶團實用句</button>
-  <button class="tab" data-k="topics">📋 口試主題準備</button>
-</div></div>
+<div class="tabs"><div class="wrap"><span class="segc" id="tabs"><button class="tab on" data-k="phrases">🗣️ 帶團實用句</button><button class="tab" data-k="topics">📋 口試主題準備</button></span></div></div>
 <div class="certbar"><div class="wrap">
-  <span class="cgrp"><span class="clb">科目</span>
-  <button class="cbtn" data-l="en">英語</button>
-  <button class="cbtn" data-l="jp">日語</button></span>
-  <span class="cgrp"><span class="clb">範圍</span>
-  <button class="cbtn" data-c="all">全部</button>
-  <button class="cbtn" data-c="leader">領隊</button>
-  <button class="cbtn" data-c="guide">導遊</button></span>
+  <span class="cgrp"><span class="clb">科目</span><span class="segc"><button class="cbtn" data-l="en">英語</button><button class="cbtn" data-l="jp">日語</button></span></span>
+  <span class="cgrp"><span class="clb">範圍</span><span class="segc"><button class="cbtn" data-c="all">全部</button><button class="cbtn" data-c="leader">領隊</button><button class="cbtn" data-c="guide">導遊</button></span></span>
 </div></div>
 <div class="bar"><div class="wrap">
   <input id="q" placeholder="搜尋情境 / 關鍵字…">
@@ -275,9 +267,9 @@ function renderMock(){
   let h='<div class="intro">🎙 <b>外語導遊口試模擬('+L+')</b>:依官方口試三大部分——<b>自我介紹</b>、<b>本國文化與國情</b>、<b>風景、節慶與美食</b>,每部分抽 1 題。正式口試每人約 10–12 分鐘(115 年簡章)。錄音只在這台裝置播放,不會上傳,離開頁面就消失。</div>';
   if(MOCK.err)h+='<div class="mkerr">'+esc(MOCK.err)+'</div>';
   if(MOCK.phase==='intro'){
-    h+='<div class="ocard"><div class="mkrow"><span class="mkl">準備時間</span>'+mkOpt('prep',0,MOCK.prep,'不準備')+mkOpt('prep',30,MOCK.prep,'30 秒')+mkOpt('prep',60,MOCK.prep,'1 分鐘')+'</div>'+
-       '<div class="mkrow"><span class="mkl">每題作答</span>'+mkOpt('dur',60,MOCK.dur,'1 分鐘')+mkOpt('dur',120,MOCK.dur,'2 分鐘')+mkOpt('dur',180,MOCK.dur,'3 分鐘')+'</div>'+
-       '<div class="mkrow"><span class="mkl">錄音回放</span>'+(CAN_REC?mkOpt('rec',1,MOCK.recOn?1:0,'開')+mkOpt('rec',0,MOCK.recOn?1:0,'關'):'<span class="mkno">這個瀏覽器不支援錄音,會只計時</span>')+'</div></div>';
+    h+='<div class="ocard"><div class="mkrow"><span class="mkl">準備時間</span><span class="segc">'+mkOpt('prep',0,MOCK.prep,'不準備')+mkOpt('prep',30,MOCK.prep,'30 秒')+mkOpt('prep',60,MOCK.prep,'1 分鐘')+'</span></div>'+
+       '<div class="mkrow"><span class="mkl">每題作答</span><span class="segc">'+mkOpt('dur',60,MOCK.dur,'1 分鐘')+mkOpt('dur',120,MOCK.dur,'2 分鐘')+mkOpt('dur',180,MOCK.dur,'3 分鐘')+'</span></div>'+
+       '<div class="mkrow"><span class="mkl">錄音回放</span>'+(CAN_REC?'<span class="segc">'+mkOpt('rec',1,MOCK.recOn?1:0,'開')+mkOpt('rec',0,MOCK.recOn?1:0,'關')+'</span>':'<span class="mkno">這個瀏覽器不支援錄音,會只計時</span>')+'</div></div>';
     h+='<div class="ocard"><div class="mkh">這次抽到的題目</div>'+MOCK.set.map((x,k)=>'<div class="mkq0"><span class="chip">'+(k+1)+'. '+ORALMOCK.parts[x.p]+'</span> '+esc(x.zh)+'</div>').join('')+
        '<div class="mkbtns"><button class="mkbtn pri" data-mk="start">▶ 開始模擬</button><button class="mkbtn" data-mk="newset">🔀 換一組題目</button></div></div>';
   }else if(MOCK.phase==='summary'){

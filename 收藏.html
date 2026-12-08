@@ -100,10 +100,11 @@ function itemsOf(v){
 function fmtTime(ts){if(!ts)return '';try{return new Date(ts).toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
 function buildSubs(all,nFav,nNote){
   const cnt={};ORDER.forEach(k=>cnt[k]=0);all.forEach(x=>{cnt[x.e.subj]=(cnt[x.e.subj]||0)+1;});
-  let h=`<span class="vsw"><button class="vbtn ${VIEW==='fav'?'on':''}" data-v="fav">⭐ 收藏 ${nFav}</button><button class="vbtn ${VIEW==='note'?'on':''}" data-v="note">📝 筆記 ${nNote}</button></span>`;
+  let h=`<span class="vsw segc"><button class="vbtn ${VIEW==='fav'?'on':''}" data-v="fav">⭐ 收藏 ${nFav}</button><button class="vbtn ${VIEW==='note'?'on':''}" data-v="note">📝 筆記 ${nNote}</button></span>`;
   if(all.length){
-    h+=`<button class="schip ${filter==='all'?'on':''}" data-k="all">全部 (${all.length})</button>`;
+    h+=`<span class="segc"><button class="schip ${filter==='all'?'on':''}" data-k="all">全部 (${all.length})</button>`;
     ORDER.forEach(k=>{if(cnt[k])h+=`<button class="schip ${filter===k?'on':''}" data-k="${k}">${META[k].name} (${cnt[k]})</button>`;});
+    h+='</span>';
   }
   document.getElementById('subs').innerHTML=h;
 }

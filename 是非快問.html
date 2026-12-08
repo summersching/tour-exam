@@ -8,9 +8,10 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>是非快問</title>
-<!-- 是非快問 · v127(2026-10-05)
+<!-- 是非快問 · v358(2026-12-07)
      歷屆「何者正確 / 何者錯誤」單選題拆成一句一句判斷對錯(題目產生規則見 tf.js),答案沿用官方公告。
-     變更履歷:v127 初版 -->
+     變更履歷:v358 科目、大類、年度、題數多選一的按鈕組改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑、選中的自動捲進畫面)
+               v127 初版 -->
 <style>
   :root{
     --bg:#f4f6f9;--card:#fff;--ink:#1c2330;--sub:#5a6b82;--line:#e2e8f2;--soft:#eef2ff;
@@ -141,12 +142,12 @@
     <div class="card">
       <h3>選範圍</h3>
       <div class="lbl">科目</div>
-      <div class="row" id="subjRow"></div>
-      <div id="topicBox"><div class="lbl">大類</div><div class="row" id="topicRow"></div></div>
+      <div class="row segc" id="subjRow"></div>
+      <div id="topicBox"><div class="lbl">大類</div><div class="row segc" id="topicRow"></div></div>
       <div class="lbl">年度</div>
-      <div class="row" id="rangeRow"></div>
+      <div class="row segc" id="rangeRow"></div>
       <div class="lbl">題數</div>
-      <div class="row" id="numRow"></div>
+      <div class="row segc" id="numRow"></div>
       <div class="row"><button class="chip" id="wrongBtn" type="button"></button></div>
       <label class="ck"><input type="checkbox" id="optAuto"> 答對自動跳下一句</label>
       <label class="ck"><input type="checkbox" id="optWb"> 答錯時把原題收進該科錯題本(依 1、3、7、14 天間隔複習)</label>

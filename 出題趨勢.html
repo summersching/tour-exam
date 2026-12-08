@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>出題趨勢</title>
-<!-- 出題趨勢 · v129(2026-10-05)
+<!-- 出題趨勢 · v358(2026-12-07)
      中文三科(觀光資源概要、執業實務、執業法規)各主題 106–115 年出題熱圖:
      依「占當年題數比例」比較近 3 年與前 7 年 → 升溫 / 降溫;點主題看細項、近 3 年考題,並可直接抽題練(miniquiz.js)。
      主題分類來自各科解析檔的 t / tt 欄。
-     變更履歷:v208 加「依這個趨勢組卷」(模擬測驗 ?pick=trend:依近 3 年占比分配各主題題數、升溫主題加權)
+     變更履歷:v358 科目、範圍改成「小標籤 + 分段按鈕」(手機一排左右滑)
+              v208 加「依這個趨勢組卷」(模擬測驗 ?pick=trend:依近 3 年占比分配各主題題數、升溫主題加權)
               v129 初版 -->
 <style>
   :root{
@@ -46,7 +47,6 @@
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;
     text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
   .bar{background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow);padding:6px 0 10px}
-  .row{display:flex;gap:7px;padding:4px 0 0;flex-wrap:wrap;align-items:center}
   .lb{font-size:.78rem;color:var(--sub);font-weight:700;margin-right:2px}
   .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;
     font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit}
@@ -127,8 +127,8 @@
 </div></header>
 
 <div class="bar"><div class="wrap">
-  <div class="row" id="subjRow"></div>
-  <div class="row" id="certRow"></div>
+  <div class="srow"><span class="lb">科目</span><span class="segc" id="subjRow"></span></div>
+  <div class="srow"><span class="lb">範圍</span><span class="segc" id="certRow"></span></div>
 </div></div>
 
 <div class="wrap">
@@ -154,8 +154,8 @@ let OPEN = null;              // 展開的主題 key
 let MODEL = null;
 
 function chips(){
-  $('subjRow').innerHTML = '<span class="lb">科目</span>' + SUBJS.map(k=>`<button class="chip${k===S?' on':''}" type="button" data-s="${k}">${esc(PRACTICE.SUBJ[k].name)}</button>`).join('');
-  $('certRow').innerHTML = '<span class="lb">範圍</span>' + CERTS.map(([k,l])=>`<button class="chip${k===CERT?' on':''}" type="button" data-c="${k}">${l}</button>`).join('');
+  $('subjRow').innerHTML = SUBJS.map(k=>`<button class="chip${k===S?' on':''}" type="button" data-s="${k}">${esc(PRACTICE.SUBJ[k].name)}</button>`).join('');
+  $('certRow').innerHTML = CERTS.map(([k,l])=>`<button class="chip${k===CERT?' on':''}" type="button" data-c="${k}">${l}</button>`).join('');
 }
 
 /* 依科目 + 證照建模型:主題列(觀光用細類 tt 並依大類分組;執業兩科用大類 t)× 年度 */

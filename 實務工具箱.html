@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>實務工具箱</title>
-<!-- 實務工具箱 · v357(2026-12-07)
+<!-- 實務工具箱 · v358(2026-12-07)
      執業實務四大工具題:急救 SOP 卡、時差計算練習(即時出題)、航空 / 旅遊代碼速查與測驗、國際禮儀圖解。
      內容依歷屆官方答案整理(資料在 toolbox_data.js),急救依衛生福利部 2021 年民眾版心肺復甦術參考指引。
-     變更履歷:v357 篩選列統一(同複習頁):四個工具改分段切換,代碼的類別、搜尋放進篩選列(只在代碼分頁顯示,可收起),練習方式改分段切換
+     變更履歷:v358 代碼的類別一排也改成分段按鈕(手機一排左右滑、選中的自動捲進畫面)
+               v357 篩選列統一(同複習頁):四個工具改分段切換,代碼的類別、搜尋放進篩選列(只在代碼分頁顯示,可收起),練習方式改分段切換
                v319 分頁按鈕列的左右邊界對齊下方內容(列改成米色底後,延伸到畫面兩側的按鈕看起來比內容寬)
                v128 初版 -->
 <style>
@@ -117,7 +118,7 @@
 </div></header>
 <div class="bar fbar" id="tabs"><div class="wrap">
   <div class="rowf"><span class="lb">工具</span><span class="segc"><button class="chip2 tab" type="button" data-t="aid">🚑 急救</button><button class="chip2 tab" type="button" data-t="tz">🕐 時差</button><button class="chip2 tab" type="button" data-t="code">✈️ 代碼</button><button class="chip2 tab" type="button" data-t="etiq">🍽️ 禮儀</button></span></div>
-  <div class="rowf" id="codeRow"><span class="lb">類別</span><span class="hs" id="codeCats"></span></div>
+  <div class="rowf" id="codeRow"><span class="lb">類別</span><span class="segc" id="codeCats"></span></div>
   <input id="q" placeholder="搜尋代碼或中文(如 KSML、羽田、候補)" aria-label="搜尋代碼">
   <div class="cnt" id="cnt"></div>
 </div></div>

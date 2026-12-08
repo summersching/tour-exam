@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>領隊·導遊 考照中心</title>
-<!-- 考照中心 · v325(2026-11-24)
+<!-- 考照中心 · v358(2026-12-07)
      領隊·導遊考照的首頁:頁首、考試提醒(examdates.js:報名 / 筆試 / 放榜、要準備的資料、考試當天、加到行事曆)、
      今天(今日目標、待複習錯題、今日路線)、工具卡(依分類上色的線條圖示,icons.js)、最下面是考試資訊
-     變更履歷:v325 工具卡選取框改回以前的 1px 細藍線(淺色 #2563eb、深色 #5b8cff)
+     變更履歷:v358 工具卡上方的科目篩選改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑)
+               v325 工具卡選取框改回以前的 1px 細藍線(淺色 #2563eb、深色 #5b8cff)
                v319 工具卡滑過、按住或用鍵盤選到時,外圍補回主色框線(v302 改成無框卡片時一起不見了)
                v302 新設計:頁首改成青綠色區塊;加考試提醒卡;「今日目標」與「今日複習」合成「今天」一張;
                工具卡改用線條圖示並依分類上色(做題紫、複習青綠、錯題本珊瑚、工具琥珀);考試制度速覽、建議使用順序移到最下面 -->
@@ -403,7 +404,7 @@ function wchip(t){let o={};try{o=JSON.parse(localStorage.getItem(t.wb)||'{}');}c
     ${d?`<span class="wn">${d}</span>`:''}</a>`;}
 
 function render(){
-  let html=`<div class="subs subjbar">`+SUBJFILTERS.map(([k,n])=>
+  let html=`<div class="subs subjbar segc">`+SUBJFILTERS.map(([k,n])=>
     `<button class="${k===FILTER?'on':''}" data-f="${k}">${n}</button>`).join('')+`</div>`;
   CATS.forEach(([cat,label,col])=>{
     const items=TOOLS.filter(t=>t.cat===cat&&match(t));

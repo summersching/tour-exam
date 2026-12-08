@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>新制與法規異動</title>
-<!-- 新制與法規異動 · v199(2026-10-30)
+<!-- 新制與法規異動 · v358(2026-12-07)
      一、異動總覽:stale.js 全部時效提醒,依主題分組;「答案已不同」= 依現行規定答案改變或已無正確選項,「答案不受影響」= 規定有更新但該題答案不變
      二、新制必背:newlaw.js 的現行規定卡,遮住答案自測
      三、新制測驗:同一批卡片出四選一,選項含舊規定的數字;答錯的記在 newlaw_wrong,可只練答錯的
-     變更履歷:v199 初版 -->
+     變更履歷:v358 功能分頁、科目、類別改成「小標籤 + 分段按鈕」(手機一排左右滑、選中的自動捲進畫面)
+               v199 初版 -->
 <style>
   :root{
     --bg:#f4f6f9;--card:#fff;--ink:#1c2330;--sub:#5a6b82;--line:#e2e8f2;--soft:#e6f4f1;
@@ -44,18 +45,15 @@
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;
     text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
   .bar{background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-  .tabs{display:flex;gap:6px;padding:10px 0 2px}
+  .bar>.wrap{padding-top:7px}   /* v358 功能、科目、類別:小標籤 + 分段按鈕(ui.css .srow .segc) */
   .tab{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 6px;border-radius:12px;
     font-size:.88rem;font-weight:800;cursor:pointer;font-family:inherit}
   .tab.on{background:var(--sel);border-color:var(--sel);color:#fff}
   .tab .n{font-weight:600;font-size:.72rem;opacity:.85;margin-left:3px}
-  .row{display:flex;flex-wrap:wrap;gap:7px;padding:8px 0 0}
   .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 13px;border-radius:999px;
     font-size:.86rem;font-weight:700;cursor:pointer;font-family:inherit}
   .chip:hover{border-color:var(--sub)} .chip.on{background:var(--sel);border-color:var(--sel);color:#fff}
   .chip .n{font-weight:600;font-size:.72rem;opacity:.8;margin-left:3px}
-  .scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  .scroll::-webkit-scrollbar{display:none} .scroll .chip{flex:0 0 auto}
   .tools{display:flex;gap:8px;align-items:center;padding:8px 0 10px;flex-wrap:wrap}
   #q{flex:1;min-width:150px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:12px;font-size:.9rem;font-family:inherit}
   .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.86rem;white-space:nowrap}
@@ -126,10 +124,10 @@
 </div></header>
 
 <div class="bar"><div class="wrap">
-  <div class="tabs" id="tabs"></div>
+  <div class="srow"><span class="lb">功能</span><span class="segc" id="tabs"></span></div>
   <div id="listBar">
-    <div class="row scroll" id="subjRow"></div>
-    <div class="row scroll" id="kindRow"></div>
+    <div class="srow"><span class="lb">科目</span><span class="segc" id="subjRow"></span></div>
+    <div class="srow"><span class="lb">類別</span><span class="segc" id="kindRow"></span></div>
   </div>
   <div class="tools" id="toolRow">
     <input id="q" placeholder="搜尋…(如 履約保證保險、酒、機場服務費)" aria-label="搜尋">

@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>外語日語 學習中心</title>
-<!-- v220 (2026-11-04) 手機版面同步英語學習中心:按鈕列、分類標籤改成一列左右滑,工具列不黏在上方
+<!-- v358 (2026-12-07) 範圍、清單 / 單字卡 / 測驗、排序、分類、測驗題型與範圍改成分段按鈕(.segc,手機一排左右滑)
+     v220 (2026-11-04) 手機版面同步英語學習中心:按鈕列、分類標籤改成一列左右滑,工具列不黏在上方
      v125 (2026-10-01) B6 初版:日語單字庫(解析單字表 + 選項中譯 1,712 詞)· 單字卡 · 測驗(看日選中 / 看中選日 / 看漢字選讀音) -->
 <style>
   :root{
@@ -44,7 +45,6 @@
   .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 11px;border-radius:10px;cursor:pointer;font-size:.82rem;font-family:inherit}
   .btn:hover{border-color:var(--accent)} .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
   .btn:disabled{opacity:.5;cursor:default}
-  .sep{width:1px;height:22px;background:var(--line)}
   .cnt{font-size:.8rem;color:var(--sub);margin-left:auto}
   .chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 2px}
   .tchip{font-size:.78rem;padding:4px 10px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -75,6 +75,7 @@
   .prog{font-size:.82rem;color:var(--sub);margin-top:8px}
   .qset{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}
   .qset .lab{font-size:.76rem;color:var(--sub);align-self:center}
+  .qset .qg{display:inline-flex;align-items:center;gap:6px;max-width:100%}   /* v358 小標籤 + 分段按鈕一起換行 */
   .schip{font-size:.78rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-family:inherit}
   .schip.on{background:var(--chip);color:var(--chipk);border-color:var(--chipk);font-weight:700}
   .qscore{font-size:.85rem;color:var(--sub);margin:2px 0 8px}
@@ -101,8 +102,7 @@
     .toolbar .cnt{order:2;margin-left:0;flex:0 0 auto}
     .tbtns{order:3;display:flex;flex:1 1 100%;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
     .tbtns::-webkit-scrollbar{display:none}
-    .tbtns .btn{flex:0 0 auto;white-space:nowrap}
-    .tbtns .sep{flex:0 0 1px}
+    .tbtns .btn,.tbtns .segc{flex:0 0 auto;white-space:nowrap}   /* v358 分段按鈕整組一起左右滑 */
   }
   @media print{
     .toolbar,.certbar{display:none} #flash,#quiz{display:none!important} .say,.lzmore,.home{display:none}
@@ -126,28 +126,20 @@
 
 <div class="certbar"><div class="wrap">
   <span class="clb">範圍</span>
-  <button class="cbtn" data-c="all">全部</button>
-  <button class="cbtn" data-c="leader">領隊</button>
-  <button class="cbtn" data-c="guide">導遊</button>
+  <span class="segc"><button class="cbtn" data-c="all">全部</button><button class="cbtn" data-c="leader">領隊</button><button class="cbtn" data-c="guide">導遊</button></span>
 </div></div>
 
 <div class="toolbar">
   <div class="wrap">
     <input id="q" placeholder="搜尋日文、讀音或中文…" autocomplete="off">
     <div class="tbtns">
-    <button class="btn on" id="mList">清單</button>
-    <button class="btn" id="mFlash">單字卡</button>
-    <button class="btn" id="mQuiz">測驗</button>
-    <span class="sep"></span>
-    <button class="btn on" id="sGrp">分類</button>
-    <button class="btn" id="sFreq">頻率</button>
-    <button class="btn" id="sKana">五十音</button>
-    <span class="sep"></span>
+    <span class="segc"><button class="btn on" id="mList">清單</button><button class="btn" id="mFlash">單字卡</button><button class="btn" id="mQuiz">測驗</button></span>
+    <span class="segc"><button class="btn on" id="sGrp">分類</button><button class="btn" id="sFreq">頻率</button><button class="btn" id="sKana">五十音</button></span>
     <button class="btn" id="printBtn">🖨 匯出 PDF</button>
     </div>
     <span class="cnt" id="cnt"></span>
   </div>
-  <div class="wrap"><div class="chips" id="chips"></div></div>
+  <div class="wrap"><div class="chips"><span class="segc" id="chips"></span></div></div>
 </div>
 
 <main class="wrap">
@@ -168,15 +160,10 @@
   </div>
   <div id="quiz">
     <div class="qset">
-      <span class="lab">題型</span>
-      <button class="schip on" data-dir="j2c">看日選中</button>
-      <button class="schip" data-dir="c2j">看中選日</button>
-      <button class="schip" data-dir="read">看漢字選讀音</button>
+      <span class="qg"><span class="lab">題型</span><span class="segc"><button class="schip on" data-dir="j2c">看日選中</button><button class="schip" data-dir="c2j">看中選日</button><button class="schip" data-dir="read">看漢字選讀音</button></span></span>
     </div>
     <div class="qset">
-      <span class="lab">範圍</span>
-      <button class="schip on" data-lv="all">全部</button>
-      <button class="schip" data-lv="core">★ 常考(出現 ≥2 題)</button>
+      <span class="qg"><span class="lab">範圍</span><span class="segc"><button class="schip on" data-lv="all">全部</button><button class="schip" data-lv="core">★ 常考(出現 ≥2 題)</button></span></span>
     </div>
     <div class="qscore">答對 <b id="qc">0</b> / 已答 <b id="qd">0</b>　正確率 <span class="pc" id="qa">—</span>　連對 <b id="qs">0</b></div>
     <div class="qcard">

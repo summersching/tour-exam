@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>學習計畫</title>
-<!-- 學習計畫 · v207(2026-11-02)
+<!-- 學習計畫 · v358(2026-12-07)
      輸入考試日期、報考證照、外語、每天可讀的時間與讀書日 → plan.js 排出「基礎 → 刷題 → 衝刺 → 考前」四階段與每天的任務
      今日路線:錯題本到期、外語單字卡、當天任務(勾選完成;歷屆整卷交卷後自動完成)
      每次打開都依實際進度重新排:落後的任務自動排回接下來的日子、超前就往前推;時間不夠會先省略加碼並提示每天需要的時間
-     變更履歷:v207 初版 -->
+     變更履歷:v358 報考、外語、每個讀書日可讀、各科程度多選一的按鈕組改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑、選中的自動捲進畫面);讀書日可複選,維持原本按鈕
+               v207 初版 -->
 <style>
   :root{
     --bg:#f4f5fb;--card:#fff;--ink:#1c2330;--sub:#5a6b82;--line:#e2e6f2;--soft:#eef0fe;
@@ -176,12 +177,12 @@ function formHtml(){
   const subs = [['pr2','執業法規'],['pr','執業實務'],['gh','觀光資源'],['lang','外語']];
   return `<div class="card" id="form"><h2>${PLAN.get() ? '⚙️ 調整設定' : '🎯 建立你的學習計畫'}</h2>
     <div class="lbl">考試日期</div><div class="row"><input type="date" id="fExam" value="${esc(F.exam)}"><span class="pv" style="margin:0">請依交通部觀光署公告填寫(116 年筆試:領隊 3/6、導遊 3/7;首頁倒數也會一起更新)</span></div>
-    <div class="lbl">報考</div><div class="row" data-f="cert">${[['guide','導遊'],['leader','領隊']].map(([v,t])=>`<button type="button" class="chip${F.cert===v?' on':''}" data-v="${v}">${t}</button>`).join('')}</div>
-    <div class="lbl">外語</div><div class="row" data-f="lang">${[['en','英語'],['jp','日語']].map(([v,t])=>`<button type="button" class="chip${F.lang===v?' on':''}" data-v="${v}">${t}</button>`).join('')}</div>
-    <div class="lbl">每個讀書日可讀</div><div class="row" data-f="mins">${MINS.map(m=>`<button type="button" class="chip${F.mins===m?' on':''}" data-v="${m}">${m < 60 ? m + ' 分' : (m/60) + ' 小時'}</button>`).join('')}</div>
+    <div class="lbl">報考</div><div class="row segc" data-f="cert">${[['guide','導遊'],['leader','領隊']].map(([v,t])=>`<button type="button" class="chip${F.cert===v?' on':''}" data-v="${v}">${t}</button>`).join('')}</div>
+    <div class="lbl">外語</div><div class="row segc" data-f="lang">${[['en','英語'],['jp','日語']].map(([v,t])=>`<button type="button" class="chip${F.lang===v?' on':''}" data-v="${v}">${t}</button>`).join('')}</div>
+    <div class="lbl">每個讀書日可讀</div><div class="row segc" data-f="mins">${MINS.map(m=>`<button type="button" class="chip${F.mins===m?' on':''}" data-v="${m}">${m < 60 ? m + ' 分' : (m/60) + ' 小時'}</button>`).join('')}</div>
     <div class="lbl">讀書日</div><div class="row" data-f="days">${WD.map((w,i)=>`<button type="button" class="chip wd${F.days[i]?' on':''}" data-v="${i}">${w}</button>`).join('')}</div>
     <div class="lbl">各科程度(自評,會依模擬測驗正確率自動微調)</div>
-    ${subs.map(([k,n])=>`<div class="lvrow" data-lv="${k}"><span class="sn">${n}</span>${LVS.map(([v,t])=>`<button type="button" class="chip${(+F.lv[k]||1)===v?' on':''}" data-v="${v}">${t}</button>`).join('')}</div>`).join('')}
+    ${subs.map(([k,n])=>`<div class="lvrow" data-lv="${k}"><span class="sn">${n}</span><span class="segc">${LVS.map(([v,t])=>`<button type="button" class="chip${(+F.lv[k]||1)===v?' on':''}" data-v="${v}">${t}</button>`).join('')}</span></div>`).join('')}
     <div class="pv" id="fPv">${preview()}</div>
     <div class="btns"><button type="button" class="btn fill" id="fSave">📅 ${PLAN.get() ? '儲存並重新排' : '產生學習計畫'}</button>${PLAN.get() ? '<button type="button" class="btn ghost" id="fCancel">取消</button>' : ''}</div>
     <div class="err" id="fErr"></div>

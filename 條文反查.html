@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>條文反查</title>
-<!-- 條文反查 · v206(2026-11-02)
+<!-- 條文反查 · v358(2026-12-07)
      哪一條法規考過哪些題:law_ref.js 由執業法規 / 執業實務 / 觀光的詳解整理(「《法規名》第 N 條」)
      法規列表(依考過題數)→ 點進法規看各條文 → 展開條文看歷屆題(題幹、正解、出處連結、法規已修正提醒)
      支援 ?law=法規名&art=條號 直接開到某一條(講義條文原文會連過來)
-     變更履歷:v206 初版 -->
+     變更履歷:v358 科目一排也改成分段按鈕(手機一排左右滑、選中的自動捲進畫面);v357 篩選列統一(科目、排序、題數行、收起篩選)
+               v206 初版 -->
 <style>
   :root{
     --bg:#f4f6f9;--card:#fff;--ink:#1c2330;--sub:#5a6b82;--line:#e2e8f2;--soft:#e6f4f1;
@@ -97,7 +98,7 @@
 </div></header>
 
 <div class="bar fbar"><div class="wrap">
-  <div class="rowf"><span class="lb">科目</span><span class="hs" id="subjRow"></span></div>
+  <div class="rowf"><span class="lb">科目</span><span class="segc" id="subjRow"></span></div>
   <div class="rowf" id="sortRow" style="display:none"><span class="lb">排序</span><span class="segc" id="sortBox"></span></div>
   <input id="q" placeholder="搜尋法規或條號,例:旅行業管理規則 66" autocomplete="off">
   <div class="cnt" id="cnt"></div>

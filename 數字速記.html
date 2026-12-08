@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>數字速記</title>
-<!-- 數字速記 · v127(2026-10-05)
+<!-- 數字速記 · v358(2026-12-07)
      歷屆選項全是數字(金額 / 期限 / 人數 / 年齡…)的單選題,依主題或數字類型整理成速記表,可遮住答案自測、抽題測驗。
      答案沿用官方公告;法規已修正的題目標出現行規定(stale.js)。
-     變更履歷:v127 初版 -->
+     變更履歷:v358 篩選列改成「小標籤 + 分段按鈕」四列(科目、主題、年度、排列;年度和排列原本擠在同一列),手機一排左右滑、選中的自動捲進畫面
+               v127 初版 -->
 <style>
   :root{
     --bg:#f4f6f9;--card:#fff;--ink:#1c2330;--sub:#5a6b82;--line:#e2e8f2;--soft:#e6f4f1;
@@ -43,13 +44,11 @@
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;
     text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
   .bar{background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-  .row{display:flex;flex-wrap:wrap;gap:7px;padding:8px 0 0}
+  .bar>.wrap{padding-top:7px}   /* v358 篩選列:小標籤 + 分段按鈕(ui.css .srow .segc) */
   .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 13px;border-radius:999px;
     font-size:.86rem;font-weight:700;cursor:pointer;font-family:inherit}
   .chip:hover{border-color:var(--sub)} .chip.on{background:var(--sel);border-color:var(--sel);color:#fff}
   .chip .n{font-weight:600;font-size:.72rem;opacity:.8;margin-left:3px}
-  .scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  .scroll::-webkit-scrollbar{display:none} .scroll .chip{flex:0 0 auto}
   .tools{display:flex;gap:8px;align-items:center;padding:8px 0 10px;flex-wrap:wrap}
   #q{flex:1;min-width:150px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:12px;font-size:.9rem;font-family:inherit}
   .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.86rem;white-space:nowrap}
@@ -102,9 +101,10 @@
 </div></header>
 
 <div class="bar"><div class="wrap">
-  <div class="row" id="subjRow"></div>
-  <div class="row scroll" id="topicRow"></div>
-  <div class="row" id="optRow"></div>
+  <div class="srow"><span class="lb">科目</span><span class="segc" id="subjRow"></span></div>
+  <div class="srow"><span class="lb">主題</span><span class="segc" id="topicRow"></span></div>
+  <div class="srow"><span class="lb">年度</span><span class="segc" id="rangeRow"></span></div>
+  <div class="srow"><span class="lb">排列</span><span class="segc" id="groupRow"></span></div>
   <div class="tools">
     <input id="q" placeholder="搜尋…(如 保證金、護照、人民幣、天)" aria-label="搜尋">
     <button class="tbtn" id="maskBtn" type="button"></button>
@@ -189,8 +189,8 @@ function renderBar(){
   all.forEach(x=>{ tc[x.t]=(tc[x.t]||0)+1; });
   if (cfg.topic !== '__ALL__' && !tc[cfg.topic]) cfg.topic = '__ALL__';
   chips('topicRow', [['__ALL__','全部主題',all.length]].concat(Object.keys(tc).sort((a,b)=>tc[b]-tc[a]).map(t=>[t,t,tc[t]])), cfg.topic, 'topic');
-  $('optRow').innerHTML = RANGES.map(([v,l])=>`<button class="chip${cfg.range===v?' on':''}" type="button" data-k="range" data-v="${v}">${l}</button>`).join('') +
-    '<span style="width:6px"></span>' + GROUPS.map(([v,l])=>`<button class="chip${cfg.group===v?' on':''}" type="button" data-k="group" data-v="${v}">${l}</button>`).join('');
+  $('rangeRow').innerHTML = RANGES.map(([v,l])=>`<button class="chip${cfg.range===v?' on':''}" type="button" data-k="range" data-v="${v}">${l}</button>`).join('');
+  $('groupRow').innerHTML = GROUPS.map(([v,l])=>`<button class="chip${cfg.group===v?' on':''}" type="button" data-k="group" data-v="${v}">${l}</button>`).join('');
   $('maskBtn').textContent = cfg.mask ? '👀 顯示答案' : '🙈 遮住答案';
 }
 function itemHtml(x){

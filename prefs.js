@@ -7,7 +7,7 @@
         - 字級:設 html 的 font-size(全站 rem 依此縮放)
      2) DOM 就緒後注入「Aa」鈕 + 設定小面板:放在頁首右上角(v352;沒有頁首的頁面才浮在右下角)
      3) 複習頁、錯題本的篩選列(body>.bar 裡有 .rowf)加「收起篩選」(v352;記在 pref_filter_fold;v357 起實務工具箱、考點速記、條文反查、歷屆試題也是)
-     4) 篩選列一排可左右滑的選項(.rowf>.hs):選中的那個自動捲進看得到的地方(v357)
+     4) 分段按鈕(.segc,手機上一排可左右滑):選中的那格自動捲進看得到的地方(v358 起全站的 .segc;v357 只有 .rowf>.hs)
    儲存:localStorage
      pref_theme      auto | light | dark
      pref_fontscale  15px | 16px | 18px | 20px(未設=瀏覽器預設16px)
@@ -16,6 +16,7 @@
    需搭配:各頁深色區塊已改寫為
      @media(...dark){:root:not([data-theme="light"]){…}}  +  :root[data-theme="dark"]{…}
    變更履歷:
+     v358 (2026-12-07) 全站分段按鈕(.segc)選中的那格自動捲進畫面(取代 .rowf>.hs);「Aa」面板的字級、主題改成分段按鈕(每格同寬同高)
      v357 (2026-12-07) 篩選列一排左右滑的選項(.rowf>.hs)選中的自動捲進畫面;收起篩選也用在實務工具箱、考點速記、條文反查、歷屆試題
      v352 (2026-12-01) 「Aa」改放頁首右上角(跟著頁首捲走,不再浮在右下角蓋住內容);複習頁、錯題本的篩選列可以「收起篩選」,收起後只剩一行
      v325 (2026-11-24) 頁首下方的切換列、篩選列黏在頂端時加 is-stuck(ui.css 依此顯示細線與淡陰影)
@@ -56,11 +57,9 @@
       '#prefsPanel.on{display:block}',
       '#prefsPanel .pl{font-size:12px;font-weight:700;color:var(--sub,#5a6b82);margin:2px 0 6px}',
       '#prefsPanel .pl:not(:first-child){margin-top:12px}',
-      '#prefsPanel .grp{display:flex;gap:6px;flex-wrap:wrap}',
-      '#prefsPanel .pbtn{flex:1;min-width:44px;border:1.4px solid var(--line,#e2e8f2);background:var(--card,#fff);',
-        'color:var(--ink,#1c2330);border-radius:10px;padding:7px 4px;cursor:pointer;font-size:13px;',
-        'font-weight:700;font-family:inherit;transition:.12s;white-space:nowrap}',
-      '#prefsPanel .pbtn.on{background:var(--accent,#2563eb);color:#fff;border-color:var(--accent,#2563eb)}',
+      /* v358 字級、主題是分段按鈕(.segc,樣式在 ui.css),每格一樣寬、一樣高(字級四格字大小不同,拉成同高,選中那格才填滿底軌) */
+      '#prefsPanel .grp{display:flex;flex-wrap:nowrap;align-items:stretch}',
+      '#prefsPanel .pbtn{flex:1 1 0;min-width:0;padding:6px 2px;font-size:13px;text-align:center}',
       '#prefsPanel .aa1{font-size:12px} #prefsPanel .aa2{font-size:15px} #prefsPanel .aa3{font-size:17px} #prefsPanel .aa4{font-size:19px}',
       /* v352 放在頁首右上角:跟著頁首捲走,不蓋內容(右邊、上面的位置由程式依頁首留白設定) */
       '#prefsFab.in-head{position:absolute;bottom:auto;width:34px;height:34px;font-size:15px;box-shadow:none;z-index:20}',
@@ -94,10 +93,10 @@
     var panel=document.createElement('div');
     panel.id='prefsPanel';
     panel.innerHTML=
-      '<div class="pl">字級</div><div class="grp" data-g="font">'+
+      '<div class="pl">字級</div><div class="grp segc" data-g="font">'+
         FONTS.map(function(f,i){return '<button type="button" class="pbtn aa'+(i+1)+'" data-v="'+f[0]+'">'+f[1]+'</button>';}).join('')+
       '</div>'+
-      '<div class="pl">主題配色</div><div class="grp" data-g="theme">'+
+      '<div class="pl">主題配色</div><div class="grp segc" data-g="theme">'+
         THEMES.map(function(t){return '<button type="button" class="pbtn" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+
       '</div>';
     /* v352 放在頁首右上角(跟著頁首捲走,不會蓋住題目);沒有頁首的頁面才浮在右下角 */
@@ -165,7 +164,7 @@
         Array.prototype.forEach.call(w.querySelectorAll('.rowf'),function(r){
           if(r.style.display==='none')return;
           var on=r.querySelector('.on'), v=on?on.textContent.trim():'';
-          if(v&&v!=='全部'&&c.indexOf(v.replace(/\s+/g,''))<0)parts.push(v);   // 題數那行已經寫了的(例如「領隊 · 全部年份」)不重複
+          if(v&&!/^全部/.test(v)&&c.indexOf(v.replace(/\s+/g,''))<0)parts.push(v);   // 題數那行已經寫了的(例如「領隊 · 全部年份」)不重複;「全部」「全部 (12)」不列
         });
         if(q&&q.value.trim())parts.push('搜尋:'+q.value.trim());
         var t=parts.length?parts.join(' · ')+' · ':'';
@@ -188,19 +187,32 @@
       set(LS.get('pref_filter_fold')==='1');
     });
   }
-  /* v357 篩選列一排可左右滑的選項(.rowf>.hs):選中的那個捲進看得到的地方(內容換掉、選項改變時也會) */
-  function hsShow(){
-    Array.prototype.forEach.call(document.querySelectorAll('.rowf>.hs'),function(el){
-      function f(){
-        var on=el.querySelector('.on'); if(!on||el.scrollWidth<=el.clientWidth)return;
-        var l=on.offsetLeft-el.offsetLeft, r=l+on.offsetWidth;
-        if(l<el.scrollLeft)el.scrollLeft=Math.max(0,l-8); else if(r>el.scrollLeft+el.clientWidth)el.scrollLeft=r-el.clientWidth+8;
-      }
-      f();
-      if('MutationObserver' in window)new MutationObserver(f).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
-    });
+  /* v358 分段按鈕(.segc)在手機上一排、可左右滑:選中的那格捲進看得到的地方(v357 只看 .rowf>.hs)。
+     內容換掉、選項改變、篩選列展開、分頁切換、視窗大小改變時都會檢查;只有「選中哪一格、有幾格、寬度」變了才捲,
+     自己滑到別的位置不會被拉回來 */
+  function segShow(){
+    var wait=false;
+    function one(el){
+      var w=el.clientWidth;
+      if(!w||el.scrollWidth<=w+1){ el._segSig=''; return; }
+      var k=el.children, i=0, on=null;
+      for(;i<k.length;i++){ if(k[i].classList.contains('on')){ on=k[i]; break; } }
+      var sig=(on?i:-1)+'/'+k.length+'/'+w;
+      if(el._segSig===sig)return;
+      el._segSig=sig;
+      if(!on)return;
+      var br=el.getBoundingClientRect(), r=on.getBoundingClientRect();
+      if(r.left<br.left+8)el.scrollLeft-=br.left+8-r.left;
+      else if(r.right>br.right-8)el.scrollLeft+=r.right-br.right+8;
+    }
+    function all(){ wait=false; Array.prototype.forEach.call(document.querySelectorAll('.segc'),one); }
+    function later(){ if(wait)return; wait=true; if(window.requestAnimationFrame)requestAnimationFrame(all); else setTimeout(all,16); }
+    all();
+    if('MutationObserver' in window)new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden','open']});
+    window.addEventListener('resize',later);
+    window.addEventListener('load',later);
   }
-  function ready(){ inject(); markStuck(); foldBars(); hsShow(); }
+  function ready(){ inject(); markStuck(); foldBars(); segShow(); }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);
   else ready();
 })();

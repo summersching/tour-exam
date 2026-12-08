@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>考前衝刺</title>
-<!-- 考前衝刺 · v334(2026-11-24)
+<!-- 考前衝刺 · v358(2026-12-07)
      英語:高頻必背 / 片語 / 易混字(sprint.js);日語:文法 / 讀音 / 敬語 / 慣用 / 語彙(jp.js 即時彙整);
      中文三科:必背 100 條(sprint_cn.js + must100.js,依出題比例挑選,可遮住答案、標記已背)。
-     變更履歷:v334 提醒卡拿掉粗左色條(只留底色與細框)
+     變更履歷:v358 上方分頁(原本底線分頁)與科目、範圍改成分段按鈕(手機一排左右滑、選中的自動捲進畫面)
+               v334 提醒卡拿掉粗左色條(只留底色與細框)
                v141 觀光必背 100 條每個細類加「看圖整理」(atlaslink.js,連到觀光圖鑑的地圖、年表),頁首加圖鑑捷徑
                v129 新增中文三科必背 100 條 -->
 <style>
@@ -40,7 +41,7 @@
   header h1{margin:0 0 5px;font-size:1.3rem} header p{margin:2px 0;opacity:.92;font-size:.83rem}
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
   .tabs{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.05)}
-  .tabs .wrap{display:flex;gap:8px;padding:10px 16px 0}
+  .tabs .wrap{display:flex;padding:8px 16px}   /* v358 分頁改成分段按鈕(ui.css .segc) */
   .tab{flex:1;border:none;background:none;color:var(--sub);padding:9px 6px;cursor:pointer;font-size:.9rem;font-weight:700;font-family:inherit;border-bottom:3px solid transparent}
   .tab.on{color:var(--tabk);border-bottom-color:var(--tabk)}
   .bar{background:var(--card);border-bottom:1px solid var(--line);padding:8px 0}
@@ -66,7 +67,6 @@
   .ncard{background:var(--notebg);border:1px solid var(--notebd);border-radius:10px;padding:11px 14px;margin:8px 0}
   .nhtml{font-size:.95rem} .nhtml b{color:var(--notek)}
   .empty{text-align:center;color:var(--sub);padding:36px 0}
-  #tabs{overflow-x:auto;scrollbar-width:none} #tabs::-webkit-scrollbar{display:none} #tabs .tab{flex:1 0 auto;white-space:nowrap;padding-left:10px;padding-right:10px}
   .certbar .wrap{flex-wrap:wrap;row-gap:8px;column-gap:18px}
   .cgrp{display:inline-flex;align-items:center;gap:8px} .cbtn,.certbar .clb{white-space:nowrap}
   .jtop{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
@@ -110,20 +110,10 @@
   <p id="sub">從 20 份英語考卷整理出的高頻重點,適合考前一週快速複習</p>
 </div></header>
 
-<div class="tabs"><div class="wrap" id="tabs">
-  <button class="tab on" data-k="hot">🔥 高頻必背</button>
-  <button class="tab" data-k="phrase">🧩 必考片語</button>
-  <button class="tab" data-k="confuse">🔀 易混字</button>
-</div></div>
+<div class="tabs"><div class="wrap"><span class="segc" id="tabs"><button class="tab on" data-k="hot">🔥 高頻必背</button><button class="tab" data-k="phrase">🧩 必考片語</button><button class="tab" data-k="confuse">🔀 易混字</button></span></div></div>
 <div class="certbar"><div class="wrap">
-  <span class="cgrp"><span class="clb">科目</span>
-  <button class="cbtn" data-l="en">英語</button>
-  <button class="cbtn" data-l="jp">日語</button>
-  <button class="cbtn" data-l="cn">中文三科</button></span>
-  <span class="cgrp"><span class="clb">範圍</span>
-  <button class="cbtn" data-c="all">全部</button>
-  <button class="cbtn" data-c="leader">領隊</button>
-  <button class="cbtn" data-c="guide">導遊</button></span>
+  <span class="cgrp"><span class="clb">科目</span><span class="segc"><button class="cbtn" data-l="en">英語</button><button class="cbtn" data-l="jp">日語</button><button class="cbtn" data-l="cn">中文三科</button></span></span>
+  <span class="cgrp"><span class="clb">範圍</span><span class="segc"><button class="cbtn" data-c="all">全部</button><button class="cbtn" data-c="leader">領隊</button><button class="cbtn" data-c="guide">導遊</button></span></span>
 </div></div>
 <div class="bar"><div class="wrap">
   <input id="q" placeholder="搜尋…">

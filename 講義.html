@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>講義</title>
-<!-- 講義 · v357(2026-12-07)
+<!-- 講義 · v358(2026-12-07)
      五科講義閱讀頁:章節目錄(本章考情 · 已讀 · 章末測驗成績)、章節內容(📖 完整閱讀 / ⚡ 快速複習)、口訣總表、圖解與整理卡、易混比較
      內容檔:jy_pr2.js(執業法規)、jy_pr.js(執業實務)、jy_gh.js(觀光資源)、jy_en.js(外語英語)、jy_jp.js(外語日語)
      本章考情與章末測驗即時由題庫計算(practice.js);章末測驗用 miniquiz.js,排除法規已修正題(stale.js)
-     變更履歷:v357 本節練習「看這節全部 N 題的問與答」每題列出 A~D 選項(正解綠色、其他灰色),上方切換「顯示選項 / 只看正解」(記住選擇,預設顯示選項)
+     變更履歷:v358 科目、檢視、目錄分組、完整閱讀 / 快速複習多選一的按鈕組改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑、選中的自動捲進畫面)
+              v357 本節練習「看這節全部 N 題的問與答」每題列出 A~D 選項(正解綠色、其他灰色),上方切換「顯示選項 / 只看正解」(記住選擇,預設顯示選項)
               v351 考法拆解的例子加原題按鈕(how_ref.js,用例子全文對照;點了在例子下面展開原題與官方答案,朗讀略過)
               v349 圖解可加 note(資料依據,圖下方小字);圖解加 tk 小標(12px 粗體,團體代號拆解用)
               v347 圖解加世界地圖的樣式:三個運輸會議區的陸地顏色、灰色陸地、海、分界虛線、航線與箭頭、城市點與小字
@@ -151,6 +152,7 @@
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;
     text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
   .bar{background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+  .bar>.wrap{padding-top:7px;padding-bottom:7px}   /* v358 科目、檢視:小標籤 + 分段按鈕(ui.css .srow .segc) */
   .row{display:flex;gap:7px;padding:10px 0 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .row::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 13px;border-radius:999px;
@@ -176,11 +178,6 @@
   /* 章節 */
   .chhead .cht{font-size:1.2rem}
   .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-  .seg{display:inline-flex;border:1.5px solid var(--sel);border-radius:12px;overflow:hidden}
-  .seg button{border:0;background:var(--card);color:var(--sel);font-weight:800;padding:7px 12px;font-family:inherit;font-size:.86rem;cursor:pointer}
-  .seg button.on{background:var(--sel);color:#fff}
-  :root[data-theme="dark"] .seg button.on{color:#05211d}
-  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button.on{color:#05211d}}
   .exam{background:var(--soft);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.86rem}
   .exam b{color:var(--sel)}
   .jh{font-size:1.06rem;margin:22px 0 6px}
@@ -696,8 +693,8 @@
 </div></header>
 
 <div class="bar"><div class="wrap">
-  <div class="row" id="subjRow"></div>
-  <div class="tabs" id="tabs"></div>
+  <div class="srow"><span class="lb">科目</span><span class="segc" id="subjRow"></span></div>
+  <div class="srow" id="tabsRow"><span class="lb">檢視</span><span class="segc" id="tabs"></span></div>
 </div></div>
 
 <main class="wrap" id="app"></main>
@@ -1454,7 +1451,7 @@ function renderBar(){
   document.body.dataset.sj = cfg.subj;   // v253 各科主色(屬性名不能用 data-subj:科目按鈕的點擊處理是找 [data-subj])
   $('subjRow').innerHTML = S.map(s=>{ const n = !s.file ? '製作中' : JY[s.k] ? JY[s.k].chapters.length + ' 章' : '';
     return `<button class="chip${cfg.subj===s.k?' on':''}" type="button" data-subj="${s.k}">${s.name}<span class="n">${n}</span></button>`; }).join('');
-  $('tabs').style.display = cfg.view === 'ch' ? 'none' : '';
+  $('tabsRow').style.display = cfg.view === 'ch' ? 'none' : '';
   $('tabs').innerHTML = viewsOf(cfg.subj).map(([v,l])=>`<button class="tab${cfg.view===v?' on':''}" type="button" data-view="${v}">${l}</button>`).join('');
   RD.sync();   // v274 點讀按鈕:英語、日語才顯示,換科目時關閉
 }
@@ -1469,7 +1466,7 @@ function renderToc(J){
     return `<a class="chcard k${k}" href="?ch=${encodeURIComponent(ch.id)}" data-ch="${esc(ch.id)}"><span class="chn">${ch.no}</span><span class="chb"><span class="cht">${esc(ch.t)}</span><span class="chs">${esc(ch.sub)}</span>
       <span class="chm"><span class="pill" data-stat="${esc(ch.id)}">計算考情中…</span>${s.read?'<span class="pill ok">✅ 已讀</span>':''}${s.best!=null?`<span class="pill w">📝 最佳 ${s.best}%</span>`:''}</span></span></a>`; };
   const nav = `<div class="tocnav"><select id="tocJump" aria-label="章節選單"><option value="">📑 章節選單:選一章直接跳過去(共 ${J.chapters.length} 章)</option>${chOptions(J)}</select></div>`
-    + (named ? `<div class="grow" id="grpRow"><button class="gchip${cfg.grp==='all'?' on':''}" type="button" data-grp="all">全部 ${J.chapters.length} 章</button>${gs.map((g,i)=>`<button class="gchip k${g.k}${String(cfg.grp)===String(i)?' on':''}" type="button" data-grp="${i}">${esc(g.name)} ${g.chs.length}</button>`).join('')}</div>` : '');
+    + (named ? `<div class="grow"><span class="segc" id="grpRow"><button class="gchip${cfg.grp==='all'?' on':''}" type="button" data-grp="all">全部 ${J.chapters.length} 章</button>${gs.map((g,i)=>`<button class="gchip k${g.k}${String(cfg.grp)===String(i)?' on':''}" type="button" data-grp="${i}">${esc(g.name)} ${g.chs.length}</button>`).join('')}</span></div>` : '');
   const list = gs.map((g,i)=> cfg.grp === 'all' || String(cfg.grp) === String(i)
     ? `<div class="grp${g.k?' k'+g.k:''}">${g.name?`<div class="gh">${esc(g.name)}<span class="gn">第 ${g.chs[0].no}${g.chs.length>1?'~'+g.chs[g.chs.length-1].no:''} 章</span></div>`:''}<div class="chlist">${g.chs.map((ch,j)=>card(ch, g.k || j%6+1)).join('')}</div></div>` : '').join('');
   $('app').innerHTML = nav + list + intro;
@@ -1677,7 +1674,7 @@ function renderChapter(){
   const exam = st ? `<div class="exam">📊 <b>本章考情</b>:歷屆(${st.years[0]}~${st.years[st.years.length-1]} 年)共 <b>${st.n}</b> 題(導遊 ${st.guide}、領隊 ${st.leader}),近 3 年 <b>${st.recent}</b> 題;章末測驗可出 ${st.quiz.length} 題(已排除法規已修正題)。</div>${chartSvg(st)}` : '';
   $('app').innerHTML = nav + `<div class="card chhead"><div class="chno">${esc(J.name)} · 第 ${ch.no} 章</div><div class="cht">${esc(ch.t)}</div><div class="chs sub" title="點一下展開或收合">${esc(ch.sub)}</div>
     <div class="chs">資料截至 ${esc(ch.ver)}</div>
-    <div class="tools"><span class="seg"><button type="button" data-mode="full" class="${cfg.mode==='full'?'on':''}">📖 完整閱讀</button><button type="button" data-mode="quick" class="${cfg.mode==='quick'?'on':''}">⚡ 快速複習</button></span>
+    <div class="tools"><span class="segc"><button type="button" data-mode="full" class="${cfg.mode==='full'?'on':''}">📖 完整閱讀</button><button type="button" data-mode="quick" class="${cfg.mode==='quick'?'on':''}">⚡ 快速複習</button></span>
     <button class="tbtn" type="button" data-act="read">${p.read?'✅ 已讀':'標記已讀'}</button><button class="tbtn" type="button" data-act="tts">🔊 朗讀</button><button class="tbtn" type="button" data-act="memo">考前速記</button><button class="tbtn" type="button" data-act="print">🖨 列印</button></div></div>`
     + exam + nlHtml(k, ch, d) + bodyHtml(k, ch, d, d && st ? sqAssign(ch, st.quiz) : [])
     + `<div class="end"><button class="tbtn fill" type="button" data-act="quiz"${st&&st.quiz.length?'':' disabled'}>📝 章末測驗 ${QUIZ_N} 題</button><button class="tbtn" type="button" data-act="quizall"${st&&st.quiz.length?'':' disabled'}>📚 本章全部 ${st?st.quiz.length:0} 題</button>
