@@ -150,7 +150,7 @@ const APP = {
           years:[115,114,113,112,111,110,109,108,107,106,105,104,103,102,101],
           file:(y,cid)=>`英語詳解.html?cert=${cid}&year=${y}`,
           count:y=>80,
-          meta: { 115:['new','4401'], 114:['new','4401'], 113:['new','4201'], 112:['old','4201'], 111:['old','4201'], 110:['old','4201'], 109:['old','4201'], 108:['old','4201'], 107:['old','4201'], 106:['old','4401'], 105:['old','4401'], 104:['old','4401'], 103:['old','4401',1], 102:['old','4401',1], 101:['old','4401',1] }
+          meta: { 115:['new','4401'], 114:['new','4401'], 113:['new','4201'], 112:['old','4201'], 111:['old','4201'], 110:['old','4201'], 109:['old','4201'], 108:['old','4201'], 107:['old','4201'], 106:['old','4401'], 105:['old','4401'], 104:['old','4401'], 103:['old','4401'], 102:['old','4401',1], 101:['old','4401',1] }
         },
         { id:'gh', name:'觀光資源概要', on:true,
           years:[115,114,113,112,111,110,109,108,107,106,105,104,103,102,101],
@@ -238,7 +238,7 @@ function renderMain(){
       <div class="sy">${sub.years.length} 屆一次看 · 新 → 舊</div>
       <div class="row"><span class="badge b-new">跨年</span><span class="code">可配合考點、搜尋篩選</span></div></a>`;
   const cards = allCard + sub.years.map(y=>{
-    const [sys,code,na] = sub.meta[y];   // na:101–105 年只有官方答案(v352);補完中譯與解析的卷拿掉 na(v360 起:英語導遊 105、領隊 105;v361 導遊 104;v362 領隊 104)
+    const [sys,code,na] = sub.meta[y];   // na:101–105 年只有官方答案(v352);補完中譯與解析的卷拿掉 na(v360 起:英語導遊 105、領隊 105;v361 導遊 104;v362 領隊 104;v363 導遊 103)
     const isNew = sys==='new';
     return `<a class="yc" href="${esc(sub.file(y, cat.id))}${test?'&mode=test':''}">
       <span class="done${test?' t':''}">${test?'✍️ 測 '+qcount(y)+'題':'✅ '+qcount(y)+'題'}</span>
