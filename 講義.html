@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>講義</title>
-<!-- 講義 · v358(2026-12-07)
+<!-- 講義 · v367(2026-12-10)
      五科講義閱讀頁:章節目錄(本章考情 · 已讀 · 章末測驗成績)、章節內容(📖 完整閱讀 / ⚡ 快速複習)、口訣總表、圖解與整理卡、易混比較
      內容檔:jy_pr2.js(執業法規)、jy_pr.js(執業實務)、jy_gh.js(觀光資源)、jy_en.js(外語英語)、jy_jp.js(外語日語)
      本章考情與章末測驗即時由題庫計算(practice.js);章末測驗用 miniquiz.js,排除法規已修正題(stale.js)
-     變更履歷:v358 科目、檢視、目錄分組、完整閱讀 / 快速複習多選一的按鈕組改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑、選中的自動捲進畫面)
+     變更履歷:v367 外語英語、日語 101~105 年併入各章題目、本章考情、章末測驗與本節練習(practice.js 外語 bank 改全部年份,閱讀題也併入);目錄的「10 年」改成依實際年數;單字「考 N 次」改算 101–115 年
+              v358 科目、檢視、目錄分組、完整閱讀 / 快速複習多選一的按鈕組改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑、選中的自動捲進畫面)
               v357 本節練習「看這節全部 N 題的問與答」每題列出 A~D 選項(正解綠色、其他灰色),上方切換「顯示選項 / 只看正解」(記住選擇,預設顯示選項)
               v351 考法拆解的例子加原題按鈕(how_ref.js,用例子全文對照;點了在例子下面展開原題與官方答案,朗讀略過)
               v349 圖解可加 note(資料依據,圖下方小字);圖解加 tk 小標(12px 粗體,團體代號拆解用)
@@ -839,7 +840,7 @@ function loadSubj(k){
   return JYLOAD[k];
 }
 function bankOf(k){ return (PRACTICE.S ? PRACTICE.S(k) : PRACTICE.SUBJ[k]) ? PRACTICE.load(k).then(d => k === 'en' ? withRead(d) : k === 'jp' ? withPsg(d) : d).catch(()=>null) : Promise.resolve(null); }   // v251 外語由 PRACTICE.S 取設定;v279 英語併入閱讀題、日語載入讀解文章
-/* v279 英語閱讀題(第 71–80 題)不在 bank.js:載入 en_review.js + enread.js,把 200 題閱讀題(附文章 psg)併進英語的題庫資料。
+/* v279 英語閱讀題(第 71–80 題)不在 bank.js:載入 en_review.js + enread.js,把閱讀題(附文章 psg;v367 起 106–115 年 200 題 + 101–105 年 108 題)併進英語的題庫資料。
    改的是 PRACTICE 快取的同一份物件(bank 換成合併後的新陣列,map 與解析 ana 補上閱讀題),章末測驗、詳解視窗都讀得到;載入失敗就照舊只用第 1–70 題 */
 let ENRP = null, JPPP = null;
 function withRead(d){
@@ -848,7 +849,7 @@ function withRead(d){
   return ENRP.then(() => {
     if (d.readOk || !window.ENREAD) return d;
     const rs = ENREAD.list().filter(q => !d.map[PRACTICE.key(q)]);
-    d.bank = d.bank.concat(rs.filter(q => +q.y >= PRACTICE.CHECKED_FROM)); rs.forEach(q => { d.map[PRACTICE.key(q)] = q; });   // v356 101–105 年閱讀題只進 map(同 PRACTICE.load 的 bank 只用 106 年起)
+    d.bank = d.bank.concat(rs); rs.forEach(q => { d.map[PRACTICE.key(q)] = q; });   // v367 101–105 年閱讀題也有中譯與解析了,和 106 年起一樣進題庫
     Object.assign(d.ana, PRACTICE.enAna(rs)); d.readOk = true; return d;
   }).catch(() => { ENRP = null; return d; });
 }
@@ -1044,7 +1045,7 @@ function vocabHtml(b, d){
   const J = isJP(), first = CUR && CUR.ch && CUR.ch.blocks.find(x => x.t === 'vocab') === b;   // v288 每章第一個單字表加圖例(v298 日語也加)
   const fr = w => J ? jfreq(d, plainText(w).replace(/^〜/, '')) : vfreq(d, plainText(w));   // 歷屆出題次數:v288 英語、v298 日語
   const items = b.items.map((x, i) => ({ x, i, f: fr(x[0]) })).sort((p, q) => q.f - p.f || p.i - q.i);   // v298 同一組裡考越多次的越前面
-  return `<div class="jvoc"><div class="mh"><span>📚 單字${b.h?' · '+esc(b.h):''}</span>${J?'<span class="vts"><button class="vt" type="button" data-vy>🙈 遮住讀音</button><button class="vt" type="button" data-vz>🙈 遮住中文</button></span>':'<button class="vt" type="button" data-vz>🙈 遮住中文</button>'}</div>${first?(J?'<div class="vleg">「考 N 次」= 106–115 年日語試題的題目或選項出現過的題數(10 題以上紅底);每組依出題次數排</div>':'<div class="vleg">「考 N 次」= 106–115 年英語試題的題目或選項出現過的題數(10 題以上紅底),每組依出題次數排;<span class="vs"><span class="sy"><b>同</b>同義字</span><span class="an"><b>反</b>反義字</span></span></div>'):''}${items.map(({ x: [w,ipa,pos,zh,eg,egz,sa], f })=>{
+  return `<div class="jvoc"><div class="mh"><span>📚 單字${b.h?' · '+esc(b.h):''}</span>${J?'<span class="vts"><button class="vt" type="button" data-vy>🙈 遮住讀音</button><button class="vt" type="button" data-vz>🙈 遮住中文</button></span>':'<button class="vt" type="button" data-vz>🙈 遮住中文</button>'}</div>${first?(J?'<div class="vleg">「考 N 次」= 101–115 年日語試題的題目或選項出現過的題數(10 題以上紅底);每組依出題次數排</div>':'<div class="vleg">「考 N 次」= 101–115 年英語試題的題目或選項出現過的題數(10 題以上紅底),每組依出題次數排;<span class="vs"><span class="sy"><b>同</b>同義字</span><span class="an"><b>反</b>反義字</span></span></div>'):''}${items.map(({ x: [w,ipa,pos,zh,eg,egz,sa], f })=>{
     const sw = J && ipa ? ipa : plainText(w), se = J && ipa ? sayText(eg).split(w).join(ipa) : sayText(eg);   // 日語:單字與例子裡的這個字都唸假名讀音
     return `<div class="vrow"><button class="spk" type="button" data-say="${esc(sw)}" aria-label="聽 ${esc(plainText(w))} 的發音">🔊</button><div class="vb"><div class="vm"><span class="vw">${esc(w)}</span>${ipa?(J?`<span class="yomi">${esc(ipa)}</span>`:`<span class="ipa">/${esc(ipa)}/</span>`):''}${pos?`<span class="pos">${esc(pos)}</span>`:''}<span class="vz">${esc(zh)}</span>${f?`<span class="vf${f>=10?' hot':''}" title="歷屆${J?'日語':'英語'}試題的題目或選項出現過 ${f} 題">考 ${f} 次</span>`:''}</div>${eg?`<div class="ve"><span class="en" data-say="${esc(se)}">${rb(esc(eg))}</span><span class="vz">${esc(egz||'')}</span></div>`:''}${sa&&(sa.s||sa.a)?`<div class="vs">${sa.s?`<span class="sy"><b>同</b>${syW(sa.s)}</span>`:''}${sa.a?`<span class="an"><b>反</b>${syW(sa.a)}</span>`:''}</div>`:''}</div></div>`; }).join('')}</div>`;
 }
@@ -1471,7 +1472,7 @@ function renderToc(J){
     ? `<div class="grp${g.k?' k'+g.k:''}">${g.name?`<div class="gh">${esc(g.name)}<span class="gn">第 ${g.chs[0].no}${g.chs.length>1?'~'+g.chs[g.chs.length-1].no:''} 章</span></div>`:''}<div class="chlist">${g.chs.map((ch,j)=>card(ch, g.k || j%6+1)).join('')}</div></div>` : '').join('');
   $('app').innerHTML = nav + list + intro;
   bankOf(J.subj).then(d=>{ J.chapters.forEach(ch=>{ const st = stats(J.subj, ch, d), el = document.querySelector(`[data-stat="${ch.id}"]`);
-    if (el) el.textContent = st ? `10 年 ${st.n} 題 · 近 3 年 ${st.recent} 題` : '題庫載入失敗'; }); });
+    if (el) el.textContent = st ? `${st.years.length} 年 ${st.n} 題 · 近 3 年 ${st.recent} 題` : '題庫載入失敗'; }); });   // v367 年數依題庫(外語 15 年、中文三科 10 年)
 }
 function renderAgg(J, type){
   const items = [];

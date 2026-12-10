@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>考前衝刺</title>
-<!-- 考前衝刺 · v358(2026-12-07)
+<!-- 考前衝刺 · v367(2026-12-10)
      英語:高頻必背 / 片語 / 易混字(sprint.js);日語:文法 / 讀音 / 敬語 / 慣用 / 語彙(jp.js 即時彙整);
      中文三科:必背 100 條(sprint_cn.js + must100.js,依出題比例挑選,可遮住答案、標記已背)。
-     變更履歷:v358 上方分頁(原本底線分頁)與科目、範圍改成分段按鈕(手機一排左右滑、選中的自動捲進畫面)
+     變更履歷:v367 日語改用 101~115 年 30 份卷彙整(101~105 年也有解析了);英語仍是 sprint.js 的 20 份卷
+               v358 上方分頁(原本底線分頁)與科目、範圍改成分段按鈕(手機一排左右滑、選中的自動捲進畫面)
                v334 提醒卡拿掉粗左色條(只留底色與細框)
                v141 觀光必背 100 條每個細類加「看圖整理」(atlaslink.js,連到觀光圖鑑的地圖、年表),頁首加圖鑑捷徑
                v129 新增中文三科必背 100 條 -->
@@ -130,7 +131,7 @@ const TABS={
   jp:[['gram','📝 文法句型'],['read','🔤 漢字讀音'],['keigo','🙇 敬語'],['idiom','🎌 慣用・諺語'],['vocab','📚 語彙・常識']],
   cn:[['gh','🏯 觀光資源概要'],['pr','🧳 執業實務'],['pr2','⚖️ 執業法規']]
 };
-const SUBT={en:'從 20 份英語考卷整理出的高頻重點,適合考前一週快速複習',jp:'從 20 份日語考卷整理文法、讀音、敬語與慣用語,依考過次數排序',
+const SUBT={en:'從 20 份英語考卷整理出的高頻重點,適合考前一週快速複習',jp:'從 30 份日語考卷整理文法、讀音、敬語與慣用語,依考過次數排序',
   cn:'中文三科依歷屆出題比例,各挑出最該背的 100 條,可以遮住答案自測、標記已背'};
 let LANG=(function(){try{var v=localStorage.getItem('pref_sprint_lang');return v==='jp'||v==='cn'?v:'en';}catch(e){return 'en';}})();
 let cur=TABS[LANG][0][0];
@@ -232,7 +233,7 @@ function ensureJP(){
 const JPCAT={gram:['文法','文法/語彙'],read:['読音','漢字'],keigo:['敬語'],idiom:['慣用','諺語'],vocab:['語彙','知識','会話','読解/語彙']};
 const JLR={N1:1,N2:2,N3:3,N4:4,N5:5};
 function buildJP(){
-  var Q={};JPBANK.forEach(function(q){if(+q.y>=106)Q[q.c+'-'+q.y+'-'+q.no]=q;});   // v366:日語 101~105 年也有解析了,考前衝刺仍只用 106 年起 20 份卷(和說明一致)
+  var Q={};JPBANK.forEach(function(q){Q[q.c+'-'+q.y+'-'+q.no]=q;});   // v367 日語 101~115 年 30 份卷都有解析,全部彙整
   var out={};
   Object.keys(JPCAT).forEach(function(cat){
     var m={};
