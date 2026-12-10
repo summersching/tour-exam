@@ -232,7 +232,7 @@ function ensureJP(){
 const JPCAT={gram:['文法','文法/語彙'],read:['読音','漢字'],keigo:['敬語'],idiom:['慣用','諺語'],vocab:['語彙','知識','会話','読解/語彙']};
 const JLR={N1:1,N2:2,N3:3,N4:4,N5:5};
 function buildJP(){
-  var Q={};JPBANK.forEach(function(q){Q[q.c+'-'+q.y+'-'+q.no]=q;});
+  var Q={};JPBANK.forEach(function(q){if(+q.y>=106)Q[q.c+'-'+q.y+'-'+q.no]=q;});   // v366:日語 101~105 年也有解析了,考前衝刺仍只用 106 年起 20 份卷(和說明一致)
   var out={};
   Object.keys(JPCAT).forEach(function(cat){
     var m={};
