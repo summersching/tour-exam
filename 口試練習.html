@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>口試練習</title>
+<!-- v368 (2026-12-14) 帶團實用句、主題準備改用 101~115 年 30 份卷(oral.js 重算,含克漏字文章);主題卡出處改連到文章(原本顯示「導106-undefined」) -->
 <style>
   :root{
     --bg:#f4f6f9;--card:#fff;--ink:#1c2330;--sub:#5a6b82;--line:#e2e8f2;--accent:#2563eb;--kk:#0e7c86;
@@ -129,7 +130,10 @@ let CERT=(function(){try{return localStorage.getItem('pref_cert')||'all';}catch(
 function scopeArr(arr){return CERT==='all'?arr:arr.filter(function(x){return x.c===CERT;});}
 function speak(t,lang){try{const u=new SpeechSynthesisUtterance(t);u.lang=lang==='ja'?'ja-JP':'en-US';u.rate=lang==='ja'?(+(localStorage.getItem('pref_jp_rate'))||0.9):.88;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function srcChip(x){var g=x.c==='guide';var file='英語詳解.html?cert='+x.c+'&year='+x.y+'#q'+(x.no||x.before);return '<a class="hit '+x.c+'" href="'+file+'" title="點我看原題">'+(g?'導':'領')+x.y+'-'+(x.no||x.before)+'</a>';}
+/* 出處小標:實用句連到原題(#q 題號);主題卡出自整篇文章,從標籤「第 71–75 題」取題號範圍連到文章(#p 起始題號) */
+function srcChip(x){var g=x.c==='guide',base='英語詳解.html?cert='+x.c+'&year='+x.y,t=(g?'導':'領')+x.y+'-',no=x.no||x.before,m=!no&&/第\s*(\d+)\s*[–-]\s*(\d+)\s*題/.exec(x.label||'');
+  if(m)return '<a class="hit '+x.c+'" href="'+base+'#p'+m[1]+'" title="'+(g?'導遊':'領隊')+' '+x.y+'年 '+esc(x.label)+',點我看文章">'+t+m[1]+'~'+m[2]+'</a>';
+  return '<a class="hit '+x.c+'" href="'+base+'#q'+no+'" title="點我看原題">'+t+no+'</a>';}
 function enRows(en){return (en||[]).map(function(s){return '<div class="en" data-say="'+esc(s)+'"><span class="ic">🔊</span><span class="tx">'+esc(s)+'</span><span class="sp">點我跟讀</span></div>';}).join('');}
 function card(x,head){return '<div class="ocard"><div class="ohead">'+head+srcChip(x)+'</div><div class="oreal">'+x.real+'</div>'+(x.en&&x.en.length?'<div class="ens">'+enRows(x.en)+'</div>':'')+'</div>';}
 /* ===== 日語 ===== */
@@ -142,7 +146,7 @@ function jpTopicCard(x,i){return '<div class="ocard"><div class="ohead"><span cl
 function introText(k,n){
   const scope=CERT==='all'?'':'（'+CNAME[CERT]+'）';
   if(k==='phrases')return '🗣️ <b>'+n+' 句</b>帶團現場實用句'+scope+'(過海關、入住、點餐、殺價…),導遊/領隊口試與實戰都用得到。<b>點藍色英文句可跟讀</b>。';
-  if(k==='topics')return '📋 <b>'+n+' 個</b>閱讀文章主題'+scope+'的口試準備方向(常考議題 + 該準備的關鍵字),口試前掃一遍。';
+  if(k==='topics')return '📋 <b>'+n+' 個</b>閱讀與克漏字文章主題'+scope+'的口試準備方向(常考議題 + 該準備的關鍵字),口試前掃一遍。';
   if(k==='jphr')return '🗣️ <b>'+n+' 句</b>日語接待實用句'+scope+':接機、車上、飯店、景點、用餐、夜市、緊急狀況、送機,以及領隊在日本會用到的說法。<b>點日文句可跟讀</b>。';
   return '📋 <b>'+n+' 個</b>日語口試主題範例:自我介紹與台灣代表景點、美食、節慶。先聽、再跟讀,最後換成自己的話說說看。';
 }

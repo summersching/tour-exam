@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>考前衝刺</title>
-<!-- 考前衝刺 · v367(2026-12-10)
+<!-- 考前衝刺 · v368(2026-12-14)
      英語:高頻必背 / 片語 / 易混字(sprint.js);日語:文法 / 讀音 / 敬語 / 慣用 / 語彙(jp.js 即時彙整);
      中文三科:必背 100 條(sprint_cn.js + must100.js,依出題比例挑選,可遮住答案、標記已背)。
-     變更履歷:v367 日語改用 101~115 年 30 份卷彙整(101~105 年也有解析了);英語仍是 sprint.js 的 20 份卷
+     變更履歷:v368 英語也改用 101~115 年 30 份卷(sprint.js 重算:高頻必背門檻 5 次、必考片語 204 個);出處小標支援克漏字與題數不是 5 題的文章
+               v367 日語改用 101~115 年 30 份卷彙整(101~105 年也有解析了);英語仍是 sprint.js 的 20 份卷
                v358 上方分頁(原本底線分頁)與科目、範圍改成分段按鈕(手機一排左右滑、選中的自動捲進畫面)
                v334 提醒卡拿掉粗左色條(只留底色與細框)
                v141 觀光必背 100 條每個細類加「看圖整理」(atlaslink.js,連到觀光圖鑑的地圖、年表),頁首加圖鑑捷徑
@@ -108,7 +109,7 @@
 <header><div class="wrap">
   <a class="home" href="考照中心.html">考照中心</a>
   <h1>考前衝刺</h1>
-  <p id="sub">從 20 份英語考卷整理出的高頻重點,適合考前一週快速複習</p>
+  <p id="sub">從 30 份英語考卷整理出的高頻重點,適合考前一週快速複習</p>
 </div></header>
 
 <div class="tabs"><div class="wrap"><span class="segc" id="tabs"><button class="tab on" data-k="hot">🔥 高頻必背</button><button class="tab" data-k="phrase">🧩 必考片語</button><button class="tab" data-k="confuse">🔀 易混字</button></span></div></div>
@@ -131,7 +132,7 @@ const TABS={
   jp:[['gram','📝 文法句型'],['read','🔤 漢字讀音'],['keigo','🙇 敬語'],['idiom','🎌 慣用・諺語'],['vocab','📚 語彙・常識']],
   cn:[['gh','🏯 觀光資源概要'],['pr','🧳 執業實務'],['pr2','⚖️ 執業法規']]
 };
-const SUBT={en:'從 20 份英語考卷整理出的高頻重點,適合考前一週快速複習',jp:'從 30 份日語考卷整理文法、讀音、敬語與慣用語,依考過次數排序',
+const SUBT={en:'從 30 份英語考卷整理出的高頻重點,適合考前一週快速複習',jp:'從 30 份日語考卷整理文法、讀音、敬語與慣用語,依考過次數排序',
   cn:'中文三科依歷屆出題比例,各挑出最該背的 100 條,可以遮住答案自測、標記已背'};
 let LANG=(function(){try{var v=localStorage.getItem('pref_sprint_lang');return v==='jp'||v==='cn'?v:'en';}catch(e){return 'en';}})();
 let cur=TABS[LANG][0][0];
@@ -149,9 +150,9 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 /* 朗讀日文:填空「＿＿＿」念成停頓;底線標記的「」『』不念(避免「鮮」やか 被拆開念錯) */
 function jpSay(t){return String(t==null?'':t).replace(/＿+/g,'、').replace(/[「」『』]/g,'');}
 function speak(t,lang){try{const u=new SpeechSynthesisUtterance(lang==='ja'?jpSay(t):t);u.lang=lang==='ja'?'ja-JP':'en-US';u.rate=lang==='ja'?(+(localStorage.getItem('pref_jp_rate'))||0.9):.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-/* 出處小標:出自閱讀文章單字表的(p = 第幾篇)標「導109-76~80」,連到該篇文章 */
-function srcChips(x){var page=LANG==='jp'?'日文詳解.html':'英語詳解.html';return (x.hits||[]).map(function(h){var g=h.c==='guide',base=page+'?cert='+h.c+'&year='+h.y;
-  if(h.p)return '<a class="hit '+h.c+'" href="'+base+'#p'+h.n+'" title="'+(g?'導遊':'領隊')+' '+h.y+'年 閱讀第 '+h.p+' 篇(第 '+h.n+'–'+(h.n+4)+' 題的文章,點我跳到文章)">'+(g?'導':'領')+h.y+'-'+h.n+'~'+(h.n+4)+'</a>';
+/* 出處小標:出自閱讀文章單字表的(p = 第幾篇)標「導109-76~80」,連到該篇文章;v368 起題數不是 5 題的看 e、克漏字看 k */
+function srcChips(x){var page=LANG==='jp'?'日文詳解.html':'英語詳解.html';return (x.hits||[]).map(function(h){var g=h.c==='guide',base=page+'?cert='+h.c+'&year='+h.y,e=h.e||h.n+4;
+  if(h.p)return '<a class="hit '+h.c+'" href="'+base+'#p'+h.n+'" title="'+(g?'導遊':'領隊')+' '+h.y+'年 '+(h.k?'克漏字':'閱讀')+'第 '+h.p+' 篇(第 '+h.n+'–'+e+' 題的文章,點我跳到文章)">'+(g?'導':'領')+h.y+'-'+h.n+'~'+e+'</a>';
   return '<a class="hit '+h.c+'" href="'+base+'#q'+h.n+'" title="'+(g?'導遊':'領隊')+' '+h.y+'年 第 '+h.n+' 題(點我跳到該題)">'+(g?'導':'領')+h.y+'-'+h.n+'</a>';}).join('');}
 function wordHtml(x){return '<div class="word"><div class="wtop"><span class="en">'+x.w+'</span>'+(x.kk?'<span class="kk">/'+x.kk+'/</span>':'')+'<span class="say" data-say="'+pureEn(x.w)+'">🔊</span><span class="fq">×'+x.freq+'</span><span class="zh">'+x.zh+'</span></div><div class="wsrc">'+srcChips(x)+'</div></div>';}
 function noteHtml(x){return '<div class="ncard"><div class="nhtml">'+x.html+'</div><div class="wsrc">'+srcChips(x)+'</div></div>';}

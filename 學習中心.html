@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>外語英語 學習中心</title>
-<!-- v358 (2026-12-07) 範圍、分頁、清單 / 單字卡 / 測驗、排序、主題、片語分類與排序、文法檢視、測驗方向與分級改成分段按鈕(.segc,手機一排左右滑)
+<!-- v368 (2026-12-14) 單字、片語、文法改用 101~115 年 30 份卷;出處小標支援克漏字與題數不是 5 題的文章(導102-77~80),考題原句標出閱讀或克漏字文章;文法章節說明的考點數改由資料計算
+     v358 (2026-12-07) 範圍、分頁、清單 / 單字卡 / 測驗、排序、主題、片語分類與排序、文法檢視、測驗方向與分級改成分段按鈕(.segc,手機一排左右滑)
      v220 (2026-11-04) 分頁列放進置中欄(桌機與下方內容對齊);手機工具列改成「搜尋 + 字數」一列、按鈕一列左右滑,分頁 5 格排滿 -->
 <style>
   :root{--bg:#f4f6f9;--card:#fff;--ink:#1c2330;--sub:#5a6b82;--line:#e2e8f2;--accent:#2563eb;--kk:#0e7c86;--chip:#eef2ff;--chipk:#3b4fd6;--grp:#0d9488;--yrc:#7a5b12;--yrbg:#fff4cc;--ok:#15904a;--okbg:#e5f6ec;--no:#c62a2a;--nobg:#fbe9e9;--gc:#6b34c9;--sc:#1d4ed8;--nc:#b5560c;--star:#e8a72b;}
@@ -193,8 +194,8 @@
 <header><div class="wrap">
   <a class="home" href="考照中心.html">考照中心</a>
   <h1>外語英語 學習中心</h1>
-  <p>收錄 106–115 年領隊、導遊 20 份英語考題的單字,點單字下方的出處可以跳回原題</p>
-  <p class="tip">單字、文法、技巧與陷阱都涵蓋這 20 份考卷;日語單字請到「<a href="日語學習中心.html">日語學習中心</a>」</p>
+  <p>收錄 101–115 年領隊、導遊 30 份英語考題的單字,點單字下方的出處可以跳回原題</p>
+  <p class="tip">單字、文法、技巧與陷阱都涵蓋這 30 份考卷;日語單字請到「<a href="日語學習中心.html">日語學習中心</a>」</p>
 </div></header>
 
 <div class="certbar"><div class="wrap">
@@ -334,9 +335,9 @@ function filtered(){
   const kw=qEl.value.trim().toLowerCase();
   return scopedWords().filter(x=>(curTopic==='__ALL__'||x.topic===curTopic)&&(!onlyUse||hasUse(x))&&(!kw||x.w.toLowerCase().includes(kw)||x.zh.toLowerCase().includes(kw)));
 }
-/* 出處小標:一般題「導109-37」;出自閱讀文章單字表的(p = 第幾篇)標「導109-76~80」,連到該篇文章 */
-function hitA(h){var g=h.c==='guide',base='英語詳解.html?cert='+h.c+'&year='+h.y;
-  return h.p?'<a class="hit '+h.c+'" href="'+base+'#p'+h.n+'" title="'+(g?'導遊':'領隊')+' '+h.y+'年 閱讀第 '+h.p+' 篇(第 '+h.n+'–'+(h.n+4)+' 題的文章,點我跳到文章)">'+(g?'導':'領')+h.y+'-'+h.n+'~'+(h.n+4)+'</a>'
+/* 出處小標:一般題「導109-37」;出自閱讀文章單字表的(p = 第幾篇)標「導109-76~80」,連到該篇文章;v368 起題數不是 5 題的看 e(導102-77~80)、克漏字看 k(標「克漏字第 N 篇」) */
+function hitA(h){var g=h.c==='guide',base='英語詳解.html?cert='+h.c+'&year='+h.y,e=h.e||h.n+4;
+  return h.p?'<a class="hit '+h.c+'" href="'+base+'#p'+h.n+'" title="'+(g?'導遊':'領隊')+' '+h.y+'年 '+(h.k?'克漏字':'閱讀')+'第 '+h.p+' 篇(第 '+h.n+'–'+e+' 題的文章,點我跳到文章)">'+(g?'導':'領')+h.y+'-'+h.n+'~'+e+'</a>'
     :'<a class="hit '+h.c+'" href="'+base+'#q'+h.n+'" title="'+(g?'導遊':'領隊')+' '+h.y+'年 第 '+h.n+' 題(點我跳到該題)">'+(g?'導':'領')+h.y+'-'+h.n+'</a>';}
 function meta(x){return (x.hits||[]).map(function(h){return hitA(h);}).join('');}
 function wordHtml(x){return '<div class="word"><div class="wtop"><span class="en">'+x.w+'</span>'+(x.kk?'<span class="kk">/'+x.kk+'/</span>':'')+'<span class="say" data-say="'+pureEn(x.w)+'">🔊</span><span class="fq">×'+x.freq+'</span>'+(hasUse(x)?'<button class="wub" type="button" data-w="'+gEsc(x.w)+'">💡 用法</button>':'')+'<span class="zh">'+x.zh+'</span></div><div class="wsrc">'+meta(x)+'</div></div>';}
@@ -345,7 +346,7 @@ let WSRC_LOAD=null;
 function ensureWordSrc(){if(typeof WORD_SRC!=='undefined')return Promise.resolve();if(!WSRC_LOAD)WSRC_LOAD=loadScript('word_src.js').catch(function(){WSRC_LOAD=null;});return WSRC_LOAD;}
 function wordSrcHtml(w){
   const src=(typeof WORD_SRC!=='undefined'&&WORD_SRC[w]||[]).filter(s=>CERT==='all'||s[0].indexOf(CERT+'-')===0);
-  return src.map(function(s){const lab=s[3]===2?'考題選項(干擾項)':s[3]===3?'考題選項(正解)':(s[3]===1||s[3]===4)?'閱讀文章':'考題原句';
+  return src.map(function(s){const lab=srcLab(s);
     return '<div class="pes"><span class="pl">📝 '+lab+'</span> '+markHtml(s[1])+' '+hitA(srcHit(s))+(s[2]?'<div class="pz">'+(s[3]>=2?gEsc(s[2]):markHtml(s[2]).replace(/<br>/g,' ').replace(/ (?=\S{1,12}:)/g,'<br>'))+'</div>':'')+'</div>';}).join('');
 }
 function toggleWordUse(btn){
@@ -477,7 +478,16 @@ function ensurePhr(){
   }).catch(function(){PLOAD=null;return null;});
   return PLOAD;
 }
-function srcHit(s){const a=s[0].split('-');const h={c:a[0],y:a[1],n:+a[2]};if(s[3]===1)h.p=1;return h;}
+/* v368 考題原句的文章出處:用 WORDS 的文章出處建表(c-y → 各篇 {n 起,e 迄,p 第幾篇,k 克漏字}),標出第幾篇、題號範圍、閱讀或克漏字 */
+let PSG=null;
+function psgOf(c,y,n,exact){
+  if(!PSG){PSG={};WORDS.forEach(function(x){(x.hits||[]).forEach(function(h){if(!h.p)return;(PSG[h.c+'-'+h.y]=PSG[h.c+'-'+h.y]||{})[h.n]={n:h.n,e:h.e||h.n+4,p:h.p,k:h.k||0};});});}
+  const m=PSG[c+'-'+y]||{};if(exact)return m[n]||null;
+  for(const k in m){if(m[k].n<=n&&n<=m[k].e)return m[k];}return null;}
+function srcHit(s){const a=s[0].split('-');const h={c:a[0],y:a[1],n:+a[2]};
+  if(s[3]===1){const o=psgOf(h.c,h.y,h.n,true);h.p=o?o.p:1;if(o&&o.e!==h.n+4)h.e=o.e;if(o&&o.k)h.k=1;}return h;}
+function srcLab(s){if(s[3]===2)return '考題選項(干擾項)';if(s[3]===3)return '考題選項(正解)';
+  if(s[3]===1||s[3]===4){const a=s[0].split('-'),o=psgOf(a[0],a[1],+a[2],s[3]===1);return o&&o.k?'克漏字文章':'閱讀文章';}return '考題原句';}
 function markHtml(t){return gEsc(t).replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>').replace(/ (?=[A-Z][A-Za-z]{0,20}(?: [A-Za-z]+)?: )/g,'<br>');}
 function phrScoped(it){const hits=CERT==='all'?it.hits:it.hits.filter(h=>h.c===CERT);return hits;}
 function phrText(it){return [it.h,it.orig||'',it.zh,it.u?it.u.u+' '+it.u.e+' '+it.u.z:''].join(' ').toLowerCase();}
@@ -490,7 +500,7 @@ function phrCard(it,hits){
   if(it.c==='opt')h+='<div class="pmore">'+(it.orig?'題目中是「'+gEsc(it.orig)+'」 · ':'')+(it.ok?'曾是正解':'出現在干擾選項,下次可能變答案')+'</div>';
   if(it.u)h+='<div class="puse">💡 '+gEsc(it.u.u)+'</div><div class="pex"><span class="gen">'+gEsc(it.u.e)+'</span> <span class="say" data-say="'+gEsc(it.u.e)+'" title="唸出來">🔊</span><div class="gzh">'+gEsc(it.u.z)+'</div></div>';
   src.forEach(function(s){
-    const lab=s[3]===2?'考題選項(干擾項)':s[3]===3?'考題選項(正解)':(s[3]===1||s[3]===4)?'閱讀文章':'考題原句';
+    const lab=srcLab(s);
     h+='<div class="pes"><span class="pl">📝 '+lab+'</span> '+markHtml(s[1])+' '+hitA(srcHit(s))+(s[2]?'<div class="pz">'+(s[3]>=2?gEsc(s[2]):markHtml(s[2]).replace(/<br>/g,' ').replace(/ (?=\S{1,12}:)/g,'<br>'))+'</div>':'')+'</div>';
   });
   if(more.length)h+='<div class="pmore">'+(src.length?'其他出處':'出處')+' '+more.map(hitA).join('')+'</div>';
@@ -521,8 +531,8 @@ document.getElementById('phr-list').addEventListener('click',function(e){const t
 
 /* 文法:📚 章節 = gram_en.js 的 8 章詳解(白話說明、句型、旅遊例句、易混比較、考過的原題);📋 清單 = 原本逐題彙整的考點 */
 let GVIEW=(function(){try{return localStorage.getItem('pref_gram_view')==='list'?'list':'ch';}catch(e){return 'ch';}})();
-const GINTRO={ch:'📚 <b>依章節詳解</b> — 83 則考點整理成 8 章、56 個文法點:白話說明 → 句型 → 旅遊例句(🔊 可聽)→ 易混比較 → 考過這樣考(點出處回原題)。',
-  list:'📝 <b>常考文法句型</b> — 跨領隊 + 導遊 20 份逐題彙整。<b>紅色「× N 屆」= 重複出現越多屆,越常考,優先熟記。</b>'};
+const GINTRO={ch:'📚 <b>依章節詳解</b> — '+GRAM.length+' 則考點整理成 '+GRAM_EN.chapters.length+' 章、'+Object.keys(GRAM_EN.pts).length+' 個文法點:白話說明 → 句型 → 旅遊例句(🔊 可聽)→ 易混比較 → 考過這樣考(點出處回原題)。',
+  list:'📝 <b>常考文法句型</b> — 跨領隊 + 導遊 30 份逐題彙整。<b>紅色「× N 屆」= 重複出現越多屆,越常考,優先熟記。</b>'};
 function gKey(g){const h=g.hits[0];return h.c+'-'+h.y+'-'+h.n;}
 function gEsc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function gText(p,notes){return [p.t,p.say,p.pat.join(' '),p.ex.map(e=>e.join(' ')).join(' '),p.vs.map(v=>v.join(' ')).join(' '),p.mn||'',notes.map(g=>kText(g.html)).join(' ')].join(' ').toLowerCase();}
