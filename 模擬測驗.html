@@ -457,9 +457,11 @@ function pool(){
 }
 /* v352 中文三科「全部年份」只抽 106 年起(已逐題對照現行規定、有解析);101–105 年舊題要練請選單一年份或整卷模擬
    v355 外語日語同樣(101–105 年只有官方答案,沒有中譯與解析);v356 外語英語同樣
-   v367 外語英語、日語 101–105 年中譯與解析補完:「全部年份」抽 101–115 年,只剩中文三科限 106 年起 */
-const CN_FROM=106;
-function cnOk(q){return cfg.year!=='all'||!isCn()||+q.y>=CN_FROM;}   // v367 只限中文三科(外語英語、日語全部年份都抽)
+   v367 外語英語、日語 101–105 年中譯與解析補完:「全部年份」抽 101–115 年,只剩中文三科限 106 年起
+   v370 觀光資源概要 101–105 年也逐題核對、補完解析:「全部年份」抽 101–115 年,只剩執業實務、執業法規限 106 年起 */
+const CN_FROM={gh:101,pr:106,pr2:106};
+function cnFrom(){return CN_FROM[cfg.subj]||101;}
+function cnOk(q){return cfg.year!=='all'||!isCn()||+q.y>=cnFrom();}   // v370 只限執業兩科(觀光資源、外語英語、日語全部年份都抽)
 function poolBase(){
   if(isCn()||isJp())return curBank().filter(q=>(cfg.cert==='all'||q.c===cfg.cert)&&(cfg.year==='all'||q.y===cfg.year)&&cnOk(q)
     &&(cfg.gtopic==='all'||(ghData(q)&&ghData(q).t===cfg.gtopic)));
@@ -478,7 +480,7 @@ function updAvail(){const n=pool().length, m=cfg.mode==='whole'?n:Math.min(cfg.n
   const lim=cfg.time===-1?' · 限時 '+officialMin(m)+' 分(官方)':'';
   document.getElementById('avail').textContent = (cfg.mode==='whole'
     ? '整卷:'+CNAME[cfg.cert]+' '+cfg.year+' 年共 '+n+' 題 · 依題號順序作答 · 交卷後看及格判定(60%)'
-    : '符合條件題數:'+n+' 題'+(cfg.year==='all'&&isCn()?'(全部年份只抽 106–115 年;101–105 年舊題請選年份)':'')+oldTxt+(isCn()&&cfg.pick==='trend'?',依出題趨勢抽 '+m+' 題(近 3 年考得多的主題題數多、升溫主題加權)':',將隨機抽 '+m+' 題'))+(cfg.mode==='whole'?oldTxt:'')+lim;}
+    : '符合條件題數:'+n+' 題'+(cfg.year==='all'&&isCn()&&cnFrom()>101?'(全部年份只抽 106–115 年;101–105 年舊題請選年份)':'')+oldTxt+(isCn()&&cfg.pick==='trend'?',依出題趨勢抽 '+m+' 題(近 3 年考得多的主題題數多、升溫主題加權)':',將隨機抽 '+m+' 題'))+(cfg.mode==='whole'?oldTxt:'')+lim;}
 
 /* ===== 作答 ===== */
 let paper=[],picks={},timerId=null,remain=0,warned5=false;
@@ -500,7 +502,7 @@ function qtoast(msg){var t=document.createElement('div');t.className='qtoast';t.
    依權重分配各主題題數(最大餘數法,主題題目不夠就分給下一個),主題內隨機;統計範圍 = 目前科目 + 證照的全部年度 */
 function topicKey(q){const a=ghData(q)||{};return cfg.subj==='gh'?(a.tt||'其他'):(a.t||'其他');}
 function trendWeights(){
-  const all=curBank().filter(q=>(cfg.cert==='all'||q.c===cfg.cert)&&+q.y>=CN_FROM);   // v352 趨勢只看 106 年起(有主題分類)
+  const all=curBank().filter(q=>(cfg.cert==='all'||q.c===cfg.cert)&&+q.y>=cnFrom());   // v352 趨勢只看 106 年起(有主題分類);v370 觀光資源 101–105 年也有主題分類,看全部年份
   const ys=[...new Set(all.map(q=>+q.y))].sort((a,b)=>a-b),rec=ys.slice(-3),tot={n:0,r:0,o:0},c={};
   all.forEach(q=>{const k=topicKey(q),r=rec.indexOf(+q.y)>=0,x=c[k]||(c[k]={n:0,r:0,o:0});x.n++;tot.n++;if(r){x.r++;tot.r++;}else{x.o++;tot.o++;}});
   const w={};Object.keys(c).forEach(k=>{const x=c[k],sN=tot.r?x.r/tot.r:0,sA=tot.n?x.n/tot.n:0,sO=tot.o?x.o/tot.o:0;

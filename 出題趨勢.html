@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>出題趨勢</title>
-<!-- 出題趨勢 · v359(2026-12-08)
-     中文三科(觀光資源概要、執業實務、執業法規)各主題 106–115 年出題熱圖:
-     依「占當年題數比例」比較近 3 年與前 7 年 → 升溫 / 降溫;點主題看細項、近 3 年考題,並可直接抽題練(miniquiz.js)。
+<!-- 出題趨勢 · v370(2026-12-16)
+     中文三科各主題出題熱圖(觀光資源概要 101–115 年;執業實務、執業法規 106–115 年):
+     依「占當年題數比例」比較近 3 年與之前各年 → 升溫 / 降溫;點主題看細項、近 3 年考題,並可直接抽題練(miniquiz.js)。
      主題分類來自各科解析檔的 t / tt 欄。
-     變更履歷:v359 篩選列可以「收起篩選」(同考點速記:黏在頂端,收起後只剩一行「科目 · 範圍 · 年份與題數」)
+     變更履歷:v370 觀光資源概要 101–105 年逐題核對、有主題分類,熱圖與升降溫改看 101–115 年(題庫來自 PRACTICE.load)
+              v359 篩選列可以「收起篩選」(同考點速記:黏在頂端,收起後只剩一行「科目 · 範圍 · 年份與題數」)
               v358 科目、範圍改成「小標籤 + 分段按鈕」(手機一排左右滑)
               v208 加「依這個趨勢組卷」(模擬測驗 ?pick=trend:依近 3 年占比分配各主題題數、升溫主題加權)
               v129 初版 -->
@@ -212,7 +213,7 @@ function render(){
     <div class="sum"><div class="col u"><h3>▲ 升溫(占比明顯變高)</h3>${ups.length?'<ul>'+ups.slice(0,8).map(li).join('')+'</ul>':'<div style="font-size:.84rem">沒有明顯升溫的主題</div>'}</div>
     <div class="col d"><h3>▼ 降溫(占比明顯變低)</h3>${downs.length?'<ul>'+downs.slice(0,8).map(li).join('')+'</ul>':'<div style="font-size:.84rem">沒有明顯降溫的主題</div>'}</div></div>
     <div class="qbtns"><a class="qa" href="模擬測驗.html?subj=${S}&amp;cert=${CERT}&amp;pick=trend&amp;num=20">📈 依這個趨勢組卷 20 題</a><a class="qa o" href="模擬測驗.html?subj=${S}&amp;cert=${CERT}&amp;pick=trend&amp;num=50">50 題</a></div>
-    <div class="note">數字是「占當期題數的比例」(106 年每份 80 題、其餘每份 50 題,所以不用題數直接比)。升溫 = 近 ${RECENT_N} 年占比至少是以前的 1.5 倍且多 1 個百分點以上;降溫反之。分類為本 App 解析的主題,僅供安排複習順序參考,不代表必考或不考。</div></div>`;
+    <div class="note">數字是「占當期題數的比例」(${S==='gh'?'101–106 年每份 80 題、107 年起每份 50 題':'106 年每份 80 題、其餘每份 50 題'},所以不用題數直接比)。升溫 = 近 ${RECENT_N} 年占比至少是以前的 1.5 倍且多 1 個百分點以上;降溫反之。分類為本 App 解析的主題,僅供安排複習順序參考,不代表必考或不考。</div></div>`;
   html += `<div class="card"><h2>🔥 各主題每年出幾題</h2>
     <div class="legend">顏色越深 = 占當年題數比例越高 <i style="background:rgba(var(--heat),.15)"></i><i style="background:rgba(var(--heat),.5)"></i><i style="background:rgba(var(--heat),.9)"></i> · 點主題名稱看細項與近年考題</div>
     <div class="hm"><table><thead><tr><th class="tl">主題</th>${ys.map(y=>`<th>${y}</th>`).join('')}<th>合計</th></tr></thead><tbody>`;
