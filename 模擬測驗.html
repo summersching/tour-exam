@@ -459,10 +459,11 @@ function pool(){
    v355 外語日語同樣(101–105 年只有官方答案,沒有中譯與解析);v356 外語英語同樣
    v367 外語英語、日語 101–105 年中譯與解析補完:「全部年份」抽 101–115 年,只剩中文三科限 106 年起
    v370 觀光資源概要 101–105 年也逐題核對、補完解析:「全部年份」抽 101–115 年,只剩執業實務、執業法規限 106 年起
-   v371 執業實務 101–105 年也逐題核對、補完解析:「全部年份」抽 101–115 年,只剩執業法規限 106 年起 */
-const CN_FROM={gh:101,pr:101,pr2:106};
+   v371 執業實務 101–105 年也逐題核對、補完解析:「全部年份」抽 101–115 年,只剩執業法規限 106 年起
+   v372 執業法規 101–105 年也逐題核對、補完解析:各科「全部年份」都抽 101–115 年 */
+const CN_FROM={gh:101,pr:101,pr2:101};
 function cnFrom(){return CN_FROM[cfg.subj]||101;}
-function cnOk(q){return cfg.year!=='all'||!isCn()||+q.y>=cnFrom();}   // v371 只限執業法規(觀光資源、執業實務、外語英語、日語全部年份都抽)
+function cnOk(q){return cfg.year!=='all'||!isCn()||+q.y>=cnFrom();}   // v372 各科全部年份都抽(CN_FROM 都是 101;留著給日後新增、還沒核對的年份用)
 function poolBase(){
   if(isCn()||isJp())return curBank().filter(q=>(cfg.cert==='all'||q.c===cfg.cert)&&(cfg.year==='all'||q.y===cfg.year)&&cnOk(q)
     &&(cfg.gtopic==='all'||(ghData(q)&&ghData(q).t===cfg.gtopic)));

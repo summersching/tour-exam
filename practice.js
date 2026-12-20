@@ -1,10 +1,10 @@
-/* practice.js — 中文三科練習共用(單一來源)· v371
+/* practice.js — 中文三科練習共用(單一來源)· v372
    ------------------------------------------------------------------
    是非快問、數字速記、兩岸與入出境、小測驗彈窗(miniquiz.js)共用:
      PRACTICE.SUBJ              三科資料(題庫檔 / 解析檔 / 複習頁 / 錯題本 key)
      PRACTICE.S(s)              取科目設定:中文三科 + 外語 en、jp(外語另列 XSUBJ,不混進 SUBJ)
      PRACTICE.load(s)           延遲載入該科題庫 + 解析 → Promise<{bank, all, ana, map}>(map: 'c-y-no' → 題目)
-                                bank:執業法規只有 106 年起(FROM,v352);執業實務(v371)、觀光資源概要(v370)與外語英語、日語(v367)是全部年份;all 與 map 含 101~105 年舊題
+                                bank:執業法規(v372)、執業實務(v371)、觀光資源概要(v370)與外語英語、日語(v367)都是全部年份;all 與 map 含 101~105 年舊題
      PRACTICE.key(q)            'c-y-no'
      PRACTICE.href(s, q)        該科複習頁的這一題(?cert=&year=#q)
      PRACTICE.label(s, q)       「執業法規 · 領隊 110 年第 35 題」
@@ -13,6 +13,7 @@
      PRACTICE.addDaily(n)       首頁「今日已練」計數(localStorage practice_daily = {YYYY-MM-DD: 題數})
    題庫檔是 top-level const(不在 window 上),以間接 eval 在全域範圍取值。
    變更履歷:
+     v372 (2026-12-20) 執業法規 101~105 年也逐題核對、補完解析:bank 改用全部年份(FROM.pr2 = 101);中文三科與外語都用全部年份
      v371 (2026-12-17) 執業實務 101~105 年也逐題核對、補完解析:bank 改用全部年份(FROM.pr = 101);只剩執業法規只用 106 年起
      v370 (2026-12-16) 觀光資源概要 101~105 年也逐題核對、補完解析:bank 改用全部年份(FROM.gh = 101,講義、小測驗、出題趨勢都算進 101~105 年);執業兩科仍只用 106 年起
      v367 (2026-12-10) 外語英語、日語 101~105 年也有中譯與解析了:bank 改用全部年份(講義各章題目、章末測驗、單字出處次數都算進 101~105 年);中文三科仍只用 106 年起
@@ -41,9 +42,9 @@
   var CNAME = { guide: '導遊', leader: '領隊' };
   var DATA = {}, LOADING = {};
   /* v352 中文三科練習類功能(是非快問、數字速記、出題趨勢、兩岸與入出境、實務工具箱、觀光圖鑑的小測驗)只用 106 年起的題目;
-     101~105 年舊題還沒逐題對照現行規定、沒有解析,只放在歷屆試題、搜尋、錯題本、收藏(v367 外語兩科已補完中譯與解析,改用全部年份;v370 觀光資源概要也逐題核對、補完解析,改用全部年份) */
+     101~105 年舊題還沒逐題對照現行規定、沒有解析,只放在歷屆試題、搜尋、錯題本、收藏(v367 外語兩科已補完中譯與解析,改用全部年份;v370 觀光資源概要、v371 執業實務、v372 執業法規也逐題核對、補完解析,都改用全部年份;CHECKED_FROM 留給舊程式參考) */
   var CHECKED_FROM = 106;
-  var FROM = { pr: 101, pr2: 106, gh: 101 };   // v371 各科練習題庫從哪一年起:觀光資源概要(v370)、執業實務(v371)101~105 年已逐題核對、有解析
+  var FROM = { pr: 101, pr2: 101, gh: 101 };   // v372 各科練習題庫從哪一年起:觀光資源概要(v370)、執業實務(v371)、執業法規(v372)101~105 年都已逐題核對、有解析
 
   function gv(name) { try { return (0, eval)(name); } catch (e) { return undefined; } }
   function loadJs(src) {
@@ -58,7 +59,7 @@
     var pre = gv(C.B) ? Promise.resolve() : loadJs(C.bank);
     LOADING[s] = pre.then(function () { return !C.A || gv(C.A) ? null : loadJs(C.ana); }).then(function () {
       var all = gv(C.B) || [], ana = C.A ? gv(C.A) || {} : enAna(all), map = {};
-      var bank = FROM[s] > 101 ? all.filter(function (q) { return +q.y >= FROM[s]; }) : all;   // v370 執業兩科只用 106 年起;觀光資源概要與外語英語、日語 101~105 年也有解析,用全部年份
+      var bank = FROM[s] > 101 ? all.filter(function (q) { return +q.y >= FROM[s]; }) : all;   // v372 中文三科與外語 101~105 年都有解析,FROM 都是 101 = 用全部年份;日後新增還沒核對的年份再調高
       all.forEach(function (q) { map[key(q)] = q; });
       DATA[s] = { bank: bank, all: all, ana: ana, map: map };
       return DATA[s];
