@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<script src="lock_config.js"></script>
+<script src="lock.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
+<title>授權與出處</title>
+<!-- 授權與出處(使用者 2026-12-24:要免費、不要有智慧財產方面的問題)
+     列出網站用到的每一種資料從哪裡來、依什麼規定使用;授權聲明原文放在 licenses/(隨網站一起公開,離線也能看)
+     以後加入別人的程式、字典、圖或資料,要同時更新這一頁、licenses/ 和 sw.js 的離線清單
+     變更履歷:v375 (2026-12-24) 初版 -->
+<style>
+  :root{--bg:#f6f3ec;--card:#fff;--ink:#2b2a27;--sub:#68645b;--line:#e8e3d8}
+  *{box-sizing:border-box} html{-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.75;padding:0 0 60px;
+    font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin:12px 0}
+  .panel h2{margin:0 0 6px;font-size:1.04rem;line-height:1.45}
+  .panel ul{margin:0;padding-left:1.2em}
+  .panel li{margin:5px 0;font-size:.92rem;overflow-wrap:anywhere}
+  .panel li::marker{color:var(--sub)}
+  .panel a{color:var(--ui-acc)}
+  .lic{margin:6px 0 0}
+  .lic summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;list-style:none;color:var(--ui-acc);font-size:.88rem;font-weight:700;padding:4px 0}
+  .lic summary::-webkit-details-marker{display:none}
+  .lic summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 2px 3px}
+  .lic[open] summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+  .lic pre{margin:6px 0 2px;padding:12px 13px;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+    font:.74rem/1.6 ui-monospace,Consolas,"Microsoft JhengHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<script src="prefs.js"></script>
+<script src="pwa.js" defer></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="home" href="考照中心.html">考照中心</a>
+  <h1>授權與出處</h1>
+  <p>網站用到的資料從哪裡來、依什麼規定使用。整個網站免費,沒有廣告,也不用註冊。</p>
+</div></header>
+
+<main class="wrap">
+  <section class="panel" id="exam">
+    <h2>考題與答案</h2>
+    <ul>
+      <li>101~112 年是考選部公布的導遊人員、領隊人員考試試題與答案;113 年起是交通部觀光署公布的評量測驗試題與答案。</li>
+      <li>依法令舉行的考試,試題不受著作權保護(著作權法第 9 條第 1 項第 5 款)。</li>
+      <li>有些題目附圖片或文章,那是試題的一部分,只和原題一起顯示。裡面引用到別人作品的部分,權利仍屬於原作者。</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="law">
+    <h2>法規條文</h2>
+    <ul>
+      <li>講義、法規速查和解析裡的法規重點,依<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">全國法規資料庫</a>的現行條文整理。法律和命令不受著作權保護(著作權法第 9 條第 1 項第 1 款)。</li>
+      <li>法規會修正,實際內容以主管機關公告的條文為準。</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="own">
+    <h2>解析、講義、例句和圖</h2>
+    <ul>
+      <li>題目解析、講義、例句、情境會話、圖示、地形示意圖和世界地圖,都是為這個網站寫的、畫的。</li>
+      <li>內容提到的數字和事實,查過政府機關等公開資料後,用自己的話寫。</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="map">
+    <h2>臺灣地圖的縣市界線</h2>
+    <ul>
+      <li>內政部國土測繪中心 2025 年「直轄市、縣市界線(TWD97經緯度)」1140318 版(<a href="https://data.gov.tw/dataset/7442" target="_blank" rel="noopener">資料集</a>),本站已簡化。</li>
+      <li>此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出,使用者於遵守本條款各項規定之前提下,得利用之。</li>
+      <li>政府資料開放授權條款:<wbr><a href="https://data.gov.tw/license" target="_blank" rel="noopener">https://data.gov.tw/license</a></li>
+      <li>河川長度和流域面積的數字來自經濟部水利署;河川、山脈的位置是示意。</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="furi">
+    <h2>日文漢字的假名</h2>
+    <ul>
+      <li>自動標假名用的是 <a href="https://github.com/takuyaa/kuromoji.js" target="_blank" rel="noopener">kuromoji.js</a>,Copyright 2014 Takuya Asano、2010-2014 Atilika Inc. and contributors,依 Apache License 2.0 使用,程式沒有修改;它內含的小元件依 MIT License 使用。</li>
+      <li>它的詞典是 IPADIC,Copyright 2000, 2001, 2002, 2003 Nara Institute of Science and Technology,依詞典的聲明使用。</li>
+    </ul>
+    <details class="lic" data-src="licenses/kuromoji-apache-2.0.txt"><summary>Apache License 2.0 全文(英文)</summary><pre>載入中…</pre></details>
+    <details class="lic" data-src="licenses/ipadic-notice.txt"><summary>IPADIC 詞典聲明全文(英文)</summary><pre>載入中…</pre></details>
+    <details class="lic" data-src="licenses/mit.txt"><summary>內含元件的 MIT License(英文)</summary><pre>載入中…</pre></details>
+  </section>
+
+  <section class="panel" id="dict">
+    <h2>英文點讀字典</h2>
+    <ul>
+      <li>一部分字義和音標取自 <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">ECDICT</a>,Copyright (c) 2025 Linwei,依 MIT License 使用,已轉成繁體並刪節;其他是本站自己寫的。</li>
+    </ul>
+    <details class="lic" data-src="licenses/mit.txt"><summary>MIT License 全文(英文)</summary><pre>載入中…</pre></details>
+  </section>
+
+  <section class="panel" id="data">
+    <h2>朗讀、錄音和學習紀錄</h2>
+    <ul>
+      <li>朗讀用的是手機或電腦瀏覽器內建的語音。</li>
+      <li>口試練習的錄音只留在當時開著的頁面,離開就消失,不會上傳。</li>
+      <li>成績、錯題、收藏和筆記只存在你的裝置裡。</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="note">
+    <h2>使用前請知道</h2>
+    <ul>
+      <li>這是個人學習用的網站,不是考選部或交通部觀光署的官方網站。</li>
+      <li>解析和講義供準備考試參考,不是法律意見;考試規定以當年的簡章為準。</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+/* 授權全文放在 licenses/ 的文字檔,點開時才讀進來(在離線清單裡,沒有網路也能看) */
+document.querySelectorAll('details.lic').forEach(function(d){
+  d.addEventListener('toggle',function(){
+    if(!d.open||d.dataset.ok)return;
+    const pre=d.querySelector('pre');
+    fetch(d.dataset.src).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
+      .then(function(t){pre.textContent=t.trim();d.dataset.ok='1';})
+      .catch(function(){pre.textContent='讀不到檔案。請連上網路,收起來再點開一次。';});
+  });
+});
+</script>
+</body>
+</html>

@@ -11,7 +11,8 @@
 <!-- 考照中心 · v358(2026-12-07)
      領隊·導遊考照的首頁:頁首、考試提醒(examdates.js:報名 / 筆試 / 放榜、要準備的資料、考試當天、加到行事曆)、
      今天(今日目標、待複習錯題、今日路線)、工具卡(依分類上色的線條圖示,icons.js)、最下面是考試資訊
-     變更履歷:v358 工具卡上方的科目篩選改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑)
+     變更履歷:v375 頁尾加「授權與出處」連結;完整詳解屆數改 15 屆(101~115 年)
+               v358 工具卡上方的科目篩選改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑)
                v325 工具卡選取框改回以前的 1px 細藍線(淺色 #2563eb、深色 #5b8cff)
                v319 工具卡滑過、按住或用鍵盤選到時,外圍補回主色框線(v302 改成無框卡片時一起不見了)
                v302 新設計:頁首改成青綠色區塊;加考試提醒卡;「今日目標」與「今日複習」合成「今天」一張;
@@ -106,8 +107,9 @@
   .tc .dd{font-size:.78rem;color:var(--sub);margin-top:2px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}   /* v253 說明最多 3 行,完整說明放在 title */
   .tc .soon{font-size:.64rem;background:var(--gold);color:#fff;border-radius:10px;padding:1px 7px;margin-left:6px;font-weight:700}
 
-  footer{text-align:center;color:var(--sub);font-size:.74rem;margin-top:26px;line-height:1.8}
+  footer{text-align:center;color:var(--sub);font-size:.74rem;margin-top:26px;padding:0 16px;line-height:1.8}
   footer b{color:var(--teal)}
+  footer a{display:inline-block;color:var(--sub);font-weight:700;text-underline-offset:3px;padding:6px 8px}
   .subjbar{margin:14px 0 4px}
   /* 錯題本大卡沿用工具卡 .tc,右側題數角標 */
   .tc .wn{margin-left:auto;flex-shrink:0;background:var(--accent);color:#fff;border-radius:999px;
@@ -339,7 +341,8 @@
 
 <footer>
   全部功能離線可用,免費、無廣告、不需註冊<br>
-  外語(英語/日語)+ 觀光 + 執業實務 + 執業法規 · <b>10 屆完整詳解 + 模擬測驗 + 錯題本</b>
+  英語、日語、觀光資源、執業實務、執業法規,<b>15 屆完整詳解</b><br>
+  <a href="授權與出處.html">授權與出處</a>
   <div><button id="lockNow" type="button" hidden style="margin-top:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit">上鎖</button></div>
 </footer>
 
