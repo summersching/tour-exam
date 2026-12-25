@@ -8,14 +8,15 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>我的基地</title>
-<!-- 我的基地(總入口頁)· v374(2026-12-24)
+<!-- 我的基地(總入口頁)· v376(2026-12-25)
      全站最上層的入口:依類別(學習、工具…)放功能卡,一個功能一張卡、各有自己的顏色;點進去才是各功能自己的首頁
      (例如「領隊·導遊 考照中心」= 考照中心.html)。圖示畫在 icons.js,考試日期與提醒來自 examdates.js。
      要加新功能:在下面的 LINKS 陣列加一筆 { icon, color, name, desc, href };{ sec:'標題' } 是分類標題。
        icon  icons.js 的圖示名稱;color 是 ui.css 的分類色 teal / purple / coral / amber / gray
        desc  文字,或回傳文字陣列的函式(每個元素一行,顯示即時狀態)
      標題改 HUB 這個物件就好。
-     變更履歷:v374 加「語言學習」卡(另一個網站 lang-study,同一個網域;讀它存的摘要 lang_card 顯示今天進度)
+     變更履歷:v376 加「法律學習」卡(另一個網站 law-study,同一個網域;讀它存的 law_stamp、law_last 顯示進度)
+               v374 加「語言學習」卡(另一個網站 lang-study,同一個網域;讀它存的摘要 lang_card 顯示今天進度)
                v302 改名「我的基地」;暖米色 + 每個功能自己的顏色;拿掉考照的 4 格捷徑(首頁只放功能入口);
                考照卡顯示下一個考試日程(examdates.js)與今天還剩幾題
                v300 淺色、一張主卡加四格捷徑、線條圖示;拿掉「新功能準備中」空卡片
@@ -100,12 +101,20 @@ function langStatus(){
   if(due)b.push(`${due} 題該複習`);
   return b.length?[a,b.join(' · ')]:[a];
 }
+/* 法律學習卡的即時狀態:讀法律學習網站存的紀錄(同一個網域);還沒用過就顯示介紹 */
+function lawStatus(){
+  const get=k=>{try{const o=JSON.parse(LSg(k)||'null');return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch(e){return null;}};
+  const n=Object.keys(get('law_stamp')||{}).length;
+  if(n)return [`已結案 ${n} 件`];
+  return [get('law_last')?'法學入門:讀到一半':'看漫畫案例,學台灣法律'];
+}
 /* ==== 我的基地設定:改這兩個就好 ==== */
 const HUB = { name: '我的基地' };
 const LINKS = [
   { sec: '學習' },
   { icon: 'school', color: 'teal', name: '領隊·導遊 考照中心', desc: examStatus, href: '考照中心.html', wide: true },
-  { icon: 'lang', color: 'coral', name: '語言學習', desc: langStatus, href: 'https://summersching.github.io/lang-study/', wide: true }
+  { icon: 'lang', color: 'coral', name: '語言學習', desc: langStatus, href: 'https://summersching.github.io/lang-study/', wide: true },
+  { icon: 'scale', color: 'amber', name: '法律學習', desc: lawStatus, href: 'https://summersching.github.io/law-study/', wide: true }
 ];
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 const D=new Date();

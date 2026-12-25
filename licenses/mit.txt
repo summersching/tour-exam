@@ -1,10 +1,6 @@
 MIT License(下列元件適用)
 
-1. ECDICT(英漢字典資料;本站英文點讀字典的部分釋義與音標,轉成繁體並刪節)
-   https://github.com/skywind3000/ECDICT
-   Copyright (c) 2025 Linwei
-
-2. kuromoji.js 內含的元件
+kuromoji.js(日文斷詞程式庫)內含的元件
    doublearray.js  https://github.com/takuyaa/doublearray  Copyright (c) 2014 Takuya Asano
    zlib.js         https://github.com/imaya/zlib.js        Copyright (c) 2012 imaya
    async           https://github.com/caolan/async         Copyright (c) Caolan McMahon
