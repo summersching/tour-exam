@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>講義</title>
-<!-- 講義 · v367(2026-12-10)
+<!-- 講義 · v377(2026-12-25)
      五科講義閱讀頁:章節目錄(本章考情 · 已讀 · 章末測驗成績)、章節內容(📖 完整閱讀 / ⚡ 快速複習)、口訣總表、圖解與整理卡、易混比較
      內容檔:jy_pr2.js(執業法規)、jy_pr.js(執業實務)、jy_gh.js(觀光資源)、jy_en.js(外語英語)、jy_jp.js(外語日語)
      本章考情與章末測驗即時由題庫計算(practice.js);章末測驗用 miniquiz.js,排除法規已修正題(stale.js)
-     變更履歷:v367 外語英語、日語 101~105 年併入各章題目、本章考情、章末測驗與本節練習(practice.js 外語 bank 改全部年份,閱讀題也併入);目錄的「10 年」改成依實際年數;單字「考 N 次」改算 101–115 年
+     變更履歷:v377 單字「考 N 次」改準:英語先把空格填回正解再比對(片語中間挖空也算)、不規則變化也算;日語的變化形、假名寫法、別的漢字寫法也算(jy_jp.js 的 alt),「最適当なものを選びなさい」這類題目用語不算;朗讀斷句換寫法,舊版 iPhone、iPad 也開得了
+              v367 外語英語、日語 101~105 年併入各章題目、本章考情、章末測驗與本節練習(practice.js 外語 bank 改全部年份,閱讀題也併入);目錄的「10 年」改成依實際年數;單字「考 N 次」改算 101–115 年
               v358 科目、檢視、目錄分組、完整閱讀 / 快速複習多選一的按鈕組改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑、選中的自動捲進畫面)
               v357 本節練習「看這節全部 N 題的問與答」每題列出 A~D 選項(正解綠色、其他灰色),上方切換「顯示選項 / 只看正解」(記住選擇,預設顯示選項)
               v351 考法拆解的例子加原題按鈕(how_ref.js,用例子全文對照;點了在例子下面展開原題與官方答案,朗讀略過)
@@ -471,7 +472,7 @@
   .prow .vw{color:var(--c5)} .pn{font-size:.84rem}
   /* v263 日語:假名讀音、注音假名(ruby)、遮住讀音、歷屆範例的題目中譯與選項中譯 */
   .vt+.vt{margin-left:0}
-  .yomi{color:var(--sub);font-size:.9rem;font-weight:700;white-space:nowrap}
+  .yomi{color:var(--sub);font-size:.9rem;font-weight:700;white-space:nowrap} .vm .yomi{white-space:normal;min-width:0}
   ruby{ruby-position:over;ruby-align:center} rt{font-size:.5em;font-weight:700;color:var(--sub);letter-spacing:-.02em}
   .vts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end} .vts .vt{margin-left:0}
   .hidey .yomi,.hidey rt{filter:blur(5px);user-select:none}
@@ -1013,39 +1014,51 @@ const sayText = s => slotPick(s).replace(/\*\*/g, '').replace(RUBY, '$2');   // 
 const plainText = s => slotPick(s).replace(RUBY, '$1');
 const isJP = () => cfg.subj === 'jp';
 /* v288 英語單字的歷屆出題次數:題目與選項(不含閱讀文章本文)出現過幾題;比對常見字形變化(-s、-es、-ed、-ing、y→ies…),
-   片語的第一個字與最後一個字都可以變化、開頭的 be 可換成 is / are / was…;虛詞與含 someone、something、doing 的句型不算 */
-const VF_SKIP = /^(or|any|with|would|through|between|while|until|mine|others|the others|given)$|\b(someone|something|doing)\b/;
+   片語的第一個字與最後一個字都可以變化、開頭的 be 可換成 is / are / was…;虛詞與含 something、doing 的句型不算
+   v377 空格先填回正解、拿掉題目和選項裡的中文再比對(片語中間挖空也算得到);不規則動詞的變化形也算;your 換成 my、his…,a 換成 the、your 也算;be famous for 這種片語前面沒有 be 也算;neither … nor 中間可以隔幾個字;
+   克漏字題連同空格所在的那一句;考題換了說法的(raise awareness 考 raise public awareness)寫在 JY_EN.alt */
+const VF_SKIP = /^(or|any|with|would|through|between|while|until|mine|others|the others|given)$|\b(something|doing)\b|^(make|help) someone\b/;
+const VF_IR = Object.fromEntries('arise arose arisen|awake awoke awoken|bear bore|become became|begin began begun|behold beheld|bite bit bitten|blow blew blown|break broke broken|bring brought|build built|buy bought|catch caught|choose chose chosen|come came|deal dealt|dig dug|do did done|draw drew drawn|drink drank drunk|drive drove driven|eat ate eaten|fall fell fallen|feel felt|fight fought|fly flew flown|forget forgot forgotten|freeze froze frozen|get got gotten|give gave|go went gone|grow grew grown|hang hung|have has had|hear heard|hide hid hidden|hold held|keep kept|know knew known|lay laid|lead led|lend lent|lose lost|make made|mean meant|meet met|overtake overtook overtaken|pay paid|ride rode ridden|ring rang rung|rise risen|run ran|see seen|seek sought|sell sold|send sent|shake shook shaken|shoot shot|shrink shrank shrunk|sing sang sung|sink sank sunk|speak spoke spoken|spend spent|spring sprang sprung|stand stood|steal stole stolen|stick stuck|sting stung|strike struck stricken|swim swam swum|take took taken|teach taught|tear tore torn|tell told|think thought|throw threw thrown|undergo underwent undergone|understand understood|wake woke woken|wear wore worn|win won|withdraw withdrew withdrawn|write wrote written'.split('|').map(s => { const a = s.split(' '); return [a[0], a.slice(1)]; }));
 const VFC = new WeakMap();
-const vfNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const vfNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").toLowerCase();
+function vfText(q){   // 題目(空格填回正解)+ 選項,去掉標籤與中文;克漏字題加上空格所在的那一句
+  const o = (q.opts || []).map(x => String(x).replace(/<[^>]*>/g, '').replace(/\s*[(（]?[\u4e00-\u9fff].*$/, '')), s = String(q.stem || ''), a = o[q.ans] || '', n = s.split('__BLANK__').length - 1, p = n > 1 ? a.split(/\s*(?:\u2026|\.{3}|\/)\s*/) : [a]; let i = 0;
+  const z = /fills blank \((\d+)\)/.exec(s), c = z && q.psg && new RegExp('[^.!?]*_+\\(' + z[1] + '\\)_+[^.!?]*').exec([].concat(q.psg.text).join(' '));
+  return vfNorm(' ' + [s.replace(/__BLANK__/g, () => (p.length === n && p[i++]) || ' ')].concat(c ? c[0].replace('(' + z[1] + ')', a) : [], o).join(' | ') + ' ').replace(/<[^>]*>/g, ' ').replace(/_+|\.{3}/g, ' ').replace(/\ba\(a?n\)/g, 'a').replace(/\(?[\u4e00-\u9fff\u2026][^a-z|-]*/g, ' ').replace(/ +-(?=[a-z])/g, '-');
+}
 let VFW = null;
 const vfWords = () => VFW || (JY.en ? (VFW = new Set(JY.en.chapters.flatMap(ch => ch.blocks.filter(b => b.t === 'vocab').flatMap(b => b.items.map(x => vfNorm(plainText(x[0])).trim()))))) : new Set());
-function vfRe(w){
-  const ws = w.replace(/[^a-z' -]/g, ' ').trim().split(/\s+/).filter(Boolean); if (!ws.length) return null;
-  const E = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const forms = x => { const f = new Set([x, x + 's', x + 'es', x + 'ed', x + 'ing', x + 'd']);
+function vfRe(w){   // 傳回 { re, pre }:pre 是一定會出現的一段字母,先用 includes 篩一次(快很多)
+  const E = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), V = vfWords(); let pre = '';
+  const keep = L => { let p = L[0]; L.forEach(y => { while (!y.startsWith(p)) p = p.slice(0, -1); }); if (p.length > pre.length) pre = p; };
+  const forms = x => { const f = new Set([x, x + 's', x + 'es', x + 'ed', x + 'ing', x + 'd'].concat(VF_IR[x] || []));
     if (/e$/.test(x)) f.add(x.slice(0, -1) + 'ing');
     if (/[^aeiou]y$/.test(x)){ f.add(x.slice(0, -1) + 'ies'); f.add(x.slice(0, -1) + 'ied'); }
     if (/[^aeiou][aeiou][bdgklmnprt]$/.test(x)){ f.add(x + x.slice(-1) + 'ed'); f.add(x + x.slice(-1) + 'ing'); }
-    const V = vfWords(); [...f].forEach(y => { if (y !== x && V.has(y)) f.delete(y); });   // 別的單字(custom 的 customs = 海關)不算進來
-    return '(?:' + [...f].map(E).join('|') + ')'; };
-  const parts = ws.map((x, i) => x === 'be' && i === 0 ? '(?:be|is|are|am|was|were|been|being)' : (i === 0 || i === ws.length - 1) ? forms(x) : E(x));
-  return new RegExp('(?:^|[^a-z])' + parts.join('[\\s-]+') + '(?![a-z])');
+    const L = [...f].filter(y => y === x || !V.has(y)); keep(L);   // 別的單字(custom 的 customs = 海關)不算進來
+    return '(?:' + L.map(E).join('|') + ')'; };
+  const BE = "(?:be|is|are|am|was|were|been|being|[a-z]+'(?:m|re|s))", SP = '[\\s-]+';
+  const src = w.split('\u2026').map(s => { const ws = s.replace(/[^a-z' -]/g, ' ').trim().split(/\s+/).filter(Boolean), z = ws.length - 1;
+    return ws.map((x, i) => { if (x === 'be' && !i) return z > 1 ? '(?:' + BE + SP + ')?' : BE + SP;
+      const r = /^(?:your|one's)$/.test(x) ? "(?:my|your|his|her|our|their|its|[a-z]+'s)" : x === 'yourself' ? '(?:(?:my|your|him|her|it)self|(?:our|your|them)selves)' : x === 'someone' ? "[a-z']+" : /^(?:an?|the)$/.test(x) ? '(?:an?|the|my|your|his|her|our|their|its)' : !i || i === z ? forms(x) : (keep([x]), E(x));
+      return i < z ? r + SP : r; }).join(''); }).filter(Boolean);
+  return src.length ? { re: new RegExp("(?:^|[^a-z']|[^a-z]')" + src.join('(?![a-z])[^.?!|]{0,60}[^a-z.?!|]') + '(?![a-z])'), pre } : null;
 }
 function vfreq(d, w){
   if (!d || !d.bank) return 0;
   let C = VFC.get(d);
-  if (!C){ C = { t: d.bank.map(q => vfNorm(' ' + [q.stem].concat(q.opts || []).join(' | ') + ' ').replace(/__blank__/g, ' ').replace(/<[^>]*>/g, ' ')), m: new Map() }; VFC.set(d, C); }
+  if (!C){ C = { t: d.bank.map(vfText), m: new Map() }; VFC.set(d, C); }
   const k = vfNorm(w).trim();
   if (C.m.has(k)) return C.m.get(k);
   let n = 0;
-  if (!VF_SKIP.test(k)){ const re = vfRe(k); if (re) C.t.forEach(t => { if (re.test(t)) n++; }); }
+  if (!VF_SKIP.test(k)){ const R = [k].concat(((JY.en && JY.en.alt) || {})[k] || []).map(vfRe).filter(Boolean); C.t.forEach(t => { if (R.some(r => t.includes(r.pre) && r.re.test(t))) n++; }); }
   C.m.set(k, n); return n;
 }
 function vocabHtml(b, d){
   const J = isJP(), first = CUR && CUR.ch && CUR.ch.blocks.find(x => x.t === 'vocab') === b;   // v288 每章第一個單字表加圖例(v298 日語也加)
   const fr = w => J ? jfreq(d, plainText(w).replace(/^〜/, '')) : vfreq(d, plainText(w));   // 歷屆出題次數:v288 英語、v298 日語
   const items = b.items.map((x, i) => ({ x, i, f: fr(x[0]) })).sort((p, q) => q.f - p.f || p.i - q.i);   // v298 同一組裡考越多次的越前面
-  return `<div class="jvoc"><div class="mh"><span>📚 單字${b.h?' · '+esc(b.h):''}</span>${J?'<span class="vts"><button class="vt" type="button" data-vy>🙈 遮住讀音</button><button class="vt" type="button" data-vz>🙈 遮住中文</button></span>':'<button class="vt" type="button" data-vz>🙈 遮住中文</button>'}</div>${first?(J?'<div class="vleg">「考 N 次」= 101–115 年日語試題的題目或選項出現過的題數(10 題以上紅底);每組依出題次數排</div>':'<div class="vleg">「考 N 次」= 101–115 年英語試題的題目或選項出現過的題數(10 題以上紅底),每組依出題次數排;<span class="vs"><span class="sy"><b>同</b>同義字</span><span class="an"><b>反</b>反義字</span></span></div>'):''}${items.map(({ x: [w,ipa,pos,zh,eg,egz,sa], f })=>{
+  return `<div class="jvoc"><div class="mh"><span>📚 單字${b.h?' · '+esc(b.h):''}</span>${J?'<span class="vts"><button class="vt" type="button" data-vy>🙈 遮住讀音</button><button class="vt" type="button" data-vz>🙈 遮住中文</button></span>':'<button class="vt" type="button" data-vz>🙈 遮住中文</button>'}</div>${first?(J?'<div class="vleg">「考 N 次」= 101–115 年日語試題的題目或選項出現過的題數,變化形和假名寫法也算(10 題以上紅底);每組依出題次數排,助詞這類到處都有的字不標</div>':'<div class="vleg">「考 N 次」= 101–115 年英語試題的題目或選項出現過的題數,變化形也算(10 題以上紅底),每組依出題次數排;<span class="vs"><span class="sy"><b>同</b>同義字</span><span class="an"><b>反</b>反義字</span></span></div>'):''}${items.map(({ x: [w,ipa,pos,zh,eg,egz,sa], f })=>{
     const sw = J && ipa ? ipa : plainText(w), se = J && ipa ? sayText(eg).split(w).join(ipa) : sayText(eg);   // 日語:單字與例子裡的這個字都唸假名讀音
     return `<div class="vrow"><button class="spk" type="button" data-say="${esc(sw)}" aria-label="聽 ${esc(plainText(w))} 的發音">🔊</button><div class="vb"><div class="vm"><span class="vw">${esc(w)}</span>${ipa?(J?`<span class="yomi">${esc(ipa)}</span>`:`<span class="ipa">/${esc(ipa)}/</span>`):''}${pos?`<span class="pos">${esc(pos)}</span>`:''}<span class="vz">${esc(zh)}</span>${f?`<span class="vf${f>=10?' hot':''}" title="歷屆${J?'日語':'英語'}試題的題目或選項出現過 ${f} 題">考 ${f} 次</span>`:''}</div>${eg?`<div class="ve"><span class="en" data-say="${esc(se)}">${rb(esc(eg))}</span><span class="vz">${esc(egz||'')}</span></div>`:''}${sa&&(sa.s||sa.a)?`<div class="vs">${sa.s?`<span class="sy"><b>同</b>${syW(sa.s)}</span>`:''}${sa.a?`<span class="an"><b>反</b>${syW(sa.a)}</span>`:''}</div>`:''}</div></div>`; }).join('')}</div>`;
 }
@@ -1056,13 +1069,50 @@ function whoShort(who){
   const one = zh.map(x => x.slice(0, 1));
   return new Set(one).size === one.length ? one : zh.map(x => x.slice(0, 2));
 }
-const JFC = new WeakMap();
+/* v377 日語單字的歷屆出題次數:變化形、假名寫法、別的漢字寫法(JY_JP.alt)也算 */
+const JGO = { う:'わいえおっ', く:'かきけこい', ぐ:'がぎげごい', す:'さしせそし', つ:'たちてとっ', ぬ:'なにねのん', ぶ:'ばびべぼん', む:'まみめもん', る:'らりれろっ' };
+const JQ_END = /(?:選び(?:なさい|、記号で答えなさい)|選んでください|どれ(?:ですか|でしょうか|か)|どちらですか|意味(?:ですか|か|は))[。？?]*$/, JQ_KEY = /下線|入[るれ]|最も|もっとも|一番適|正しい|適[当切]|意味|読み|内容|使い方|言葉|当[たては]/;
+function jfText(q, all){   // 題目(去掉「…最も適当なものを選びなさい」這類指示語,all = 不去掉;空格填上正解)+ 選項
+  const S = x => String(x == null ? '' : x).replace(/<[^>]*>/g, ''), a = S((q.opts || [])[q.ans]);
+  const st = (S(q.stem).match(/[^。？?]+[。？?]*|[。？?]+/g) || []).map(s => !all && JQ_END.test(s.trim()) && JQ_KEY.test(s) ? ' ' + (s.match(/「[^」]*」?|[^「]*」/g) || []).join(' ') + ' ' : s).join('');
+  const m = st.match(/＿+|_{2,}/g) || [], p = m.length === 1 ? [a] : a.split(/[\/／、・,]/); let i = 0;
+  return [m.length && a && p.length === m.length ? st.replace(/＿+|_{2,}/g, () => p[i++].trim()) : st].concat((q.opts || []).map(S)).join(' | ');
+}
+function jfRe(w, o){   // o = { p: 詞性, y: 假名讀音, k: JY_JP.alt 的寫法 }。變化形也算;傳回 { re, pre, all }:pre 是先用 includes 篩一次的字串(快很多)、all 是連指示語也算;分不出來的短假名詞傳回 null(不標次數)
+  const E = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), K = '\\u4e00-\\u9fff々', han = new RegExp('[' + K + ']'), p = (o && o.p) || '', all = !!(o && o.k && o.k[0] === '+'), k = ((o && o.k) || '').replace(/^\+/, '');
+  if (k[0] === '=') return { re: new RegExp(k.slice(1)), pre: null, all };
+  const forms = x => {
+    if (x.length < 3 && !han.test(x) && !/[ァ-ヺ]/.test(x)) return '';
+    const z = x.slice(-1), s = E(x.slice(0, -1)), out = [E(x)];
+    if ((/動|慣用|連語|諺語/.test(p) && x.length > (han.test(x) ? 1 : 3)) || (/句型/.test(p) && /[らさ]れる$|せる$/.test(x))){
+      if (/[^す]する$/.test(x)) out.push(E(x.slice(0, -2)) + '(?:し|すれ|さ[れせ])');
+      else if (/[いきしちにひみりぎじびぴえけせてねへめれげぜでべぺ見着寝出得経似煮居来]る$/.test(x)) out.push(s + '[たてなまられよろさずそつ]');
+      else if (JGO[z]){ const [a, i, e, u, t] = JGO[z];
+        out.push(s + '(?:' + a + '[なずれん]|' + i + '(?:[まなたつやそにすしい、」]|\\s|$)|' + e + 'ば|' + u + 'う|' + t + (z === 'す' ? '[たて]' : '') + (/(?:しゃ|くださ|なさ|ござ)る$/.test(x) ? '|いま' : '') + (/行く$/.test(x) ? '|っ' : '') + ')'); }
+      else if (z === 'い') out.push(s + '(?:く|か[っろ]|けれ|さ)');
+    } else if (/い形/.test(p)) out.push(s + '(?:く|か[っろ]|けれ|さ)');
+    return out.join('|');
+  };
+  const one = w.length === 1 && han.test(w), b = forms(w), src = [], pre = [], cut = x => x.slice(0, Math.max(1, x.length - (/する$/.test(x) ? 2 : 1)));   // 前面不能緊接漢字(「常に」不算「非常に」);只有一個漢字的字,前後都不能接漢字
+  if (b) pre.push(cut(w)), src.push(one || (w.length < 5 && han.test(w[0]) && /動|い形|副|慣用|連語|諺語/.test(p) && !/名/.test(p)) ? '(?:^|[^' + K + '])(?:' + b + ')' + (one ? '(?![' + K + '])' : '') : b);
+  if (k[0] !== '-') String((o && o.y) || '').replace(/[ 　]/g, '').split(/[、\/・]/).forEach(y => { if (y.length > 3 && y !== w){ pre.push(cut(y)); src.push(forms(y)); } });   // 考題只寫假名的
+  k.replace(/^-/, '').split('/').forEach(x => { if (x){ pre.push(x); src.push(E(x)); } });
+  return src.length ? { re: new RegExp(src.join('|')), pre, all } : null;
+}
+const JFC = new WeakMap(); let JFI = null;
+function jfInfo(w){   // 單字表裡這個字的詞性、讀音、其他寫法
+  if (!JFI && JY.jp){ JFI = new Map();
+    JY.jp.chapters.forEach(c => c.blocks.forEach(b => { if (b.t === 'vocab') b.items.forEach(x => { const k = plainText(x[0]).replace(/^〜/, ''); if (!JFI.has(k)) JFI.set(k, { p: x[2], y: x[1] }); }); }));
+    Object.entries(JY.jp.alt || {}).forEach(([k, v]) => { if (JFI.has(k)) JFI.get(k).k = v; }); }
+  return JFI && JFI.get(w);
+}
 function jfreq(d, w){   // 日語:題目或選項含這個字的題數
   if (!d || !d.bank || !w) return 0;
   let C = JFC.get(d);
-  if (!C){ C = { t: d.bank.map(q => [q.stem].concat(q.opts || []).join(' | ').replace(/<[^>]*>/g, '')), m: new Map() }; JFC.set(d, C); }
+  if (!C){ C = { t: d.bank.map(q => jfText(q)), m: new Map() }; JFC.set(d, C); }
   if (C.m.has(w)) return C.m.get(w);
-  let n = 0; C.t.forEach(t => { if (t.includes(w)) n++; });
+  let n = 0; const R = jfRe(w, jfInfo(w));
+  if (R) (R.all ? C.a || (C.a = d.bank.map(q => jfText(q, true))) : C.t).forEach(t => { if ((!R.pre || R.pre.some(x => t.includes(x))) && R.re.test(t)) n++; });
   C.m.set(w, n); return n;
 }
 function dlgKeys(b, d){
@@ -1309,7 +1359,7 @@ const TTS = (() => {
   }
   function split(t) {
     const out = [];
-    t.split(/(?<=[。！？；!?;])/).forEach(x => {   // 句號、驚嘆號、問號、分號(全形 / 半形)
+    (t.match(/[^。！？；!?;]*[。！？；!?;]|[^。！？；!?;]+$/g) || []).forEach(x => {   // 句號、驚嘆號、問號、分號(全形 / 半形)
       x = x.trim();
       while (x.length > 80) { let k = Math.max(x.lastIndexOf('，', 80), x.lastIndexOf(',', 80), x.lastIndexOf('、', 80)); if (k < 20) k = 79; out.push(x.slice(0, k + 1)); x = x.slice(k + 1).trim(); }   // 太長再從逗號、頓號切
       if (x) out.push(x);
