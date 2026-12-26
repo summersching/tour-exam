@@ -180,6 +180,8 @@ const TYPES=[['all','全部'],['字彙','字彙'],['對話','對話'],['文法',
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function splitOpt(o){const m=o.match(/^(.*?)([（(]?[一-鿿].*)$/);return m?'<span class="oen">'+m[1].trim()+'</span><span class="ozh">'+esc(m[2])+'</span>':esc(o);}
 function enPhrase(o){var m=String(o).match(/^[^一-鿿（(]+/);return m?m[0].trim():'';}
+/* v378 用斜線串起來的長字(a/b/c)在斜線後面可以換行,小手機的頁面才不會被撐寬 */
+function slashBr(h){return String(h).replace(/(^|>)([^<]+)/g,(m,a,s)=>a+s.replace(/(^|[A-Za-z])\/(?=[A-Za-z]|$)/g,'$1/<wbr>'));}
 function hlAna(ana,opts,ans,stem){
   if(!ana||!opts)return ana||'';
   var A=Array.isArray(ans)?ans:[ans];if(!A.length||A[0]<0)return ana;
@@ -304,7 +306,7 @@ function qCard(item){
     <div class="reveal fold">
       ${item.zh?`<div class="lbl">整句中譯</div><div class="zh">${item.zh}</div>`:''}
       ${SCORE.banner(item)}${SCORE.free(item)?'':`<div class="lbl">正解</div><div class="ana"><b style="color:var(--ok);font-weight:700">${SCORE.acc(item).map(k=>"ABCD"[k]+". "+item.opts[k]).join('<br>')}</b></div>`}
-      ${clueLine(item)}${item.ana?`<div class="lbl">解析</div><div class="ana">${hlAna(item.ana,item.opts,SCORE.acc(item),item.stem)}</div>`:+item.y<106?'<div class="noana">101–105 年舊題只收官方答案(正解如上),沒有中譯與解析</div>':''}
+      ${clueLine(item)}${item.ana?`<div class="lbl">解析</div><div class="ana">${slashBr(hlAna(item.ana,item.opts,SCORE.acc(item),item.stem))}</div>`:+item.y<106?'<div class="noana">101–105 年舊題只收官方答案(正解如上),沒有中譯與解析</div>':''}
       ${item.skill?`<div class="box skill"><b class="h">💡 考試技巧</b>${item.skill}</div>`:''}
       ${item.note?`<div class="box note"><b class="h">⚠️ 注意 / 易錯</b>${item.note}</div>`:''}
       ${item.gram?`<div class="box gram"><b class="h">📝 文法 / 句型</b>${item.gram}</div>`:''}

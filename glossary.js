@@ -3,6 +3,7 @@
    頁面先設 window.GLOSS_MANUAL = true(講義)時不另外產生右下角按鈕,改由頁面用 GLOSS.setOn(true/false) 控制。
    變更履歷:v376 (2026-12-25) 換成自己寫的字典;變化形(took)顯示原形(take);check-in 這種字整個查;café 查得到;
               名詞、動詞唸法不同的字兩種都列;點到音標不跳框;字典還在載入時會說明
+        v378  音標補齊(只剩中文拼音的地名人名、縮寫等 150 個不標);音標欄剛好拼成別的字時也不跳框
             v274 (2026-11-14) 加 GLOSS_MANUAL 與 GLOSS.setOn / isOn(講義點讀用) */
 (function () {
   var DICT = null, on = false, loading = false, pop = null;
@@ -86,6 +87,7 @@
     else return null;
     if (!node || node.nodeType !== 3) return null;
     var t = node.textContent, s = off, e = off;
+    if (/^\s*\/[^\/]+\/\s*$/.test(t)) return null;   // 整格就是「/bust/」的是音標欄(boost 的音標剛好拼成 bust),不查
     while (s > 0 && L.test(t[s - 1])) s--;
     while (e < t.length && L.test(t[e])) e++;
     if (e <= s) return null;
