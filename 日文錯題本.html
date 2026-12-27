@@ -82,8 +82,8 @@
   table.vocab{border-collapse:collapse;width:100%;font-size:.9rem;margin:2px 0}
   table.vocab td{border:1px solid var(--line);padding:5px 9px;vertical-align:top}
   table.vocab td:first-child{font-weight:700;white-space:nowrap} table.vocab td:nth-child(2){color:var(--sub);white-space:nowrap}
-  .acc{display:inline-block;min-width:15px;text-align:center;font-size:.7rem;font-weight:700;color:#fff;background:var(--accent);border-radius:9px;padding:0 5px;vertical-align:middle}
-  .say{cursor:pointer;color:var(--sel);font-size:.9em;margin-left:5px;user-select:none}
+  .acc{display:inline-block;min-width:15px;text-align:center;font-size:.7rem;font-weight:700;color:#fff;background:var(--sel);border-radius:9px;padding:0 5px;vertical-align:middle}
+  .say{cursor:pointer;color:var(--accent);font-size:.9em;margin-left:5px;user-select:none}
   .ozh{color:var(--sub);margin-left:6px;font-size:.92em}
   .noana{font-size:.82rem;color:var(--sub);margin-top:8px;font-style:italic}
   .empty{text-align:center;color:var(--sub);padding:48px 10px;font-size:.95rem}
@@ -213,7 +213,7 @@ function revealHtml(q){
     if(d.zh)h+=`<div class="lbl">中譯</div><div class="zh">${d.zh}</div>`;
     if(d.a)h+=`<div class="lbl">解析</div><div class="ana">${d.a}</div>`;
     if(d.g)h+=`<div class="box gram"><b class="h">📝 文法 / 句型</b>${d.g}</div>`;
-    if(d.v&&d.v.length)h+=`<div class="lbl">難字 / 語彙</div><table class="vocab">${d.v.map(v=>`<tr><td>${esc(v[0])} ${sayBtn(v[0])}</td><td>${esc(v[1]||'')}${(v[3]!=null&&v[3]!=='')?' <span class="acc">'+esc(String(v[3]))+'</span>':''}</td><td>${esc(v[2]||'')}</td></tr>`).join('')}</table>`;
+    if(d.v&&d.v.length)h+=`<div class="lbl">難字 / 語彙</div><table class="vocab jv">${d.v.map(v=>`<tr><td>${esc(v[0])} ${sayBtn(v[0])}</td><td>${esc(v[1]||'')}${(v[3]!=null&&v[3]!=='')?' <span class="acc">'+esc(String(v[3]))+'</span>':''}</td><td>${esc(v[2]||'')}</td></tr>`).join('')}</table>`;
     if(d.s)h+=`<div class="box skill"><b class="h">💡 解題技巧</b>${d.s}</div>`;
     if(d.n)h+=`<div class="box note"><b class="h">⚠️ 注意 / 易錯</b>${d.n}</div>`;
   }else if(!SCORE.free(q)){h+=`<div class="noana">${+q.y<106?'101–105 年舊題只收官方答案,沒有中譯與解析':'中譯 / 解析整理中…'}(正解已標示)</div>`;}

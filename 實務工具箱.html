@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>實務工具箱</title>
-<!-- 實務工具箱 · v358(2026-12-07)
+<!-- 實務工具箱 · v379(2026-12-27)
      執業實務四大工具題:急救 SOP 卡、時差計算練習(即時出題)、航空 / 旅遊代碼速查與測驗、國際禮儀圖解。
      內容依歷屆官方答案整理(資料在 toolbox_data.js),急救依衛生福利部 2021 年民眾版心肺復甦術參考指引。
-     變更履歷:v358 代碼的類別一排也改成分段按鈕(手機一排左右滑、選中的自動捲進畫面)
+     變更履歷:v379 每張卡補上 101~105 年的題號(先列最新 10 題,其他收在「+N」)和「也考過」短句;多兩張卡:搭機 · 時差 · 暈船 · 用藥、作客 · 送禮 · 公共場合
+               v358 代碼的類別一排也改成分段按鈕(手機一排左右滑、選中的自動捲進畫面)
                v357 篩選列統一(同複習頁):四個工具改分段切換,代碼的類別、搜尋放進篩選列(只在代碼分頁顯示,可收起),練習方式改分段切換
                v319 分頁按鈕列的左右邊界對齊下方內容(列改成米色底後,延伸到畫面兩側的按鈕看起來比內容寬)
                v128 初版 -->
@@ -28,14 +29,14 @@
     --ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#3a1c1c;--warn:#fcd34d;--warnbg:#3a2e10;--gold:#fbbf24;
     --shadow:0 1px 6px rgba(0,0,0,.3);
   }
-  :root:not([data-theme="light"]) .tab.on,:root:not([data-theme="light"]) .chip.on,:root:not([data-theme="light"]) .tbtn.on,:root:not([data-theme="light"]) .tbtn.fill,:root:not([data-theme="light"]) .qzb,:root:not([data-theme="light"]) .gq .nx,:root:not([data-theme="light"]) .sv-w{color:#06222b;fill:#06222b}}
+  :root:not([data-theme="light"]) .tab.on,:root:not([data-theme="light"]) .chip.on,:root:not([data-theme="light"]) .tbtn.on,:root:not([data-theme="light"]) .tbtn.fill,:root:not([data-theme="light"]) .qzb,:root:not([data-theme="light"]) .gq .nx,:root:not([data-theme="light"]) .sv-w{color:#fff;fill:#fff}}
   :root[data-theme="dark"]{
     --bg:#12161c;--card:#1b2029;--ink:#e8edf5;--sub:#9aa8bd;--line:#2b333f;--soft:#14303a;
     --sel:#22d3ee;--accent:#0891b2;--hd1:#164e63;--hd2:#0e7490;
     --ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#3a1c1c;--warn:#fcd34d;--warnbg:#3a2e10;--gold:#fbbf24;
     --shadow:0 1px 6px rgba(0,0,0,.3);
   }
-  :root[data-theme="dark"] .tab.on,:root[data-theme="dark"] .chip.on,:root[data-theme="dark"] .tbtn.on,:root[data-theme="dark"] .tbtn.fill,:root[data-theme="dark"] .qzb,:root[data-theme="dark"] .gq .nx,:root[data-theme="dark"] .sv-w{color:#06222b;fill:#06222b}
+  :root[data-theme="dark"] .tab.on,:root[data-theme="dark"] .chip.on,:root[data-theme="dark"] .tbtn.on,:root[data-theme="dark"] .tbtn.fill,:root[data-theme="dark"] .qzb,:root[data-theme="dark"] .gq .nx,:root[data-theme="dark"] .sv-w{color:#fff;fill:#fff}
   *{box-sizing:border-box} html{-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;padding:0 0 70px;
     font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
@@ -49,7 +50,7 @@
   .tip{font-size:.78rem;color:var(--sub);background:var(--soft);border-radius:10px;padding:10px 12px;margin:14px 0 4px}
   .tip b{color:var(--ink)}
   .tools{display:flex;gap:8px;align-items:center;margin:12px 0 4px;flex-wrap:wrap}
-  .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.85rem;white-space:nowrap}
+  .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--accent);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.85rem;white-space:nowrap}
   .tbtn.on,.tbtn.fill{background:var(--sel);color:#fff}
   .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:999px;font-size:.84rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
   .chip.on{background:var(--sel);border-color:var(--sel);color:#fff}
@@ -62,13 +63,15 @@
   .ci{font-size:1.4rem} .ct{font-weight:800;font-size:1.02rem} .cw{display:block;font-size:.74rem;color:var(--sub);font-weight:500}
   .cb{padding:0 16px 14px}
   ol.steps{margin:4px 0 8px;padding-left:22px} ol.steps li{margin:5px 0;font-size:.93rem}
-  .cb b{color:var(--sel)}
+  .cb b{color:var(--accent)}
   .kl{list-style:none;padding:0;margin:6px 0}
   .kl li{font-size:.86rem;padding:5px 9px;border-radius:9px;margin:5px 0}
   .kl.key li{background:var(--soft)} .kl.key li::before{content:'💡 '}
   .kl.no li{background:var(--nobg);color:var(--no)} .kl.no li::before{content:'✗ ';font-weight:800}
+  .mh{font-size:.78rem;font-weight:800;color:var(--sub);margin:10px 0 2px}   /* v379 也考過:次要考點,不加底色 */
+  .ml{margin:0;padding-left:1.2em;font-size:.88rem} .ml li{margin:4px 0}
   .src{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-  a.qs{font-size:.68rem;font-weight:700;text-decoration:none;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--sel);white-space:nowrap}
+  a.qs{font-size:.68rem;font-weight:700;text-decoration:none;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--accent);white-space:nowrap}
   .qzb{display:block;width:100%;border:0;background:var(--sel);color:#fff;font-weight:800;border-radius:12px;padding:11px;cursor:pointer;font-family:inherit;font-size:.92rem;margin:14px 0}
   .fig{display:block;width:100%;max-width:520px;margin:6px auto 10px}
   .fig text{font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif}
@@ -79,7 +82,7 @@
   table.tz th,table.tz td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
   table.tz th{color:var(--sub);font-size:.76rem}
   .gq{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin:12px 0}
-  .gq .tag{display:inline-block;font-size:.72rem;font-weight:700;background:var(--soft);color:var(--sel);border-radius:8px;padding:0 8px;margin-bottom:4px}
+  .gq .tag{display:inline-block;font-size:.72rem;font-weight:700;background:var(--soft);color:var(--accent);border-radius:8px;padding:0 8px;margin-bottom:4px}
   .gq .pr{font-weight:800;font-size:1.02rem;line-height:1.7;margin:4px 0 8px}
   .gq .op{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;margin:7px 0;font-size:.95rem;font-family:inherit;cursor:pointer}
   .gq .op:disabled{cursor:default} .gq .op.ok{border-color:var(--ok);background:var(--okbg)} .gq .op.no{border-color:var(--no);background:var(--nobg)}
@@ -89,7 +92,7 @@
   #q{flex:1;min-width:150px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:12px;font-size:.9rem;font-family:inherit}
   table.cd{width:100%;border-collapse:collapse;font-size:.88rem}
   table.cd td{border-bottom:1px solid var(--line);padding:6px 6px;vertical-align:top}
-  table.cd td:first-child{font-weight:800;color:var(--sel);white-space:nowrap;font-family:Consolas,"Segoe UI",monospace;width:8.5em}
+  table.cd td:first-child{font-weight:800;color:var(--accent);white-space:nowrap;font-family:Consolas,"Segoe UI",monospace;width:8.5em}
   .cdh{font-weight:800;font-size:.86rem;color:var(--sub);margin:14px 0 4px}
   .basis{font-size:.72rem;color:var(--sub);margin:16px 2px}
   @media print{.fbar,.home,.qzb,.tools,.mrow,.gq{display:none!important}.pane{display:block!important}.card{break-inside:avoid;box-shadow:none}}
@@ -159,10 +162,12 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function rnd(n){return Math.floor(Math.random()*n);}
 function srcLinks(arr){
-  return (arr||[]).map(s=>{const m=s.match(/^([gl])(\d+)-(\d+)$/); if(!m) return '';
+  return PRACTICE.fold((arr||[]).map(s=>{const m=s.match(/^([gl])(\d+)-(\d+)$/); if(!m) return '';
     const q={c:m[1]==='g'?'guide':'leader',y:m[2],no:+m[3]};
-    return `<a class="qs" href="${PRACTICE.href('pr',q)}" title="${esc(PRACTICE.label('pr',q))}">${m[1]==='g'?'導':'領'}${m[2]}-${m[3]}</a>`;}).join('');
+    return `<a class="qs" href="${PRACTICE.href('pr',q)}" title="${esc(PRACTICE.label('pr',q))}">${m[1]==='g'?'導':'領'}${m[2]}-${m[3]}</a>`;}));
 }
+
+function moreHtml(c){ return (c.more||[]).length ? `<div class="mh nomask">也考過</div><ul class="ml">${c.more.map(s=>`<li>${s}</li>`).join('')}</ul>` : ''; }   // v379
 
 /* ===== 分頁 ===== */
 const TABS = ['aid','tz','code','etiq'];
@@ -192,7 +197,7 @@ document.querySelectorAll('.tbtn.mk').forEach(btn=>btn.addEventListener('click',
 $('aidList').innerHTML = T.AID.map((c,i)=>`<details class="card"${i===0?' open':''}><summary class="nomask"><span class="ci">${c.icon}</span><span><span class="ct">${esc(c.t)}</span><span class="cw">${esc(c.when)}</span></span></summary>
   <div class="cb"><ol class="steps">${c.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
   ${c.key&&c.key.length?`<ul class="kl key">${c.key.map(s=>`<li>${s}</li>`).join('')}</ul>`:''}
-  ${c.no&&c.no.length?`<ul class="kl no nomask">${c.no.map(s=>`<li>${s}</li>`).join('')}</ul>`:''}
+  ${c.no&&c.no.length?`<ul class="kl no nomask">${c.no.map(s=>`<li>${s}</li>`).join('')}</ul>`:''}${moreHtml(c)}
   <div class="src nomask">${srcLinks(c.src)}</div></div></details>`).join('');
 MASK.prepare($('p-aid'));
 
@@ -258,7 +263,7 @@ const FIG = {
   }
 };
 $('etiqList').innerHTML = T.ETIQ.map((c,i)=>`<details class="card"${i===0?' open':''}><summary class="nomask"><span class="ci">${c.icon}</span><span class="ct">${esc(c.t)}</span></summary>
-  <div class="cb">${c.fig&&FIG[c.fig]?`<div class="nomask">${FIG[c.fig]()}</div>`:''}<ul class="kl key">${c.pts.map(s=>`<li>${s}</li>`).join('')}</ul>
+  <div class="cb">${c.fig&&FIG[c.fig]?`<div class="nomask">${FIG[c.fig]()}</div>`:''}<ul class="kl key">${c.pts.map(s=>`<li>${s}</li>`).join('')}</ul>${moreHtml(c)}
   <div class="src nomask">${srcLinks(c.src)}</div></div></details>`).join('');
 MASK.prepare($('p-etiq'));
 

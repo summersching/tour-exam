@@ -74,8 +74,8 @@
   table.vocab{border-collapse:collapse;width:100%;font-size:.9rem;margin:2px 0}
   table.vocab td{border:1px solid var(--line);padding:5px 9px;vertical-align:top}
   table.vocab td:first-child{font-weight:700;white-space:nowrap} table.vocab td:nth-child(2){color:var(--sub);white-space:nowrap}
-  .acc{display:inline-block;min-width:15px;text-align:center;font-size:.7rem;font-weight:700;color:#fff;background:var(--accent);border-radius:9px;padding:0 5px;vertical-align:middle}
-  .say{cursor:pointer;color:var(--sel);font-size:.9em;margin-left:5px;user-select:none}
+  .acc{display:inline-block;min-width:15px;text-align:center;font-size:.7rem;font-weight:700;color:#fff;background:var(--sel);border-radius:9px;padding:0 5px;vertical-align:middle}
+  .say{cursor:pointer;color:var(--accent);font-size:.9em;margin-left:5px;user-select:none}
   rt{font-size:.58em;color:var(--sub);font-weight:400}
   .ozh{color:var(--sub);margin-left:6px;font-size:.92em}
   body.hide-zh .ozh{display:none}
@@ -98,7 +98,7 @@
   .pbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 13px;border-radius:999px;cursor:pointer;font-size:.84rem;font-family:inherit}
   .score{font-size:.82rem;color:var(--sub);font-weight:700;margin-left:auto;font-variant-numeric:tabular-nums}
   .strat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:8px 0 4px}
-  .strat summary{cursor:pointer;font-weight:700;padding:10px 0;font-size:.92rem;color:var(--sel)}
+  .strat summary{cursor:pointer;font-weight:700;padding:10px 0;font-size:.92rem;color:var(--accent)}
   .strat ul{margin:0 0 12px;padding-left:20px;font-size:.9rem} .strat li{margin:5px 0}
   .card.hl{animation:hlp 2.4s ease}@keyframes hlp{0%,100%{box-shadow:0 1px 2px rgba(16,24,40,.04),0 5px 16px rgba(16,24,40,.05)}18%,55%{box-shadow:0 0 0 3px var(--accent)}}
   @media print{header .home,.bar,.tools2,.strat,.say{display:none!important}.card{box-shadow:none;break-inside:avoid}}
@@ -266,7 +266,7 @@ function revealHtml(q){
     if(d.zh)h+=`<div class="lbl">中譯</div><div class="zh">${d.zh}</div>`;
     if(d.a)h+=`<div class="lbl">解析</div><div class="ana">${d.a}</div>`;
     if(d.g)h+=`<div class="box gram"><b class="h">📝 文法 / 句型</b>${d.g}</div>`;
-    if(d.v&&d.v.length)h+=`<div class="lbl">難字 / 語彙(假名・重音・中譯,🔊 聽發音)</div><table class="vocab">${d.v.map(v=>`<tr><td>${esc(v[0])} ${sayBtn(v[0])}</td><td>${HIDEK?'<span style="color:var(--sub)">🔊 /「顯示讀音」查看</span>':((v[3]!=null&&v[3]!=='')?pitchHtml(v[1]||'',v[3]):esc(v[1]||''))+(ROMAJI&&v[1]?' <span class="rom">'+toRomaji(v[1])+'</span>':'')+((v[3]!=null&&v[3]!=='')?' <span class="acc" title="重音核位置(0=平板)">'+esc(String(v[3]))+'</span>':'')}</td><td>${esc(v[2]||'')}</td></tr>`).join('')}</table>`;
+    if(d.v&&d.v.length)h+=`<div class="lbl">難字 / 語彙(假名・重音・中譯,🔊 聽發音)</div><table class="vocab jv">${d.v.map(v=>`<tr><td>${esc(v[0])} ${sayBtn(v[0])}</td><td>${HIDEK?'<span style="color:var(--sub)">🔊 /「顯示讀音」查看</span>':((v[3]!=null&&v[3]!=='')?pitchHtml(v[1]||'',v[3]):esc(v[1]||''))+(ROMAJI&&v[1]?' <span class="rom">'+toRomaji(v[1])+'</span>':'')+((v[3]!=null&&v[3]!=='')?' <span class="acc" title="重音核位置(0=平板)">'+esc(String(v[3]))+'</span>':'')}</td><td>${esc(v[2]||'')}</td></tr>`).join('')}</table>`;
     if(d.s)h+=`<div class="box skill"><b class="h">💡 解題技巧</b>${d.s}</div>`;
     if(d.n)h+=`<div class="box note"><b class="h">⚠️ 注意 / 易錯</b>${d.n}</div>`;
   }else if(!SCORE.free(q)){

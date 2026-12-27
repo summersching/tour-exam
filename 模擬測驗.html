@@ -52,7 +52,7 @@
   /* 作答列 */
   .bar{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.06);padding:10px 0}
   .bar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .prog{font-size:.9rem;font-weight:700} .prog b{color:var(--sel)}
+  .prog{font-size:.9rem;font-weight:700} .prog b{color:var(--accent)}
   .timer{font-size:.95rem;font-weight:700;color:var(--accent);background:var(--chipv);padding:4px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
   .timer.warn{color:var(--no);background:var(--nobg)}
   .submit{margin-left:auto;background:var(--sel);color:#fff;border:none;padding:9px 20px;border-radius:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.9rem}
@@ -63,7 +63,7 @@
   .navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;padding:10px 0 2px}
   .navcell{border:1.4px solid var(--line);background:var(--card);color:var(--sub);border-radius:8px;
     padding:6px 0;text-align:center;cursor:pointer;font-size:.82rem;font-weight:700;font-family:inherit}
-  .navcell.done{background:var(--selbg);color:var(--sel);border-color:var(--sel)}
+  .navcell.done{background:var(--selbg);color:var(--accent);border-color:var(--sel)}
   /* B2 續答列 */
   .resume{background:var(--chipv);border:1.5px solid var(--sel);border-radius:14px;padding:14px 16px;margin:18px 0 0;
     display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -92,7 +92,7 @@
   .opts{display:grid;gap:8px}
   .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:10px 13px;border-radius:10px;cursor:pointer;font-size:.97rem;font-family:inherit;transition:.12s}
   .opt:hover{border-color:var(--sel)} .opt .lab{font-weight:700;color:var(--sub);min-width:18px}
-  .opt.sel{border-color:var(--sel);background:var(--selbg)} .opt.sel .lab{color:var(--sel)}
+  .opt.sel{border-color:var(--sel);background:var(--selbg)} .opt.sel .lab{color:var(--accent)}
   .opt.ok{border-color:var(--ok);background:var(--okbg)} .opt.ok .lab{color:var(--ok)}
   .opt.no{border-color:var(--no);background:var(--nobg)} .opt.no .lab{color:var(--no)}
   .opt .mk{margin-left:auto;font-weight:700} .oen{} .ozh{color:var(--sub);margin-left:4px}
@@ -114,7 +114,7 @@
   .acc{display:inline-block;min-width:15px;text-align:center;font-size:.7rem;font-weight:700;color:#fff;background:var(--no);border-radius:9px;padding:0 5px;vertical-align:middle}
   /* 結果 */
   .score{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-  .score .big{font-size:2.7rem;font-weight:800;color:var(--sel);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .score .big{font-size:2.7rem;font-weight:800;color:var(--accent);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .score .sub{color:var(--sub);font-size:.9rem;margin-top:6px}
   .score .wb{margin-top:10px;font-size:.86rem;color:var(--no)}
   .score .acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
@@ -360,7 +360,7 @@ function revealHtml(q){
       if(d.zh)h+=`<div class="lbl">整句中譯</div><div class="zh">${d.zh}</div>`;
       if(d.a)h+=`<div class="lbl">解析</div><div class="ana">${d.a}</div>`;
       if(d.g)h+=`<div class="box gram"><b class="h">📝 文法 / 句型</b>${d.g}</div>`;
-      if(d.v&&d.v.length)h+=`<div class="lbl">難字 / 語彙</div><table class="vocab">${d.v.map(v=>`<tr><td>${v[0]} ${sayBtn(v[0])}</td><td>${v[1]||''}${(v[3]!=null&&v[3]!=='')?' <span class="acc">'+v[3]+'</span>':''}</td><td>${v[2]||''}</td></tr>`).join('')}</table>`;
+      if(d.v&&d.v.length)h+=`<div class="lbl">難字 / 語彙</div><table class="vocab jv">${d.v.map(v=>`<tr><td>${v[0]} ${sayBtn(v[0])}</td><td>${v[1]||''}${(v[3]!=null&&v[3]!=='')?' <span class="acc">'+v[3]+'</span>':''}</td><td>${v[2]||''}</td></tr>`).join('')}</table>`;
       if(d.s)h+=`<div class="box skill"><b class="h">💡 解題技巧</b>${d.s}</div>`;
       if(d.n)h+=`<div class="box note"><b class="h">⚠️ 注意 / 易錯</b>${d.n}</div>`;
     }
@@ -575,7 +575,7 @@ function renderPaper(){
         ${qChips(q)}
         <span class="src ${q.c}">${CNAME[q.c]}${q.y}-${q.no}</span>
         ${starsHtml(q)}</div>
-      ${psg}<div class="stem">${stem}</div>${OPTIMG.fig(q)}
+      ${psg}<div class="stem">${OPTIMG.stem(stem)}</div>${OPTIMG.fig(q)}
       <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-qi="${qi}" data-i="${i}"><span class="lab">${LAB[i]}</span><span>${OPTIMG.html(q,i)}${optInner(o)}</span><span class="mk"></span></button>`).join('')}</div>
       <div class="reveal">${revealHtml(q)}</div></div>`;
   }).join('');
@@ -661,7 +661,7 @@ function renderResult(mode,wrong){
         ${qChips(q)}
         <span class="src ${q.c}">${CNAME[q.c]}${q.y}-${q.no}</span>
         ${starsHtml(q)}</div>
-      ${psg}<div class="stem">${stem} ${stemSay(q)}</div>${OPTIMG.fig(q)}
+      ${psg}<div class="stem">${OPTIMG.stem(stem)} ${stemSay(q)}</div>${OPTIMG.fig(q)}
       <div class="opts">${q.opts.map((o,i)=>{const[c,mk]=optMark(q,i,p);
         return `<div class="opt ${c}"><span class="lab">${LAB[i]}</span><span>${OPTIMG.html(q,i)}${optInner(o)}${ozHtml(q,i)}</span>${optSay(q,o)}<span class="mk">${mk}</span></div>`;}).join('')}</div>
       <div class="reveal">

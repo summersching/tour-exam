@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>條文反查</title>
-<!-- 條文反查 · v358(2026-12-07)
+<!-- 條文反查 · v379(2026-12-26)
      哪一條法規考過哪些題:law_ref.js 由執業法規 / 執業實務 / 觀光的詳解整理(「《法規名》第 N 條」)
      法規列表(依考過題數)→ 點進法規看各條文 → 展開條文看歷屆題(題幹、正解、出處連結、法規已修正提醒)
      支援 ?law=法規名&art=條號 直接開到某一條(講義條文原文會連過來)
-     變更履歷:v358 科目一排也改成分段按鈕(手機一排左右滑、選中的自動捲進畫面);v357 篩選列統一(科目、排序、題數行、收起篩選)
+     變更履歷:v379 收錄 101~115 年(原本 106 年起);已廢止的法規標「舊法」並說明現在看哪一部
+               v358 科目一排也改成分段按鈕(手機一排左右滑、選中的自動捲進畫面);v357 篩選列統一(科目、排序、題數行、收起篩選)
                v206 初版 -->
 <style>
   :root{
@@ -27,14 +28,14 @@
     --ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#3a1c1c;--warn:#fcd34d;--warnbg:#3a2e10;--info:#93b4ff;--infobg:#1a2440;
     --shadow:0 1px 6px rgba(0,0,0,.3);
   }
-  :root:not([data-theme="light"]) .chip.on,:root:not([data-theme="light"]) .tbtn.fill{color:#05211d}}
+  :root:not([data-theme="light"]) .chip.on,:root:not([data-theme="light"]) .tbtn.fill{color:#fff}}
   :root[data-theme="dark"]{
     --bg:#12161c;--card:#1b2029;--ink:#e8edf5;--sub:#9aa8bd;--line:#2b333f;--soft:#16302d;
     --sel:#2dd4bf;--accent:#14b8a6;--hd1:#134e4a;--hd2:#0f766e;
     --ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#3a1c1c;--warn:#fcd34d;--warnbg:#3a2e10;--info:#93b4ff;--infobg:#1a2440;
     --shadow:0 1px 6px rgba(0,0,0,.3);
   }
-  :root[data-theme="dark"] .chip.on,:root[data-theme="dark"] .tbtn.fill{color:#05211d}
+  :root[data-theme="dark"] .chip.on,:root[data-theme="dark"] .tbtn.fill{color:#fff}
   *{box-sizing:border-box} html{-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;padding:0 0 70px;
     font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
@@ -45,7 +46,7 @@
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;
     text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
   .bar{background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-  .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.86rem;white-space:nowrap}
+  .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--accent);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.86rem;white-space:nowrap}
   .tbtn.fill{background:var(--sel);color:#fff}
   .tip{font-size:.8rem;color:var(--sub);background:var(--soft);border-radius:10px;padding:10px 12px;margin:14px 0 4px;line-height:1.7}
   .tip b{color:var(--ink)}
@@ -55,7 +56,7 @@
   .ln{font-weight:800;font-size:1rem}
   .lm{font-size:.78rem;color:var(--sub);margin-top:2px}
   .hot{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-  .ha{font-size:.74rem;font-weight:700;background:var(--soft);color:var(--sel);border-radius:8px;padding:1px 8px}
+  .ha{font-size:.74rem;font-weight:700;background:var(--soft);color:var(--accent);border-radius:8px;padding:1px 8px}
   .ha.on{background:var(--sel);color:#fff}
   .aka{font-size:.72rem;font-weight:600;color:var(--sub);margin-left:8px;white-space:nowrap}
   .lhead{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;margin:14px 0 6px}
@@ -72,7 +73,7 @@
   .abody{padding:0 14px 10px}
   .q{border-top:1px solid var(--line);padding:9px 0}
   .qh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  a.qs{font-size:.74rem;font-weight:800;text-decoration:none;padding:1px 8px;border-radius:7px;background:var(--soft);color:var(--sel);white-space:nowrap}
+  a.qs{font-size:.74rem;font-weight:800;text-decoration:none;padding:1px 8px;border-radius:7px;background:var(--soft);color:var(--accent);white-space:nowrap}
   .sbj{font-size:.68rem;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px}
   .old{font-size:.7rem;font-weight:800;background:var(--warnbg);color:var(--warn);border-radius:7px;padding:0 7px}
   .st{font-size:.9rem;margin-top:4px;line-height:1.65}
@@ -133,7 +134,7 @@ function lawsScoped(){
   return LAW_REF.laws.map(L=>{
     const arts = L.arts.map(([a, ids])=>[a, ids.filter(inSubj)]).filter(x=>x[1].length);
     const set = new Set(); arts.forEach(x=>x[1].forEach(i=>set.add(i)));
-    return { n:L.n, q:set.size, arts };
+    return { n:L.n, q:set.size, arts, x:L.x };
   }).filter(L=>L.q).sort((a,b)=>b.q-a.q||a.n.localeCompare(b.n));
 }
 function renderBar(){
@@ -170,7 +171,7 @@ function renderList(){
     let hot = L.arts.slice().sort((a,b)=>b[1].length-a[1].length).slice(0,4);
     if (Q && Q.art){ const hit = L.arts.find(x=>x[0] === Q.art); hot = [hit].concat(hot.filter(x=>x !== hit)).slice(0,4); }
     const rc = recentCount(L), aka = AKA[L.n] ? AKA[L.n].split(' ')[0] : '';
-    return `<a class="law" href="?law=${encodeURIComponent(L.n)}${Q&&Q.art?'&art='+encodeURIComponent(Q.art):''}" data-law="${esc(L.n)}"${Q&&Q.art?` data-art="${esc(Q.art)}"`:''}><div class="ln">${esc(L.n)}${aka?`<span class="aka">簡稱 ${esc(aka)}</span>`:''}</div><div class="lm">考過 ${L.q} 題 · ${L.arts.length} 條${rc?` · <span class="rc">近 3 年 ${rc} 題</span>`:''}</div><div class="hot">${hot.map(([a,ids])=>`<span class="ha${Q&&Q.art===a?' on':''}">${artLabel(a)} · ${ids.length} 題</span>`).join('')}</div></a>`;
+    return `<a class="law" href="?law=${encodeURIComponent(L.n)}${Q&&Q.art?'&art='+encodeURIComponent(Q.art):''}" data-law="${esc(L.n)}"${Q&&Q.art?` data-art="${esc(Q.art)}"`:''}><div class="ln">${esc(L.n)}${aka?`<span class="aka">簡稱 ${esc(aka)}</span>`:''}${L.x?'<span class="aka">舊法</span>':''}</div><div class="lm">考過 ${L.q} 題 · ${L.arts.length} 條${rc?` · <span class="rc">近 3 年 ${rc} 題</span>`:''}</div><div class="hot">${hot.map(([a,ids])=>`<span class="ha${Q&&Q.art===a?' on':''}">${artLabel(a)} · ${ids.length} 題</span>`).join('')}</div></a>`;
   }).join('') : `<div class="empty">找不到符合的法規${cfg.subj!=='all'?'(目前只看「' + esc(SUBJS.find(x=>x[0]===cfg.subj)[1]) + '」,可切回「全部」)':''}</div>`);
 }
 function qHtml(id){
@@ -188,7 +189,7 @@ function renderLaw(){
   }
   const arts = cfg.sort === 'cnt' ? L.arts.slice().sort((a,b)=>b[1].length-a[1].length) : L.arts;
   const rc = recentCount(L), miss = OPEN && !L.arts.some(x=>x[0] === OPEN);
-  $('app').innerHTML = `<div class="lhead"><div class="ln">${esc(L.n)}${AKA[L.n]?`<span class="aka">簡稱 ${esc(AKA[L.n].split(' ')[0])}</span>`:''}</div><div class="lm">考過 ${L.q} 題 · ${L.arts.length} 條${rc?` · <span class="rc">近 3 年 ${rc} 題</span>`:''} · 點條號展開歷屆題,點題號看詳解</div></div>
+  $('app').innerHTML = `<div class="lhead"><div class="ln">${esc(L.n)}${AKA[L.n]?`<span class="aka">簡稱 ${esc(AKA[L.n].split(' ')[0])}</span>`:''}</div><div class="lm">考過 ${L.q} 題 · ${L.arts.length} 條${rc?` · <span class="rc">近 3 年 ${rc} 題</span>`:''} · 點條號展開歷屆題,點題號看詳解</div>${L.x?`<div class="lm">⚠ 舊法:${esc(L.x)}</div>`:''}</div>
     <button class="tbtn" type="button" data-back="1">← 回法規列表</button>`
     + (miss ? `<div class="tip">「${artLabel(OPEN)}」在歷屆詳解中沒有引用紀錄(不一定沒考過,可能詳解沒寫條號)。下面是這部法規其他考過的條文。</div>` : '')
     + arts.map(([a, ids])=>{ const r = ids.filter(isRecent).length;

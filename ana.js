@@ -1,4 +1,4 @@
-/* ana.js — 詳解排版(單一來源)· v334
+/* ana.js — 詳解排版(單一來源)· v379
    ------------------------------------------------------------------
    中文三科解析 a 欄的「詳細版」結構:
      答 <b class='ac'>X 選項</b>
@@ -26,6 +26,7 @@
      年份可寫 1683、1895-1945(期間)、前221(西元前)、史前(排最前面);事件前加 * = 本題重點(綠色);data-era='none' 不分時期
    ANAUI.tline(items, {era}) / ANAUI.eraBar() → HTML(觀光圖鑑「臺灣史年表」也用)
    變更履歷:
+     v379 (2026-12-27) 同考點小視窗裡,訂位紀錄、航班表的題目照原卷一行一行排;時間軸在深色模式的顏色調亮
      v334 (2026-11-24) 詳解的小標拿掉左色條(只留淡底色)
      v301 (2026-11-19) 同考點小視窗連看幾題後,「← 回到上一題」旁邊多一顆「回到剛才的頁面」,一次關掉視窗、回到原本的位置
      v296 (2026-11-18) 歷屆同考點點了不換頁:原地跳出那一題的小視窗(複習頁、錯題本、模擬測驗等;講義詳解視窗另外處理)
@@ -68,6 +69,7 @@
       '.tl{max-width:460px;margin:4px auto 2px;text-align:left;font-size:.84rem;line-height:1.5}' +
       '.tl-e{margin:8px 0 2px;padding:1px 8px;border-left:4px solid var(--c);color:var(--c);font-weight:800;font-size:.78rem}' +
       '.tl-e:first-child{margin-top:2px}.tl-e small{font-weight:700;opacity:.85;margin-left:4px}' +
+      '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tl-e{filter:brightness(1.6)}}:root[data-theme="dark"] .tl-e{filter:brightness(1.6)}' +
       '.tl-r{display:flex;gap:6px;align-items:flex-start}' +
       '.tl-y{flex:0 0 var(--yw,4.9em);text-align:right;font-weight:800;color:var(--sub,#5a6b82);font-variant-numeric:tabular-nums;white-space:nowrap}' +
       '.tl-d{flex:0 0 12px;align-self:stretch;position:relative}' +
@@ -304,7 +306,7 @@
   function qpHtml(s, q, d) {
     var P = window.PRACTICE, k = P.key(q), a = (d.ana && d.ana[k]) || {}, L = 'ABCD', O = window.OPTIMG;
     var acc = window.SCORE && window.SCORE.acc ? window.SCORE.acc(q) : (q.ans >= 0 ? [q.ans] : []);
-    var h = '<div class="qp-stem">' + qpEsc(q.stem) + '</div>';
+    var h = '<div class="qp-stem">' + (O && O.stem ? O.stem(qpEsc(q.stem)) : qpEsc(q.stem)) + '</div>';
     if (O && O.fig) h += O.fig(q) || '';
     if (window.SCORE && window.SCORE.banner) h += window.SCORE.banner(q) || '';
     if (window.STALE && window.STALE.box) h += window.STALE.box(s, q) || '';

@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>兩岸與入出境</title>
-<!-- 兩岸與入出境 · v359(2026-12-08)
+<!-- 兩岸與入出境 · v379(2026-12-27)
      執業法規最常考的兩岸、入出境(含護照、簽證、攜帶規定、役男出境)、港澳、外匯,系統整理成表;
      每條附出處題號與法源,可遮住重點自測,每區可抽題測驗(miniquiz.js)。資料在 cs_data.js。
-     變更履歷:v359 篩選列可以「收起篩選」(同考點速記:黏在頂端,收起後只剩一行),加題數行(共幾條重點);「遮住重點」移到篩選列下面,說明收成「ⓘ 怎麼用」
+     變更履歷:v379 每列補上 101~105 年的出處題號和舊題修法提醒(新 → 舊;太多時收在「+N」),多 4 列重點
+               v359 篩選列可以「收起篩選」(同考點速記:黏在頂端,收起後只剩一行),加題數行(共幾條重點);「遮住重點」移到篩選列下面,說明收成「ⓘ 怎麼用」
                v358 分區改成「小標籤 + 分段按鈕」(手機一排左右滑、選中的自動捲進畫面)
                v127 初版 -->
 <style>
@@ -47,7 +48,7 @@
   .chip{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:999px;
     font-size:.86rem;font-weight:700;cursor:pointer;font-family:inherit}
   .chip:hover{border-color:var(--sub)} .chip.on{background:var(--sel);border-color:var(--sel);color:#fff}
-  .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.85rem;white-space:nowrap}
+  .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--accent);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.85rem;white-space:nowrap}
   .tbtn.on{background:var(--sel);color:#fff}
   .tip{font-size:.78rem;color:var(--sub);background:var(--soft);border-radius:10px;padding:10px 12px;margin:14px 0 4px}
   .tip b{color:var(--ink)}
@@ -58,20 +59,20 @@
   .sec[open]>summary::after{transform:rotate(90deg)}
   .si{font-size:1.4rem} .st{font-weight:800;font-size:1.05rem} .sd{display:block;font-size:.74rem;color:var(--sub);font-weight:500}
   .sb{padding:0 16px 14px}
-  .gh{font-weight:800;font-size:.86rem;color:var(--sel);margin:14px 0 2px;padding-bottom:4px;border-bottom:2px solid var(--soft)}
+  .gh{font-weight:800;font-size:.86rem;color:var(--accent);margin:14px 0 2px;padding-bottom:4px;border-bottom:2px solid var(--soft)}
   .r{display:grid;grid-template-columns:7.2em 1fr;gap:4px 12px;border-bottom:1px solid var(--line);padding:9px 0}
   .r:last-child{border-bottom:0}
   .rk{font-weight:800;font-size:.86rem;color:var(--ink)}
   .rv{font-size:.92rem}
-  .rv b{color:var(--sel)}
+  .rv b{color:var(--accent)}
   .meta{grid-column:2;display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:2px}
-  a.qs{font-size:.68rem;font-weight:700;text-decoration:none;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--sel);white-space:nowrap}
+  a.qs{font-size:.68rem;font-weight:700;text-decoration:none;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--accent);white-space:nowrap}
   a.qs.p{background:var(--okbg);color:var(--ok)}
   .law{font-size:.68rem;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px;white-space:nowrap}
   .upd{grid-column:2;font-size:.76rem;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:4px 8px;margin-top:3px}
   .qz{display:flex;gap:8px;margin-top:12px}
   .qz button{flex:1;border:0;background:var(--sel);color:#fff;font-weight:800;border-radius:12px;padding:10px;cursor:pointer;font-family:inherit;font-size:.9rem}
-  .qz button.o{background:transparent;border:1.5px solid var(--sel);color:var(--sel)}
+  .qz button.o{background:transparent;border:1.5px solid var(--sel);color:var(--accent)}
   .basis{font-size:.72rem;color:var(--sub);margin:16px 2px}
   .empty{text-align:center;color:var(--sub);padding:40px 10px}
   mark{background:#fde68a;color:inherit;border-radius:3px}
@@ -136,7 +137,7 @@ function hl(html, kw){
 }
 function renderRow(r, kw){
   return `<div class="r"><div class="rk">${hl(esc(r.k),kw)}</div><div class="rv">${hl(r.v,kw)}</div>
-    <div class="meta nomask">${(r.src||[]).map(srcLink).join('')}${r.law?`<span class="law">${esc(r.law)}</span>`:''}</div>
+    <div class="meta nomask">${PRACTICE.fold((r.src||[]).map(srcLink))}${r.law?`<span class="law">${esc(r.law)}</span>`:''}</div>
     ${r.upd?`<div class="upd nomask">⚠ ${esc(r.upd)}</div>`:''}</div>`;
 }
 function render(){

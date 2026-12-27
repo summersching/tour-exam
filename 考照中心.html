@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>領隊·導遊 考照中心</title>
-<!-- 考照中心 · v358(2026-12-07)
+<!-- 考照中心 · v379(2026-12-27)
      領隊·導遊考照的首頁:頁首、考試提醒(examdates.js:報名 / 筆試 / 放榜、要準備的資料、考試當天、加到行事曆)、
      今天(今日目標、待複習錯題、今日路線)、工具卡(依分類上色的線條圖示,icons.js)、最下面是考試資訊
-     變更履歷:v375 頁尾加「授權與出處」連結;完整詳解屆數改 15 屆(101~115 年)
+     變更履歷:v379 工具卡的數字改成目前的內容:條文反查 78 部法規 503 條、是非快問 2,700+ 句、日語單字庫 3,815 詞、出題趨勢 15 年(數字有測試核對)
+               v375 頁尾加「授權與出處」連結;完整詳解屆數改 15 屆(101~115 年)
                v358 工具卡上方的科目篩選改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑)
                v325 工具卡選取框改回以前的 1px 細藍線(淺色 #2563eb、深色 #5b8cff)
                v319 工具卡滑過、按住或用鍵盤選到時,外圍補回主色框線(v302 改成無框卡片時一起不見了)
@@ -62,14 +63,14 @@
   .seg button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
     padding:9px 8px;border-radius:12px;cursor:pointer;font-size:.92rem;font-weight:700;
     font-family:inherit;display:flex;gap:6px;align-items:center;justify-content:center;transition:.15s}
-  .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .seg button.on{background:var(--sel);color:#fff;border-color:var(--sel)}
   .seg button:disabled{color:var(--grey);cursor:not-allowed;background:var(--bg)}
   .seg .soon{font-size:.64rem;background:var(--grey);color:#fff;border-radius:10px;padding:1px 6px}
   .subs{display:flex;gap:7px;padding:2px 0 10px;flex-wrap:wrap}
   .subs button{border:1px solid var(--line);background:var(--card);color:var(--sub);
     padding:6px 15px;border-radius:999px;cursor:pointer;font-size:.83rem;font-weight:600;font-family:inherit;transition:.15s}
   .subs button:hover{border-color:var(--sub);color:var(--ink)}
-  .subs button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+  .subs button.on{background:var(--sel);color:#fff;border-color:var(--sel);font-weight:700}
   .subs button:disabled{color:var(--grey);cursor:not-allowed}
 
   .sect{margin:26px 0 11px;display:flex;align-items:center;gap:9px}
@@ -112,7 +113,7 @@
   footer a{display:inline-block;color:var(--sub);font-weight:700;text-underline-offset:3px;padding:6px 8px}
   .subjbar{margin:14px 0 4px}
   /* 錯題本大卡沿用工具卡 .tc,右側題數角標 */
-  .tc .wn{margin-left:auto;flex-shrink:0;background:var(--accent);color:#fff;border-radius:999px;
+  .tc .wn{margin-left:auto;flex-shrink:0;background:var(--sel);color:#fff;border-radius:999px;
     padding:2px 10px;font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums}
   /* 展示型數字用等寬,對齊更穩 */
   .scard .dd,.rcard .due,.rcard .rchip .b,.scard .gpct,.scard .streak{font-variant-numeric:tabular-nums}
@@ -139,7 +140,7 @@
   .scard input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;
     padding:7px 10px;font-size:.88rem;font-family:inherit}
   .scard input[type=number]{width:74px}
-  .scard .save{background:var(--accent);color:#fff;border:none;border-radius:9px;padding:7px 15px;
+  .scard .save{background:var(--sel);color:#fff;border:none;border-radius:9px;padding:7px 15px;
     cursor:pointer;font-weight:700;font-family:inherit;font-size:.86rem}
   .scard .tip{font-size:.78rem;color:var(--sub);margin-top:8px}
   .scard .empty{font-size:.95rem;font-weight:700}
@@ -363,18 +364,18 @@ const TOOLS = [
   { id:'search',name:'全站搜尋', icon:'🔎', desc:'跨五科搜題幹 / 關鍵字 · 直達詳解', file:'搜尋.html', cat:'do', subj:'all' },
   { id:'jy',    name:'講義', icon:'📘', desc:'五科講義:執業法規 17 章 · 執業實務 20 章 · 觀光資源 25 章 · 外語英語 9 章 · 外語日語 10 章 · 考情 · 圖解 · 口訣 · 範例 · 朗讀', file:'講義.html', cat:'review', subj:['pr2','pr','gh','en','jp'] },
   { id:'wb',    name:'英語學習中心', icon:'📖', desc:'英語單字 · 文法 · 技巧 · 陷阱', file:'學習中心.html', cat:'review', subj:['en'] },
-  { id:'wbjp',  name:'日語學習中心', icon:'🎌', desc:'日語單字庫 1,712 詞 · 單字卡 · 讀音測驗', file:'日語學習中心.html', cat:'review', subj:['jp'] },
+  { id:'wbjp',  name:'日語學習中心', icon:'🎌', desc:'日語單字庫 3,815 詞 · 單字卡 · 讀音測驗', file:'日語學習中心.html', cat:'review', subj:['jp'] },
   { id:'sprint',name:'考前衝刺', icon:'🔥', desc:'英語 · 日語 高頻必背 · 片語 · 敬語 · 中文三科「必背 100 條」(觀光附圖鑑地圖、年表)', file:'考前衝刺.html', cat:'review', subj:['en','jp','gh','pr','pr2'] },
   { id:'oral',  name:'口試練習', icon:'🎤', desc:'英語 · 日語 帶團實用句 · 口試主題 · 口試模擬 53 題(計時 + 錄音)', file:'口試練習.html', cat:'review', subj:['en','jp'] },
   { id:'lawref',name:'法規速查', icon:'⚡', desc:'違約金公式 · 級距 · 期限 · 罰鍰', file:'法規速查.html', cat:'review', subj:['pr2','pr'] },
-  { id:'lawidx',name:'條文反查', icon:'📜', desc:'這一條法規考過哪些題 · 62 部法規 410 條 · 依條號查歷屆題 · 近 3 年熱門條文', file:'條文反查.html', cat:'review', subj:['pr2','pr','gh'] },
+  { id:'lawidx',name:'條文反查', icon:'📜', desc:'這一條法規考過哪些題 · 78 部法規 503 條 · 依條號查歷屆題 · 近 3 年熱門條文', file:'條文反查.html', cat:'review', subj:['pr2','pr','gh'] },
   { id:'newlaw',name:'新制與法規異動', icon:'🆕', desc:'修法後答案改變的歷屆題總覽 · 現行新制必背卡 · 新制測驗(選項含舊規定陷阱)', file:'法規異動.html', cat:'review', subj:['pr2','pr','gh'] },
-  { id:'sprintcn',name:'考點速記', icon:'🗂️', desc:'觀光 · 執業實務 · 執業法規 高頻考點速背 · 遮住自測 · 只看近 3 年 · 觀光細類直達地圖年表', file:'考點速記.html', cat:'review', subj:['gh','pr','pr2'] },
-  { id:'tf',    name:'是非快問', icon:'⭕', desc:'歷屆考題拆成 1,600+ 句對錯判斷 · 左右滑作答 · 錯的收進錯題本', file:'是非快問.html', cat:'review', subj:['gh','pr','pr2'] },
+  { id:'sprintcn',name:'考點速記', icon:'🗂️', desc:'觀光 · 執業實務 · 執業法規 101~115 年考過的重點 · 標出考過幾次 · 遮住自測 · 觀光附圖鑑地圖、年表', file:'考點速記.html', cat:'review', subj:['gh','pr','pr2'] },
+  { id:'tf',    name:'是非快問', icon:'⭕', desc:'歷屆考題拆成 2,700+ 句對錯判斷 · 左右滑作答 · 錯的收進錯題本', file:'是非快問.html', cat:'review', subj:['gh','pr','pr2'] },
   { id:'num',   name:'數字速記', icon:'🔢', desc:'金額 · 期限 · 人數 · 年齡 數字題速記表 · 遮住自測 · 抽題測驗', file:'數字速記.html', cat:'review', subj:['pr2','pr','gh'] },
   { id:'tb',    name:'實務工具箱', icon:'🧰', desc:'急救 SOP · 時差計算練習 · 航空代碼速查 · 國際禮儀圖解', file:'實務工具箱.html', cat:'review', subj:['pr'] },
   { id:'atlas', name:'觀光資源圖鑑', icon:'🗺️', desc:'分三組:臺灣地理(臺灣地理總圖 · 河川 · 山脈 · 四極之最 · 國家公園 · 風景區 · 地形海岸岩石 · 氣候與季風洋流圖)· 臺灣人文(原住民族 · 節慶 · 宗教信仰與廟宇 · 臺灣地名由來 · 臺灣史 · 古蹟)· 世界(世界遺產 · 世界史 · 世界地理);臺灣各區都標在同一張縣市地圖上 + 海岸地形圖解 + 配對小測', file:'觀光圖鑑.html', cat:'review', subj:['gh'] },
-  { id:'trend', name:'出題趨勢', icon:'📈', desc:'中文三科各主題 10 年出題熱圖 · 近 3 年升溫 / 降溫 · 點主題直接練', file:'出題趨勢.html', cat:'review', subj:['gh','pr','pr2'] },
+  { id:'trend', name:'出題趨勢', icon:'📈', desc:'中文三科各主題 15 年出題熱圖 · 近 3 年升溫 / 降溫 · 點主題直接練', file:'出題趨勢.html', cat:'review', subj:['gh','pr','pr2'] },
   { id:'cs',    name:'兩岸與入出境', icon:'🛂', desc:'護照 · 簽證 · 攜帶規定 · 役男 · 兩岸 · 港澳 · 外匯 系統整理 + 分區測驗', file:'兩岸入出境.html', cat:'review', subj:['pr2'] },
   { id:'dash',  name:'學習儀表板', icon:'📊', desc:'成績趨勢 · 弱點分析 · 及格評估', file:'儀表板.html', cat:'tool', subj:'all', noSubj:true },
   { id:'fav',   name:'收藏與筆記', icon:'⭐', desc:'收藏的重點題 + 自己寫的筆記 · 跨科集中複習', file:'收藏.html', cat:'tool', subj:'all', noSubj:true },

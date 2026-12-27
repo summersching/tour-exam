@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>講義</title>
-<!-- 講義 · v377(2026-12-25)
+<!-- 講義 · v379(2026-12-27)
      五科講義閱讀頁:章節目錄(本章考情 · 已讀 · 章末測驗成績)、章節內容(📖 完整閱讀 / ⚡ 快速複習)、口訣總表、圖解與整理卡、易混比較
      內容檔:jy_pr2.js(執業法規)、jy_pr.js(執業實務)、jy_gh.js(觀光資源)、jy_en.js(外語英語)、jy_jp.js(外語日語)
      本章考情與章末測驗即時由題庫計算(practice.js);章末測驗用 miniquiz.js,排除法規已修正題(stale.js)
-     變更履歷:v377 單字「考 N 次」改準:英語先把空格填回正解再比對(片語中間挖空也算)、不規則變化也算;日語的變化形、假名寫法、別的漢字寫法也算(jy_jp.js 的 alt),「最適当なものを選びなさい」這類題目用語不算;朗讀斷句換寫法,舊版 iPhone、iPad 也開得了
+     變更履歷:v379 網址可以帶 sec(第幾節,從 0 起):考點速記、必背 100 條的「講義 ›」直接捲到那一節
+              v377 單字「考 N 次」改準:英語先把空格填回正解再比對(片語中間挖空也算)、不規則變化也算;日語的變化形、假名寫法、別的漢字寫法也算(jy_jp.js 的 alt),「最適当なものを選びなさい」這類題目用語不算;朗讀斷句換寫法,舊版 iPhone、iPad 也開得了
               v367 外語英語、日語 101~105 年併入各章題目、本章考情、章末測驗與本節練習(practice.js 外語 bank 改全部年份,閱讀題也併入);目錄的「10 年」改成依實際年數;單字「考 N 次」改算 101–115 年
               v358 科目、檢視、目錄分組、完整閱讀 / 快速複習多選一的按鈕組改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑、選中的自動捲進畫面)
               v357 本節練習「看這節全部 N 題的問與答」每題列出 A~D 選項(正解綠色、其他灰色),上方切換「顯示選項 / 只看正解」(記住選擇,預設顯示選項)
@@ -136,14 +137,16 @@
     --ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#3a1c1c;--warn:#fcd34d;--warnbg:#3a2e10;--info:#93b4ff;--infobg:#1a2440;--selbg:#16302d;--key:#ff8b8b;
     --shadow:0 1px 6px rgba(0,0,0,.3);
   }
-  :root:not([data-theme="light"]) .chip.on,:root:not([data-theme="light"]) .tbtn.fill,:root:not([data-theme="light"]) .tab.on,:root:not([data-theme="light"]) .ttsbar button.pri{color:#05211d}}
+  :root:not([data-theme="light"]) .chip.on,:root:not([data-theme="light"]) .tbtn.fill,:root:not([data-theme="light"]) .tab.on,:root:not([data-theme="light"]) .ttsbar button.pri{color:#fff}
+  :root:not([data-theme="light"]) .tbtn.fill,:root:not([data-theme="light"]) .ttsbar button.pri{background:var(--hd2);border-color:var(--hd2)}}
   :root[data-theme="dark"]{
     --bg:#12161c;--card:#1b2029;--ink:#e8edf5;--sub:#9aa8bd;--line:#2b333f;--soft:#16302d;
     --sel:#2dd4bf;--accent:#14b8a6;--hd1:#134e4a;--hd2:#0f766e;
     --ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#3a1c1c;--warn:#fcd34d;--warnbg:#3a2e10;--info:#93b4ff;--infobg:#1a2440;--selbg:#16302d;--key:#ff8b8b;
     --shadow:0 1px 6px rgba(0,0,0,.3);
   }
-  :root[data-theme="dark"] .chip.on,:root[data-theme="dark"] .tbtn.fill,:root[data-theme="dark"] .tab.on,:root[data-theme="dark"] .ttsbar button.pri{color:#05211d}
+  :root[data-theme="dark"] .chip.on,:root[data-theme="dark"] .tbtn.fill,:root[data-theme="dark"] .tab.on,:root[data-theme="dark"] .ttsbar button.pri{color:#fff}
+  :root[data-theme="dark"] .tbtn.fill,:root[data-theme="dark"] .ttsbar button.pri{background:var(--hd2);border-color:var(--hd2)}
   *{box-sizing:border-box} html{-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--ink);line-height:1.8;padding:0 0 70px;
     font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
@@ -164,24 +167,24 @@
   .tabs::-webkit-scrollbar{display:none}
   .tab{flex:1 0 auto;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 4px;border-radius:12px;font-size:.84rem;font-weight:800;cursor:pointer;font-family:inherit}
   .tab.on{background:var(--sel);border-color:var(--sel);color:#fff}
-  .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.86rem;white-space:nowrap}
+  .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--accent);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.86rem;white-space:nowrap}
   .tbtn.fill{background:var(--sel);color:#fff} .tbtn:disabled{opacity:.45;cursor:default}
   .tip0{font-size:.78rem;color:var(--sub);background:var(--soft);border-radius:10px;padding:10px 12px;margin:14px 0 4px}
   .tip0 b{color:var(--ink)}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;margin:12px 0}
   a.chcard{display:block;text-decoration:none;color:inherit}
-  .chno{font-size:.74rem;font-weight:800;color:var(--sel)}
+  .chno{font-size:.74rem;font-weight:800;color:var(--accent)}
   .cht{font-size:1.05rem;font-weight:900;margin:2px 0}
   .chs{font-size:.8rem;color:var(--sub)}
   .chm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .pill{font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--sel)}
+  .pill{font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--accent)}
   .pill.ok{background:var(--okbg);color:var(--ok)} .pill.w{background:var(--warnbg);color:var(--warn)}
   .empty{text-align:center;color:var(--sub);padding:40px 10px}
   /* 章節 */
   .chhead .cht{font-size:1.2rem}
   .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
   .exam{background:var(--soft);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.86rem}
-  .exam b{color:var(--sel)}
+  .exam b{color:var(--accent)}
   .jh{font-size:1.06rem;margin:22px 0 6px}
   .jp{margin:8px 0;font-size:.96rem}
   .jp b,.kn{color:var(--key)}   /* v220 重點紅字:段落粗體關鍵詞;重點條列與表格裡的數字、日期(由 hl() 標出) */
@@ -280,7 +283,7 @@
     table.stk tr{border-bottom:1px solid var(--line);padding:4px 0 8px}
     table.stk tr:last-child{border-bottom:0}
     table.stk td{border:0;padding:2px 12px}
-    table.stk td:first-child{font-size:.98rem;padding-top:8px;color:var(--sel)}
+    table.stk td:first-child{font-size:.98rem;padding-top:8px;color:var(--accent)}
     table.stk td+td::before{content:attr(data-l) ':';color:var(--sub);font-weight:800;margin-right:2px}
   }
   td:first-child{font-weight:700}
@@ -292,16 +295,16 @@
   .jmn .mt{font-weight:900;font-size:1rem;color:var(--warn)}
   .jmn .mx{font-size:.84rem;color:var(--ink);margin-top:4px}
   .jtip,.jtrap,.jcmp,.jlaw,.jself{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;margin:12px 0}
-  .jtip{border-color:var(--sel)} .jtrap{border-color:var(--no)} .jtrap .mh{color:var(--no)} .jtip .mh{color:var(--sel)}
+  .jtip{border-color:var(--sel)} .jtrap{border-color:var(--no)} .jtrap .mh{color:var(--no)} .jtip .mh{color:var(--accent)}
   .jtip ul,.jtrap ul{margin:4px 0;padding-left:1.2em;font-size:.9rem}
   .jstale{background:var(--nobg);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.86rem}
-  .jstale a,.jlink{color:var(--sel);font-weight:800;text-decoration:none}
+  .jstale a,.jlink{color:var(--accent);font-weight:800;text-decoration:none}
   .jlink{display:inline-block;margin:6px 0;font-size:.9rem}
   .jlaw dt{font-weight:800;font-size:.86rem;margin-top:8px} .jlaw dd{margin:2px 0 0;font-size:.86rem;color:var(--sub)}
   a.lref{font-size:.72rem;font-weight:800;text-decoration:none;background:var(--soft);color:var(--accent);border-radius:8px;padding:1px 8px;margin-left:4px;white-space:nowrap}
   @media print{a.lref{display:none}}
   /* v287 內文條號:點了滑出條文視窗(看起來像文字,只加虛線底線與主色) */
-  .aref{all:unset;cursor:pointer;color:var(--sel);font-weight:700;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;border-radius:4px}
+  .aref{all:unset;cursor:pointer;color:var(--accent);font-weight:700;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;border-radius:4px}
   .aref:hover{background:var(--soft)} .aref:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
   @media print{.aref{color:inherit;font-weight:inherit;text-decoration:none}}
   .jex{border:0;background:var(--card);border-radius:12px;padding:10px 12px;margin:12px 0}
@@ -309,7 +312,7 @@
   .jex .stem{font-weight:700;margin:4px 0}
   .jex .op{font-size:.88rem;padding:2px 0} .jex .op.ok{color:var(--ok);font-weight:800}
   .jex ol{margin:6px 0;padding-left:1.3em;font-size:.88rem}
-  .jex a{color:var(--sel);font-weight:700;font-size:.84rem;text-decoration:none}
+  .jex a{color:var(--accent);font-weight:700;font-size:.84rem;text-decoration:none}
   .jself ol{margin:4px 0;padding-left:1.3em;font-size:.9rem} .jself li{margin:6px 0}
   .ans{display:inline-block;margin-left:4px;border-radius:9px;padding:1px 10px;font-weight:800;font-size:.88rem;background:var(--okbg);color:var(--ok);cursor:pointer;border:0;font-family:inherit;text-align:left;line-height:1.6}
   .ans.mask{background:var(--line);color:transparent;text-shadow:0 0 9px rgba(90,107,130,.55);user-select:none;position:relative;min-width:7em}
@@ -435,6 +438,8 @@
   .vs{font-size:.8rem;color:var(--ink);margin-top:2px;display:flex;flex-wrap:wrap;gap:0 12px}
   .vs b{font-size:.7rem;font-weight:800;border-radius:6px;padding:0 4px;margin-right:4px;color:#fff}
   .vs .sy b{background:var(--c6)} .vs .an b{background:var(--c5)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vf.hot,:root:not([data-theme="light"]) .vs b{color:#151613}}
+  :root[data-theme="dark"] .vf.hot,:root[data-theme="dark"] .vs b{color:#151613}
   .vleg{font-size:.74rem;color:var(--sub);margin:2px 0 4px;line-height:1.6} .vleg .vs{display:inline-flex;margin-left:6px;font-size:.74rem}
   .hidez .vz{filter:blur(6px);user-select:none}
   /* 情境會話:對話泡泡(旅客那一方靠右) */
@@ -539,7 +544,7 @@
   #xsheet .xs-na{color:var(--sub);padding:12px 0}
   #xsheet .xs-go{display:block;margin-top:14px;font-size:.86rem;font-weight:700}
   /* v287 條文視窗 */
-  #xsheet .ar-h{font-weight:800;font-size:.86rem;margin:14px 0 4px;color:var(--sel)} #xsheet .ar-h:first-child{margin-top:2px}
+  #xsheet .ar-h{font-weight:800;font-size:.86rem;margin:14px 0 4px;color:var(--accent)} #xsheet .ar-h:first-child{margin-top:2px}
   #xsheet .ar-q{margin:0} #xsheet .ar-q dt{font-weight:800;font-size:.84rem;margin-top:6px} #xsheet .ar-q dd{margin:2px 0 0;font-size:.9rem;line-height:1.75}
   #xsheet .ar-q .from{font-size:.74rem;color:var(--sub);font-weight:400;margin-left:4px}
   #xsheet .ar-qs{list-style:none;margin:4px 0;padding:0}
@@ -582,7 +587,7 @@
   .nl-i{background:var(--card);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:.88rem;line-height:1.6}
   .nl-q{font-weight:700}.nl-a{color:var(--ok);font-weight:700;margin-top:2px}.nl-x{color:var(--sub);font-size:.82rem;margin-top:2px}
   .nl-go{display:inline-block;margin-top:4px;background:var(--card);color:var(--k-amber,#854f0b)}
-  #xsheet .memo h4{margin:14px 0 6px;font-size:.95rem;color:var(--sel)}
+  #xsheet .memo h4{margin:14px 0 6px;font-size:.95rem;color:var(--accent)}
   #xsheet .memo h4:first-child{margin-top:2px}
   #xsheet .memo ul{margin:0;padding-left:1.2em}#xsheet .memo li{margin:4px 0;line-height:1.6}
   #xsheet .memo .mm{width:100%;border-collapse:collapse;font-size:.86rem}
@@ -681,6 +686,7 @@
 <script src="srs.js"></script>
 <script src="fav.js"></script>
 <script src="practice.js"></script>
+<script src="optimg.js"></script>
 <script src="how_ref.js"></script>
 <script src="miniquiz.js"></script>
 <script src="icons.js"></script>
@@ -819,12 +825,14 @@ function chOptions(J, cur){   // 章節選單的選項(有分組就用 optgroup;
 const $ = id => document.getElementById(id);
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function clean(s){return String(s==null?'':s).replace(/[ˉ‾¯]+/g,'').replace(/__BLANK__/g,'＿＿＿');}   // 英語題庫的空格寫成 __BLANK__
+let GOSEC = null;   // v379 網址 ?ch=章&sec=第幾節(從 0 起):開啟後捲到那一節(考點速記的「講義 ›」)
 const cfg = Object.assign({ subj:'pr2', view:'toc', mode:'full', ch:null, mask:true, grp:'all' }, PRACTICE.LSget('pref_jy', {}));
 (function(){ const p = new URLSearchParams(location.search);
   const s = p.get('subj'), ch = p.get('ch'), m = p.get('mode');
   if (SUBJS.some(x=>x.k===s)) { cfg.subj = s; cfg.view = 'toc'; cfg.ch = null; }
   if (ch) { cfg.ch = ch; cfg.view = 'ch'; const k = ch.split('-')[0]; if (SUBJS.some(x=>x.k===k)) cfg.subj = k; }
-  if (m === 'quick' || m === 'full') cfg.mode = m; })();
+  if (m === 'quick' || m === 'full') cfg.mode = m;
+  const sc = p.get('sec'); if (ch && /^\d+$/.test(sc || '')) GOSEC = +sc; })();
 function saveCfg(){ PRACTICE.LSset('pref_jy', cfg); }
 function prog(){ return PRACTICE.LSget(PROG_KEY, {}); }
 function setProg(id, patch){ const p = prog(); p[id] = Object.assign(p[id] || {}, patch); PRACTICE.LSset(PROG_KEY, p); }
@@ -866,6 +874,7 @@ const hasZh = h => /class="(?:vz|szh|oz|sqa-z|zhr)"/.test(h);
 /* v339 遮住中文用:英語題目、選項裡夾的中文(例如「How long … ? 您打算待多久?」)包成 .zhr,整頁遮住中文時一起變模糊(填空的底線 ＿ 不算) */
 const zhw = s => esc(s).replace(/[\u3000-\u303F\u3400-\u9FFF\uFF00-\uFF3E\uFF40-\uFFEF][^A-Za-z<>&\uFF3F_]*/g, m => `<span class="zhr">${m}</span>`);
 const ZW = (k, s) => k === 'en' ? zhw(s) : esc(s);
+const SH = h => window.OPTIMG && OPTIMG.stem ? OPTIMG.stem(h) : h, FIG = q => window.OPTIMG && OPTIMG.fig ? OPTIMG.fig(q) : '', OIM = (q, i) => window.OPTIMG && OPTIMG.html ? OPTIMG.html(q, i) : '';   // v379 表格題照原卷排、題幹附圖、選項圖(optimg.js)
 /* v339 英語講義的重點表、易混比較、整理卡:開頭是英文的格子前面加小 🔊(點了唸那格的英文,中文、圈號不唸);同義、反義字點了也會唸 */
 const enSay = c => plainText(String(c).replace(/\*\*/g, '')).replace(/[\u2460-\u24FF]/g, '').replace(/[\u3000-\u303F\u3400-\u9FFF\uFF00-\uFFEF][^A-Za-z]*/g, ' ').replace(/\s*\/\s*/g, ', ').replace(/\s+/g, ' ').trim();
 const spkSm = c => {
@@ -924,7 +933,7 @@ function exHtml(k, b, d){
   const ozt = (o, i) => { const z = String(oz[i] || '').replace(/\s*[(（][^()（）]*[)）]\s*$/, '').trim(); return z && z !== o ? ` <span class="oz">${esc(z)}</span>` : ''; };   // v263 日語選項中譯(去掉括號裡重複的日文)
   const zt = (k === 'en' || k === 'jp') && (a.zh || q.opts.some((o, i) => ozt(o, i) || hasZh(ZW(k, clean(o))))) ? ZTOOL : '';   // v341 有中文才放「遮住中文」
   return `<div class="jex"><div class="src">📝 歷屆範例 · ${esc(PRACTICE.label(k,q))}${isOld(k,q)?' · ⚠ 法規已修正':''}</div>${zt}${psgOf(k, q)}
-    <div class="stem">${esc(clean(q.stem))}</div>${a.zh?`<div class="szh">${esc(a.zh)}</div>`:''}
+    <div class="stem">${SH(esc(clean(q.stem)))}</div>${FIG(q)}${a.zh?`<div class="szh">${esc(a.zh)}</div>`:''}
     ${q.opts.map((o,i)=>`<div class="op${acc.includes(i)?' ok':''}" data-say="${esc(clean(o))}">${'ABCD'[i]}. ${ZW(k, clean(o))}${ozt(o,i)}${acc.includes(i)?' ✔':''}</div>`).join('')}
     <ol>${b.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
     <button class="xopen" type="button" data-xs="${esc(k)}" data-xq="${esc(b.key)}">📖 看完整詳解</button></div>`;
@@ -1214,8 +1223,8 @@ function qrefToggle(btn){   // v351 在例子下面展開原題:題目、選項�
   btn.classList.add('on'); btn.setAttribute('aria-expanded', 'true');
   (CUR.d && CUR.d.map[key] ? Promise.resolve(CUR.d) : bankOf(k)).then(d => { const q = d && d.map[key]; if (!q || !btn.classList.contains('on') || host.parentNode.querySelector(':scope > .qpop[data-q="' + key + '"]')) return;
     const acc = SCORE.acc(q), box = document.createElement('div'); box.className = 'qpop'; box.dataset.q = key;
-    box.innerHTML = `<div class="qpt">📍 ${esc(PRACTICE.label(k, q))} · 官方答案 ${acc.map(i => 'ABCD'[i]).join('、')}</div><div class="qst">${esc(clean(q.stem))}</div>`
-      + q.opts.map((o, i) => `<div class="qop${acc.includes(i) ? ' ok' : ''}">${'ABCD'[i]}. ${esc(clean(o))}${acc.includes(i) ? ' ✔' : ''}</div>`).join('')
+    box.innerHTML = `<div class="qpt">📍 ${esc(PRACTICE.label(k, q))} · 官方答案 ${acc.map(i => 'ABCD'[i]).join('、')}</div><div class="qst">${SH(esc(clean(q.stem)))}</div>${FIG(q)}`
+      + q.opts.map((o, i) => `<div class="qop${acc.includes(i) ? ' ok' : ''}">${'ABCD'[i]}. ${OIM(q, i)}${esc(clean(o))}${acc.includes(i) ? ' ✔' : ''}</div>`).join('')
       + `<button class="xopen" type="button" data-xs="${esc(k)}" data-xq="${esc(key)}">📖 看完整詳解</button>`;
     host.after(box); });
 }   // v328 解題技巧、陷阱、考法拆解每條的範例(eg 與 items 對齊)
@@ -1615,10 +1624,10 @@ function sqOk(k, q, exKeys){
   return !(k === 'jp' && psgOf(k, q));
 }
 function sqQ(k, q){
-  const acc = SCORE.acc(q), O = window.OPTIMG;
+  const acc = SCORE.acc(q);
   return `<div class="sq-q" data-k="${esc(k)}" data-key="${esc(PRACTICE.key(q))}" data-acc="${acc.join(',')}"><div class="sq-src">${esc(PRACTICE.label(k, q))}</div>
-    ${O && O.fig ? (O.fig(q) || '') : ''}<div class="sq-st">${ZW(k, clean(q.stem))}</div>
-    ${q.opts.map((o, i) => `<button type="button" class="sq-o" data-i="${i}">${'ABCD'[i]}. ${O && O.html ? (O.html(q, i) || '') : ''}${ZW(k, clean(o))}</button>`).join('')}
+    <div class="sq-st">${SH(ZW(k, clean(q.stem)))}</div>${FIG(q)}
+    ${q.opts.map((o, i) => `<button type="button" class="sq-o" data-i="${i}">${'ABCD'[i]}. ${OIM(q, i)}${ZW(k, clean(o))}</button>`).join('')}
     <div class="sq-fb" hidden></div></div>`;
 }
 function sqHtml(k, items, i){
@@ -1650,8 +1659,8 @@ function sqAll(k, items){
   const d = CUR && CUR.d, list = items.slice().sort((a, b) => b.q.y - a.q.y || a.q.c.localeCompare(b.q.c) || a.q.no - b.q.no);
   const zh = q => { const z = k === 'en' ? q.zh : k === 'jp' ? ((d && d.ana && d.ana[PRACTICE.key(q)]) || {}).zh : ''; return z ? `<div class="sqa-z">${esc(plainText(String(z)).replace(/<[^>]*>/g, ''))}</div>` : ''; };
   const ans = q => SCORE.free(q) ? (q.sungei === 2 ? '有作答就給分(官方送分)' : '一律給分(官方送分)') : SCORE.acc(q).map(i => 'ABCD'[i] + '. ' + ZW(k, clean(q.opts[i]))).join(' / ');
-  const O = window.OPTIMG, opt = q => (SCORE.free(q) || !q.opts) ? '' : `<div class="sqa-o">${q.opts.map((o, i) => `<span${SCORE.acc(q).includes(i) ? ' class="ok"' : ''}>${'ABCD'[i]}. ${O && O.html ? (O.html(q, i) || '') : ''}${ZW(k, clean(o))}</span>`).join('')}</div>`;   // v357 列出 A~D 選項,正解綠色
-  const li = ({ q }) => `<li><span class="sqa-y">${PRACTICE.CNAME[q.c] || ''} ${q.y}-${q.no}</span><div class="sqa-q">${ZW(k, clean(q.stem))}</div>${zh(q)}${opt(q)}<div class="sqa-a${SCORE.free(q) ? ' free' : ''}">${ans(q)}</div></li>`;
+  const opt = q => (SCORE.free(q) || !q.opts) ? '' : `<div class="sqa-o">${q.opts.map((o, i) => `<span${SCORE.acc(q).includes(i) ? ' class="ok"' : ''}>${'ABCD'[i]}. ${OIM(q, i)}${ZW(k, clean(o))}</span>`).join('')}</div>`;   // v357 列出 A~D 選項,正解綠色
+  const li = ({ q }) => `<li><span class="sqa-y">${PRACTICE.CNAME[q.c] || ''} ${q.y}-${q.no}</span><div class="sqa-q">${SH(ZW(k, clean(q.stem)))}</div>${FIG(q)}${zh(q)}${opt(q)}<div class="sqa-a${SCORE.free(q) ? ' free' : ''}">${ans(q)}</div></li>`;
   const on = sqaOpts();
   return `<details class="sqa${on ? ' opts' : ''}"><summary>看這節全部 ${items.length} 題的問與答</summary>` + `<div class="sqa-tg"><span class="segc"><button type="button" class="chip2${on ? ' on' : ''}" data-sqo="1">顯示選項</button><button type="button" class="chip2${on ? '' : ' on'}" data-sqo="0">只看正解</button></span></div>` + `${sqaBody(k, list.slice(0, SQA_MAX), li)}` +
     (list.length > SQA_MAX ? `<p class="sq-more">只列最近的 ${SQA_MAX} 題,其他 ${list.length - SQA_MAX} 題可以用章末的「本章全部題目」練</p>` : '') + '</details>';
@@ -1747,6 +1756,7 @@ function openChapter(id){
       if (cfg.view !== 'ch' || cfg.ch !== id) return;   // 等待時已換到別章或別的頁籤
       CUR = { k, ch, d, st: stats(k, ch, d) };
       renderBar(); renderChapter(); window.scrollTo(0,0);
+      const el = GOSEC == null ? null : $('sec-' + GOSEC); GOSEC = null; if (el) el.scrollIntoView({ block:'start' });   // v379
     });
   });
 }
@@ -1883,11 +1893,11 @@ function xsHtml(k, q, d){
   let h = '';
   if (J && window.JPREAD) h += JPREAD.html(q, { open: false, full: true, say: true });   // 日語讀解題:附上原文(預設收合,點開再看)
   if (E && q.psg && window.ENREAD) h += ENREAD.html(q, { open: false, full: true, say: true });   // v279 英語閱讀題:附上文章
-  h += `<div class="xs-stem">${esc(clean(q.stem))}</div>`;
+  h += `<div class="xs-stem">${SH(esc(clean(q.stem)))}</div>${FIG(q)}`;
   if (J && a.zh) h += `<div class="zh">${a.zh}</div>`;
   if (E && q.zh) h += `<div class="zh">${q.zh}</div>`;
   h += (window.STALE ? STALE.box(k, q) : '') + SCORE.banner(q);
-  h += `<div class="xs-opts">${q.opts.map((o, i) => `<div class="xs-op${acc.includes(i) ? ' ok' : ''}"${say(o)}>${'ABCD'[i]}. ${esc(clean(o))}${ozt(o, i)}${acc.includes(i) ? ' ✔' : ''}</div>`).join('')}</div>`;
+  h += `<div class="xs-opts">${q.opts.map((o, i) => `<div class="xs-op${acc.includes(i) ? ' ok' : ''}"${say(o)}>${'ABCD'[i]}. ${OIM(q, i)}${esc(clean(o))}${ozt(o, i)}${acc.includes(i) ? ' ✔' : ''}</div>`).join('')}</div>`;
   if (E){
     h += `<div class="lbl">解析</div><div class="xs-ana">${q.ana || ''}</div>` + box('💡 考試技巧', q.skill) + box('⚠️ 注意 / 易錯', q.note) + box('📝 文法 / 句型', q.gram) + box('🎧 現場實用 / 口試', q.real);
     if ((q.vocab || []).length) h += `<div class="lbl">難字 / 片語</div><table class="xs-voc">${q.vocab.map(x => `<tr><td><b>${esc(x[0])}</b>${x[1] ? ` <span class="xs-kk">/${esc(x[1])}/</span>` : ''}${/^[A-Za-z]/.test(x[0]) ? ` <button class="spk" type="button" data-say="${esc(String(x[0]).replace(/\s*\(.*/, ''))}" aria-label="聽發音">🔊</button>` : ''}</td><td>${x[2] || ''}</td></tr>`).join('')}</table>`;

@@ -1,4 +1,4 @@
-/* practice.js — 中文三科練習共用(單一來源)· v372
+/* practice.js — 中文三科練習共用(單一來源)· v379
    ------------------------------------------------------------------
    是非快問、數字速記、兩岸與入出境、小測驗彈窗(miniquiz.js)共用:
      PRACTICE.SUBJ              三科資料(題庫檔 / 解析檔 / 複習頁 / 錯題本 key)
@@ -11,8 +11,10 @@
      PRACTICE.short(q)          「領110-35」
      PRACTICE.wbAdd(s, q, p)    答錯收進該科錯題本;已在錯題本 → 依間隔複習規則回到第 1 關(srs.js)
      PRACTICE.addDaily(n)       首頁「今日已練」計數(localStorage practice_daily = {YYYY-MM-DD: 題數})
+     PRACTICE.fold(links, n)    出處題號很多時先列前 n 題(預設 10),其他收在「+N」,點一下就全部展開(links = 已排好的連結 HTML 陣列)
    題庫檔是 top-level const(不在 window 上),以間接 eval 在全域範圍取值。
    變更履歷:
+     v379 (2026-12-27) 加 fold:觀光圖鑑、兩岸與入出境、實務工具箱補上 101~105 年的題號後,一張卡最多 39 題,先列最新的 10 題
      v372 (2026-12-20) 執業法規 101~105 年也逐題核對、補完解析:bank 改用全部年份(FROM.pr2 = 101);中文三科與外語都用全部年份
      v371 (2026-12-17) 執業實務 101~105 年也逐題核對、補完解析:bank 改用全部年份(FROM.pr = 101);只剩執業法規只用 106 年起
      v370 (2026-12-16) 觀光資源概要 101~105 年也逐題核對、補完解析:bank 改用全部年份(FROM.gh = 101,講義、小測驗、出題趨勢都算進 101~105 年);執業兩科仍只用 106 年起
@@ -105,6 +107,17 @@
     pd[k] = (pd[k] || 0) + (n || 1);
     LSset('practice_daily', pd);
   }
+  /* v379 出處題號:超過 n + 1 題就先列前 n 題,其他放進 <template>,按「+N」展開 */
+  function fold(links, n) {
+    n = n || 10;
+    if (links.length <= n + 1) return links.join('');
+    var m = links.length - n;
+    return links.slice(0, n).join('') + '<button class="qmore nomask" type="button" title="列出其他 ' + m + ' 題">+' + m + '</button><template>' + links.slice(n).join('') + '</template>';
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.qmore'), t = b && b.nextElementSibling;
+    if (t && t.tagName === 'TEMPLATE') { t.insertAdjacentHTML('afterend', t.innerHTML); t.remove(); b.remove(); }
+  });
   window.PRACTICE = { SUBJ: SUBJ, XSUBJ: XSUBJ, S: S, CNAME: CNAME, CHECKED_FROM: CHECKED_FROM, FROM: FROM, load: load, key: key, href: href, label: label, short: short,
-    wbAdd: wbAdd, addDaily: addDaily, LSget: LSget, LSset: LSset, dkey: dkey, gv: gv, loadJs: loadJs, enAna: enAna };
+    wbAdd: wbAdd, addDaily: addDaily, LSget: LSget, LSset: LSset, dkey: dkey, gv: gv, loadJs: loadJs, enAna: enAna, fold: fold };
 })();

@@ -28,14 +28,14 @@
     --ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#3a1c1c;--warn:#fcd34d;--warnbg:#3a2e10;--info:#93b4ff;--infobg:#1a2440;
     --shadow:0 1px 6px rgba(0,0,0,.3);
   }
-  :root:not([data-theme="light"]) .chip.on,:root:not([data-theme="light"]) .btn.fill{color:#11132b}}
+  :root:not([data-theme="light"]) .chip.on,:root:not([data-theme="light"]) .btn.fill{color:#fff}}
   :root[data-theme="dark"]{
     --bg:#12141c;--card:#1b1e29;--ink:#e8edf5;--sub:#9aa5bd;--line:#2b303f;--soft:#232647;
     --sel:#a5b4fc;--accent:#818cf8;--hd1:#1e1b4b;--hd2:#3730a3;
     --ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#3a1c1c;--warn:#fcd34d;--warnbg:#3a2e10;--info:#93b4ff;--infobg:#1a2440;
     --shadow:0 1px 6px rgba(0,0,0,.3);
   }
-  :root[data-theme="dark"] .chip.on,:root[data-theme="dark"] .btn.fill{color:#11132b}
+  :root[data-theme="dark"] .chip.on,:root[data-theme="dark"] .btn.fill{color:#fff}
   *{box-sizing:border-box} html{-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;padding:0 0 70px;
     font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
@@ -56,7 +56,7 @@
   .chip:hover{border-color:var(--sub)} .chip.on{background:var(--sel);border-color:var(--sel);color:#fff}
   .chip.wd{min-width:42px;padding:6px 0;text-align:center}
   input[type=date]{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 10px;border-radius:10px;font-size:.92rem;font-family:inherit}
-  .btn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:.88rem;text-decoration:none;display:inline-block}
+  .btn{border:1.5px solid var(--sel);background:var(--card);color:var(--accent);font-weight:800;border-radius:12px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:.88rem;text-decoration:none;display:inline-block}
   .btn.fill{background:var(--sel);color:#fff} .btn.sm{padding:4px 10px;font-size:.78rem;border-radius:9px}
   .btn.ghost{border-color:var(--line);color:var(--sub)} .btn.danger{border-color:var(--no);color:var(--no)}
   .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}

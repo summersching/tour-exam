@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>考前衝刺</title>
-<!-- 考前衝刺 · v368(2026-12-14)
+<!-- 考前衝刺 · v379(2026-12-27)
      英語:高頻必背 / 片語 / 易混字(sprint.js);日語:文法 / 讀音 / 敬語 / 慣用 / 語彙(jp.js 即時彙整);
-     中文三科:必背 100 條(sprint_cn.js + must100.js,依出題比例挑選,可遮住答案、標記已背)。
-     變更履歷:v368 英語也改用 101~115 年 30 份卷(sprint.js 重算:高頻必背門檻 5 次、必考片語 204 個);出處小標支援克漏字與題數不是 5 題的文章
+     中文三科:必背 100 條(sprint_cn.js + must100.js,101~115 年考最多次的 100 條,可遮住答案、標記已背)。
+     變更履歷:v379 必背 100 條改成歷屆考最多次的 100 條(考同一件事的題目已經併成一條),每條標出考過幾次、寫出這 100 條涵蓋多少題;大類改成講義的章、附講義連結;以前標過的「已背」自動換到新條目
+               v368 英語也改用 101~115 年 30 份卷(sprint.js 重算:高頻必背門檻 5 次、必考片語 204 個);出處小標支援克漏字與題數不是 5 題的文章
                v367 日語改用 101~115 年 30 份卷彙整(101~105 年也有解析了);英語仍是 sprint.js 的 20 份卷
                v358 上方分頁(原本底線分頁)與科目、範圍改成分段按鈕(手機一排左右滑、選中的自動捲進畫面)
                v334 提醒卡拿掉粗左色條(只留底色與細框)
@@ -76,12 +77,12 @@
   .jl{font-size:.7rem;font-weight:800;border-radius:8px;padding:1px 7px;background:var(--chipv);color:var(--chipvk)}
   .jtx{font-size:.9rem;margin-top:5px;line-height:1.7} .jtx b{color:var(--fq)}
   .mtool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}
-  .mtb{border:1.5px solid var(--hd2);background:var(--card);color:var(--hd2);font-weight:800;border-radius:12px;padding:6px 12px;cursor:pointer;font-family:inherit;font-size:.84rem;white-space:nowrap}
+  .mtb{border:1.5px solid var(--hd2);background:var(--card);color:var(--accent);font-weight:800;border-radius:12px;padding:6px 12px;cursor:pointer;font-family:inherit;font-size:.84rem;white-space:nowrap}
   .mtb.on{background:var(--hd2);color:#fff}
   .mprog{flex:1;min-width:150px;font-size:.8rem;color:var(--sub);font-weight:700}
   .mbar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:3px}.mbar i{display:block;height:100%;background:var(--ok)}
   .mgh{font-weight:800;font-size:.86rem;color:var(--tabk);margin:16px 0 4px;padding-bottom:3px;border-bottom:2px solid var(--fqbg)}
-  /* v141 看圖整理:觀光細類旁的圖鑑連結(atlaslink.js) */
+  /* v141 看圖整理:觀光各大類的圖鑑連結(atlaslink.js) */
   .alk{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:2px 0 6px;font-size:.72rem;color:var(--sub);font-weight:400}
   .alk a,.atlr a{display:inline-block;text-decoration:none;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--abg);color:var(--ak);white-space:nowrap;line-height:1.8}
   .alk a:hover,.atlr a:hover{outline:1px solid currentColor}
@@ -92,10 +93,11 @@
   .mu.done{opacity:.62}
   .mn{flex:0 0 auto;min-width:2.1em;font-weight:800;color:var(--fq);font-size:.85rem;padding-top:3px}
   .mb{flex:1;min-width:0}.mp{font-size:.95rem;line-height:1.75}
-  .mtt{font-size:.7rem;color:var(--sub);font-weight:700;margin-right:4px}
+  .mgh{display:flex;align-items:baseline;gap:8px}
+  .mgh a{margin-left:auto;flex:none;font-size:.76rem;color:var(--ak);text-decoration:none;white-space:nowrap}
+  .mgh a:hover{text-decoration:underline}
   .mchk{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--sub);border-radius:10px;padding:3px 9px;cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:700;white-space:nowrap}
   .mu.done .mchk{border-color:var(--ok);color:var(--ok);background:var(--okbg)}
-  .qmore{font-size:.72rem;color:var(--sub);align-self:center}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -133,7 +135,7 @@ const TABS={
   cn:[['gh','🏯 觀光資源概要'],['pr','🧳 執業實務'],['pr2','⚖️ 執業法規']]
 };
 const SUBT={en:'從 30 份英語考卷整理出的高頻重點,適合考前一週快速複習',jp:'從 30 份日語考卷整理文法、讀音、敬語與慣用語,依考過次數排序',
-  cn:'中文三科依歷屆出題比例,各挑出最該背的 100 條,可以遮住答案自測、標記已背'};
+  cn:'中文三科歷屆考最多次的重點,每科 100 條,可以遮住答案自測、標記已背'};
 let LANG=(function(){try{var v=localStorage.getItem('pref_sprint_lang');return v==='jp'||v==='cn'?v:'en';}catch(e){return 'en';}})();
 let cur=TABS[LANG][0][0];
 /* 首頁帶來的科目(?subj=):英語 / 日語 → 該語言;觀光 / 執業實務 / 執業法規 → 中文三科的該科 */
@@ -174,40 +176,40 @@ function ensureCN(){
 }
 function mGet(){try{return JSON.parse(localStorage.getItem('pref_must100')||'{}')||{};}catch(e){return {};}}
 function mSet(o){try{localStorage.setItem('pref_must100',JSON.stringify(o));}catch(e){}}
+/* v379 以前標過的「已背」(用文字算出來的代號)換成新條目的代號,只做一次 */
+let CNMOVED=false;
+function mMove(){if(CNMOVED)return;CNMOVED=true;const o=mGet();if(MUST100.moveOld(o,SPRINTCN))mSet(o);}
 function mProg(){const el=document.getElementById('mProg');if(!el||!CNLIST)return;const o=mGet(),d=CNLIST.filter(x=>o[x.id]).length;
   el.innerHTML='已背 '+d+' / '+CNLIST.length+'<div class="mbar"><i style="width:'+(CNLIST.length?Math.round(d*100/CNLIST.length):0)+'%"></i></div>';}
-function markPt(p){
-  if(/=/.test(p))return {h:p.replace(/=([^,，。;；、(（|]+)/g,function(m,a){return a.trim()?'=<span class="mkn">'+a+'</span>':m;}),own:true};
-  const i=p.lastIndexOf('→');
-  if(i>=0){const rest=p.slice(i+1),m=rest.match(/^([^,，。;；、(（|]+)/);if(m&&m[1].trim())return {h:p.slice(0,i+1)+'<span class="mkn">'+m[1]+'</span>'+rest.slice(m[1].length),own:true};}
-  return {h:p,own:false};
-}
-function cnSrc(refs){
-  const a=refs.slice(0,3).map(function(r){const m=r.match(/^([gl])(\d+)-(\d+)$/);if(!m)return '';const c=m[1]==='g'?'guide':'leader';
+function cnA(refs){
+  return refs.map(function(r){const m=r.match(/^([gl])(\d+)-(\d+)$/);if(!m)return '';const c=m[1]==='g'?'guide':'leader';
     return '<a class="hit '+c+'" href="'+CNPAGE[cur]+'?cert='+c+'&amp;year='+m[2]+'#q'+m[3]+'" title="'+CNAME[c]+' '+m[2]+' 年第 '+m[3]+' 題(點我看原題詳解)">'+(m[1]==='g'?'導':'領')+m[2]+'-'+m[3]+'</a>';}).join('');
-  return a+(refs.length>3?'<span class="qmore">等 '+refs.length+' 題</span>':'');
+}
+function cnSrc(refs){const more=refs.slice(3);
+  return '<span class="fq">考過 '+refs.length+' 次</span>'+cnA(refs.slice(0,3))+(more.length?'<button class="qmore" type="button" data-r="'+more.join(' ')+'" title="列出其他 '+more.length+' 題">+'+more.length+'</button>':'');
 }
 function renderCN(kw){
   if(!CNOK){app.innerHTML='<div class="empty">載入中文三科重點中…</div>';document.getElementById('cnt').textContent='';
     ensureCN().then(render).catch(function(){app.innerHTML='<div class="empty">載入失敗,請重新整理再試</div>';});return;}
+  mMove();
   const key=cur+'|'+CERT;
   const L=CNCACHE[key]||(CNCACHE[key]=MUST100.build(SPRINTCN,cur,CERT,100));
   CNLIST=L;
   const o=mGet();
   let arr=L.map(function(x,i){return Object.assign({n:i+1},x);});
-  if(kw)arr=arr.filter(function(x){return (x.p+' '+x.tt).toLowerCase().indexOf(kw)>=0;});
+  if(kw)arr=arr.filter(function(x){return (x.p+' '+x.g+' '+x.tt).toLowerCase().indexOf(kw)>=0;});
   if(CNTODO)arr=arr.filter(function(x){return !o[x.id];});
   const left=L.filter(function(x){return !o[x.id];}).length;
-  const scope=CERT==='all'?'':'('+CNAME[CERT]+'考題)';
-  let html='<div class="intro">📌 <b>'+CNNAME[cur]+' 必背 100 條</b>'+scope+':依歷屆出題比例分配名額,同一重點考越多次排越前面、已排除法規修正後不適用的舊答案。按「遮住答案」自測,背熟了點「背了」。</div>'+
+  const scope=CERT==='all'?'':'('+CNAME[CERT]+'考題)',cv=MUST100.cover(SPRINTCN,cur,CERT,L);
+  let html='<div class="intro">📌 <b>'+CNNAME[cur]+' 必背 100 條</b>'+scope+':101~115 年考最多次的 100 條,同一件事不同年再考就合併計算;背熟這 100 條,就涵蓋 '+cv[1].toLocaleString('en-US')+' 題裡的 '+cv[0]+' 題('+Math.round(cv[0]*100/cv[1])+'%)。法規修正後不適用的舊答案不列。按「遮住答案」自測,背熟了點「背了」。</div>'+
     (cur==='gh'&&!kw&&window.ATLASLINK?ATLASLINK.strip():'')+
     '<div class="mtool"><button class="mtb'+(CNMASK?' on':'')+'" id="mMask" type="button">'+(CNMASK?'👀 顯示答案':'🙈 遮住答案')+'</button>'+
     '<button class="mtb'+(CNTODO?' on':'')+'" id="mTodo" type="button">只看未背('+left+')</button>'+
     '<div class="mprog" id="mProg"></div><button class="mtb" id="mReset" type="button">↺ 重設本科</button></div><div id="mList">';
-  let lastG='',lastT='';
+  let lastG='';
   arr.forEach(function(x){
-    if(x.g+'/'+x.tt!==lastG+'/'+lastT){html+='<div class="mgh nomask">'+esc((x.icon?x.icon+' ':'')+x.g+' · '+x.tt)+'</div>'+(cur==='gh'&&window.ATLASLINK?ATLASLINK.chips(x.tt):'');lastG=x.g;lastT=x.tt;}
-    const mk=markPt(esc(x.p)),d=!!o[x.id];
+    if(x.ch!==lastG){html+='<div class="mgh nomask"><span>'+esc(x.icon+' '+x.g)+'</span><a href="講義.html?ch='+x.ch+'" title="看講義這一章">講義 ›</a></div>'+(cur==='gh'&&window.ATLASLINK?ATLASLINK.chips(x.ch):'');lastG=x.ch;}
+    const mk=MASK.mark(x.p),d=!!o[x.id];
     html+='<div class="mu'+(d?' done':'')+'"><span class="mn nomask">'+x.n+'</span><div class="mb"><div class="mp'+(mk.own?' nomask':'')+'">'+mk.h+'</div><div class="wsrc nomask">'+cnSrc(x.refs)+'</div></div>'+
       '<button class="mchk" type="button" data-id="'+x.id+'">'+(d?'✅ 已背':'☐ 背了')+'</button></div>';
   });
@@ -315,6 +317,7 @@ app.addEventListener('click',e=>{const s=e.target.closest('.say');if(s)speak(s.d
   if(ck){const o=mGet(),id=ck.dataset.id;if(o[id])delete o[id];else o[id]=1;mSet(o);
     if(CNTODO&&o[id]){render();return;}
     const row=ck.closest('.mu');row.classList.toggle('done',!!o[id]);ck.textContent=o[id]?'✅ 已背':'☐ 背了';mProg();return;}
+  const qm=e.target.closest('.qmore');if(qm){qm.outerHTML=cnA(qm.dataset.r.split(' '));return;}   // v379 列出其他題號
   if(e.target.closest('#mMask')){CNMASK=!CNMASK;render();return;}
   if(e.target.closest('#mTodo')){CNTODO=!CNTODO;render();return;}
   const rb=e.target.closest('#mReset');

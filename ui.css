@@ -1,4 +1,4 @@
-/* ui.css — 全站共用樣式(配色、頁首、篩選列、分段按鈕)· v378(2026-12-25)
+/* ui.css — 全站共用樣式(配色、頁首、篩選列、分段按鈕)· v379(2026-12-27)
    ------------------------------------------------------------------
    設計方向(A+B):暖米色底 + 深青綠主色,像紙本、安靜好讀;功能或分類各有自己的顏色(工具圖示底色),方便分辨。
    用法:每一頁在 </head> 前面加 <link rel="stylesheet" href="ui.css">(要放在頁面自己的 <style> 後面,才蓋得過各頁舊的設定)。
@@ -6,12 +6,16 @@
      底色與文字   --bg(暖米色)--card(白)--ink --sub --line(暖色細線)
      主色(深青綠) --accent --sel --selbg --soft --hd1 --hd2 --tabk --grp --chip --chipk --chipbg
                   --ui-acc(文字用)--ui-fill(按鈕底色,白字)--ui-acc-soft(淡底)
+                  v379 起各頁分清楚:文字、框線字用 --accent;選取鈕、實心按鈕的底色用 --sel 配白字(深色模式兩個顏色不同,混用會看不清楚)
      分類色       --k-{teal,purple,coral,amber,gray}(圖示)/ --k-{…}-bg(淡底),工具卡依分類上色
    對錯、警告等表示意思的顏色(--ok --no --warn --gold、各類別小標籤)不動;
    講義的各科顏色寫在 body[data-sj=…] 上(科目切換用),不受這裡影響。
    涵蓋:
      body               放不下的長字(網址、斜線串起來的英文)會換行,不把小手機的頁面撐寬(v378)
      .kk .xs-kk         難字表的音標整段一起換行,開頭的斜線不會單獨留在上一行(v378)
+     .qmore             出處題號很多時的「+N」按鈕(v379)
+     .vocab.jv          日語難字表:手機上讀音放在字的下面、中文在右邊,長的字會換行,不把頁面撐寬(v379)
+     .opt .sq-o .sqa-o  選項裡很長的英文字在小手機上會換行(v379)
      header             頁首融入頁面(沒有色塊):返回連結在標題上方、大標題、一句話說明
      header .home/.hubl 返回連結(小字 + 線條箭頭)
      .chip2.on          篩選小按鈕選中時用主色
@@ -179,6 +183,8 @@ body>.toolbar input:not([type=checkbox]):not([type=radio]):not([type=range]),bod
 .sx>summary>h4{display:inline-block}
 .sx>summary>h4::after{content:"　▸ 點開";color:var(--sub);font-size:.8em;font-weight:600}
 .sx[open]>summary>h4::after{content:"　▾ 收起"}
+/* v379 出處題號很多時,其他收在「+N」(考點速記、考前衝刺、觀光圖鑑、兩岸與入出境、實務工具箱) */
+.qmore{font:inherit;font-size:.68rem;font-weight:700;color:var(--sub);background:none;border:1px solid var(--line);border-radius:6px;padding:0 6px;line-height:1.6;white-space:nowrap;cursor:pointer}
 /* v345 日語攻略卡(日語學習中心清單最上面、日文詳解篩選列下面;預設收起) */
 .jstcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:10px 0;box-shadow:0 1px 5px rgba(0,0,0,.04)}
 .jstcard>summary{list-style:none;cursor:pointer;padding:11px 0;color:var(--accent);font-size:.96rem;font-weight:800}
@@ -192,3 +198,14 @@ body>.toolbar input:not([type=checkbox]):not([type=radio]):not([type=range]),bod
 .jstc table{width:100%;border-collapse:collapse;margin:6px 0;font-size:.86rem}
 .jstc td,.jstc th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 @media print{.jstcard{display:none!important}}
+/* v379 日語難字表(日文詳解、日文錯題本、模擬測驗):手機上「字、讀音」疊在左邊,中文在右邊;原本三欄不換行,長的字會把整頁撐寬 */
+@media (max-width:560px){
+  table.vocab.jv,table.vocab.jv tbody{display:block}
+  table.vocab.jv tr{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);border:1px solid var(--line);border-bottom:0}
+  table.vocab.jv tr:last-child{border-bottom:1px solid var(--line)}
+  table.vocab.jv td{border:0;white-space:normal;overflow-wrap:anywhere}
+  table.vocab.jv td:nth-child(2){grid-column:1;padding-top:0}
+  table.vocab.jv td:nth-child(3){grid-column:2;grid-row:1 / span 2;border-left:1px solid var(--line)}
+}
+/* v379 選項裡的長英文字(ENDORSEMENTS/RESTRICTIONS)可以斷開,320 寬的小手機才不會被撐寬 */
+.opt>span,.sq-o,.sqa-o>span,.mq-opt>span{overflow-wrap:anywhere}

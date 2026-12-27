@@ -78,7 +78,7 @@
   .pbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 13px;border-radius:999px;cursor:pointer;font-size:.84rem;font-family:inherit}
   .score{font-size:.82rem;color:var(--sub);font-weight:700;margin-left:auto}
   .strat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:8px 0 4px}
-  .strat summary{cursor:pointer;font-weight:700;padding:10px 0;font-size:.92rem;color:var(--sel)}
+  .strat summary{cursor:pointer;font-weight:700;padding:10px 0;font-size:.92rem;color:var(--accent)}
   .strat ul{margin:0 0 12px;padding-left:20px;font-size:.9rem} .strat li{margin:5px 0}
   .opt.clk{cursor:pointer;width:100%;text-align:left;font-family:inherit}
   .opt.clk:hover{border-color:var(--sel)}
@@ -259,7 +259,7 @@ function cardHtml(q){
     return `<div class="card" id="${EXAMSEL.cid(q,ONE)}">
       <div class="qhead"><span class="qno">第 ${q.no} 題</span>${tags}
         ${FAV.btn('gh',q)}<span class="src ${q.c}">${CNAME[q.c]}${q.y}-${q.no}</span></div>
-      <div class="stem">${esc(q.stem)}</div>${OPTIMG.fig(q)}
+      <div class="stem">${OPTIMG.stem(esc(q.stem))}</div>${OPTIMG.fig(q)}
       <div class="opts">${q.opts.map((o,i)=>optHtml(q,i,o)).join('')}</div>
       <div class="reveal">${show?revealHtml(q):''}</div></div>`;
 }

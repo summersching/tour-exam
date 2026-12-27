@@ -1,4 +1,4 @@
-/* plan.js — 學習計畫引擎(單一來源)· v207
+/* plan.js — 學習計畫引擎(單一來源)· v379
    ------------------------------------------------------------------
    學習計畫頁(學習計畫.html)與首頁「今日路線」共用:
      PLAN.get()            讀設定(localStorage study_plan);考試日期與首頁共用 exam_date
@@ -15,6 +15,7 @@
          各科依自評與模擬測驗正確率加權輪排;排不下時先省略「加碼」任務(較舊年度、另一證照的卷)
    今天的清單在當天第一次打開時決定(plan_today),之後勾掉不會一直冒出新任務;沒做完的隔天自動排回最前面
    變更履歷:
+     v379 (2026-12-27) 考點速記的說明改成「先背考過 2 次以上的(約 350 條)」(收錄 101~115 年全部考題後,每科 900~1,150 條,只考過 1 次的收在「再看」)
      v369 (2026-12-14) 日語單字改用 101~115 年 30 份卷:1,712 → 3,815 個(每段 250 個)
      v368 (2026-12-14) 英語改用 101~115 年 30 份卷:高頻單字 701 → 1,147 個、片語 985 → 1,426 個;文法第 1 章改名(加原因、條件),各章文法點數跟 gram_en.js(共 77 個)
      v280 (2026-11-16) 講義新增執業實務第 20 章(領隊技巧:歷史年代對照、遊程規劃與業務安全)
@@ -139,15 +140,15 @@
     /* 基礎期:學習 */
     ['pr2', 'gh', 'pr'].forEach(s => JY[s].forEach(([id, t, only]) => { if (only && only !== c) return; add({ id: 'jy:' + id, s, ph: 'base', k: 'jy', ch: id, min: 45, t: '講義:' + t, sub: '讀完按「標記已讀」或做章末測驗', href: '講義.html?ch=' + id }); }));
     (JY[L] || []).forEach(([id, t]) => add({ id: 'jy:' + id, s: L, ph: 'base', k: 'jy', ch: id, min: 45, t: '講義:' + t, sub: '讀完按「標記已讀」或做章末測驗', href: '講義.html?ch=' + id }));   // 外語講義:只排選考的語言
-    add({ id: 'kd:pr2', s: 'pr2', ph: 'base', hy: 1, min: 40, t: '考點速記:執業法規一輪', sub: '遮住答案自測,不會的標起來', href: '考點速記.html?subj=pr2' });
+    add({ id: 'kd:pr2', s: 'pr2', ph: 'base', hy: 1, min: 40, t: '考點速記:執業法規一輪', sub: '先背考過 2 次以上的(約 350 條),遮住答案自測', href: '考點速記.html?subj=pr2' });
     add({ id: 'num:pr2', s: 'pr2', ph: 'base', hy: 1, min: 25, t: '數字速記:金額、期限、人數', href: '數字速記.html?subj=pr2' });
     add({ id: 'law:quick', s: 'pr2', ph: 'base', hy: 1, min: 20, t: '法規速查:違約金公式、級距、罰鍰', href: '法規速查.html' });
     add({ id: 'law:idx', s: 'pr2', ph: 'base', min: 25, t: '條文反查:熱門條文考過哪些題', sub: '旅行業管理規則、發展觀光條例前 5 條', href: '條文反查.html?subj=pr2' });
     add({ id: 'cs', s: 'pr2', ph: 'base', min: 30, t: '兩岸與入出境重點', href: '兩岸入出境.html' });
-    add({ id: 'kd:pr', s: 'pr', ph: 'base', hy: 1, min: 40, t: '考點速記:執業實務一輪', sub: '遮住答案自測,不會的標起來', href: '考點速記.html?subj=pr' });
+    add({ id: 'kd:pr', s: 'pr', ph: 'base', hy: 1, min: 40, t: '考點速記:執業實務一輪', sub: '先背考過 2 次以上的(約 350 條),遮住答案自測', href: '考點速記.html?subj=pr' });
     add({ id: 'tb', s: 'pr', ph: 'base', min: 40, t: '實務工具箱:急救 SOP、時差、航空代碼、禮儀', href: '實務工具箱.html' });
     add({ id: 'num:pr', s: 'pr', ph: 'base', min: 20, t: '數字速記:執業實務', href: '數字速記.html?subj=pr' });
-    add({ id: 'kd:gh', s: 'gh', ph: 'base', hy: 1, min: 40, t: '考點速記:觀光資源一輪', sub: '遮住答案自測,不會的標起來', href: '考點速記.html?subj=gh' });
+    add({ id: 'kd:gh', s: 'gh', ph: 'base', hy: 1, min: 40, t: '考點速記:觀光資源一輪', sub: '先背考過 2 次以上的(約 350 條),遮住答案自測', href: '考點速記.html?subj=gh' });
     add({ id: 'atlas', s: 'gh', ph: 'base', min: 40, t: '觀光圖鑑:地圖與年表', href: '觀光圖鑑.html' });
     add({ id: 'num:gh', s: 'gh', ph: 'base', min: 20, t: '數字速記:觀光資源', href: '數字速記.html?subj=gh' });
     if (L === 'en') {

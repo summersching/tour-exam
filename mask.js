@@ -1,11 +1,14 @@
-/* mask.js — 遮住重點自測(單一來源)· v127
+/* mask.js — 遮住重點自測(單一來源)· v379
    ------------------------------------------------------------------
    MASK.prepare(el)   把 el 內文字裡的數字(含單位,如「10 萬元」「1~7 年」「30 日」)包成 <span class="mkn">;
                       連結(出處題號)、.nomask 內不處理;重複呼叫不會重包
    MASK.set(el, on)   開 / 關遮罩:on 時 el 內的 <b>(除 .nomask)與數字變成灰塊,點一下單獨顯示
    MASK.reset(el)     重新全部遮住(清掉已點開的)
-   用於:兩岸與入出境、考點速記
+   MASK.mark(p)       把一句話重點(純文字)的答案包成 <span class="mkn">,回傳 { h: HTML, own: 有沒有找到答案 }:
+                      每個分句(; 或 。隔開)依序找「A = 答案」、「前面 → 答案」、「題目:答案」;都沒有就 own=false,交給 prepare 遮數字
+   用於:兩岸與入出境、考點速記、考前衝刺(必背 100 條)
    變更履歷:
+     v379 (2026-12-27) 加 MASK.mark(原本考點速記、考前衝刺各寫一份):「=」後面的整串答案(甲、乙、丙)一起遮;沒有「=」「→」的遮冒號後面
      v127 (2026-10-05) 初版
 */
 (function () {
@@ -40,6 +43,31 @@
       t.parentNode.replaceChild(frag, t);
     });
   }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  /* 答案從 i 開始到哪裡結束:遇到 , ( | 就停;遇到「、」或「:」時,後面那一小段又是「B = 乙」就停(一串配對),不是就連著遮(一串答案)*/
+  function until(s, i) {
+    for (var j = i; j < s.length; j++) {
+      var c = s.charAt(j);
+      if (s.substr(j, 3) === '(市)') { j += 2; continue; }   // 縣(市)是一個詞
+      if (',(|'.indexOf(c) >= 0) break;
+      if ((c === '、' || c === ':') && /^[^、,(|]*[=→]/.test(s.slice(j + 1))) break;
+    }
+    return j;
+  }
+  function wrap(s, a, b) { while (a < b && s.charAt(a) === ' ') a++; while (b > a && s.charAt(b - 1) === ' ') b--; return a < b ? [a, b] : null; }
+  function mark(p) {
+    var own = false, h = String(p).split(/([;。])/).map(function (s) {
+      var R = [], i, j, r;
+      if (s.indexOf('=') >= 0) { for (i = s.indexOf('='); i >= 0; i = s.indexOf('=', j)) { j = until(s, i + 1); r = wrap(s, i + 1, j); if (r) R.push(r); if (j <= i) j = i + 1; } }
+      else if (s.indexOf('→') >= 0) { i = s.lastIndexOf('→'); r = wrap(s, i + 1, until(s, i + 1)); if (r) R.push(r); }
+      else if (s.indexOf(':') > 0) { r = wrap(s, s.indexOf(':') + 1, s.length); if (r) R.push(r); }
+      if (!R.length) return esc(s);
+      own = true; var o = '', k = 0;
+      R.forEach(function (x) { o += esc(s.slice(k, x[0])) + '<span class="mkn">' + esc(s.slice(x[0], x[1])) + '</span>'; k = x[1]; });
+      return o + esc(s.slice(k));
+    }).join('');
+    return { h: h, own: own };
+  }
   function set(el, on) { if (el) el.classList.toggle('mk-on', !!on); }
   function reset(el) { if (el) el.querySelectorAll('.mk-show').forEach(function (x) { x.classList.remove('mk-show'); }); }
   document.addEventListener('click', function (e) {
@@ -55,5 +83,5 @@
       '@media print{.mk-on b,.mk-on .mkn{color:inherit!important;-webkit-text-fill-color:currentColor;background:none!important}}';
     document.head.appendChild(css);
   } catch (e) {}
-  window.MASK = { prepare: prepare, set: set, reset: reset };
+  window.MASK = { prepare: prepare, set: set, reset: reset, mark: mark };
 })();

@@ -325,7 +325,7 @@ function clueLine(item){
 /* 閱讀文章錨點:單一份卷 #p76 / 多份卷 #pg109-76(76 = 這篇的第一題),學習中心等處的「導109-76~80」出處連到這裡 */
 function psgId(u){return 'p'+(ONE?'':u.c.charAt(0)+u.y+'-')+u.start;}
 function passageHtml(item,u){
-  const ck=typeof ENCLUE!=='undefined'&&u&&u.c&&+u.y>=106;   /* v348 有線索資料:句子編號 + 🖍 看線索(v356 101–105 年文章沒有線索資料,且含 <u> 底線標記) */
+  const ck=typeof ENCLUE!=='undefined'&&u&&u.c;   /* v348 有線索資料:句子編號 + 🖍 看線索(v379 起 101–115 年都有,文章裡的 <u> 底線照樣顯示) */
   return `<div class="passage${ck?' spsg':''}"${u&&u.start?` id="${psgId(u)}"`:''}><div class="lbl">${item.label} ${sayBtn(item.text.join(' ').replace(/<[^>]+>/g,'').replace(/_{3}\(\d+\)_{3}/g,'blank'))}</div>`+
     (ck?ENCLUE.psg(u.c+'-'+u.y,item):item.text.map(t=>`<p>${t}</p>`).join(''))+
     (item.real?`<div class="box real"><b class="h">🎧 現場實用 / 口試</b>${item.real}</div>`:'')+

@@ -1,95 +1,61 @@
-/* must100.js — 中文三科「必背 100 條」挑選(單一來源)· v129
+/* must100.js — 中文三科「必背 100 條」挑選(單一來源)· v379
    ------------------------------------------------------------------
-   從 sprint_cn.js(考點速記)挑出每科最該背的 100 條:
-     1. 同一細類內字面相近的重點合併(字元二元組 Jaccard ≥ 0.45),出處題號累加 → 考越多次的越前面
-     2. 排除答題技巧類(「題幹…」「問『…』→ 刪…」「敘述 X 錯」「均給分」等)與太長的敘述
-     3. 排除出處全是「法規已修正、官方答案已不適用」的題(stale.js k='old')
-     4. 名額依各細類的出題數比例分配(最大餘數法);某細類可背的條目不夠,名額讓給其他細類
-     5. 細類內排序:被考次數 → 有「=、→」對照 → 最近考過 → 較短
-   MUST100.build(SPRINTCN, subj, cert, n?) → [{ g, icon, tt, p, refs, id }](依大類 → 細類排序)
-     cert:'all' | 'guide' | 'leader'(只看該證照的出處,名額依該證照出題比例重算)
-   MUST100.pid(p)  條目的穩定 id(背過標記用)
+   從 sprint_cn.js(考點速記)挑出每科歷屆考最多次的 100 條:
+     1. 考同一件事的題目在 sprint_cn.js 已經併成一條,出處題數就是考過幾次
+     2. 排序:考過次數 → 最近一次考的年份 → 較短;取前 100 條
+     3. 出處全是「法規已修正、官方答案已不適用」的題(stale.js k='old')不列
+     4. 顯示順序同考點速記(大類 → 細類)
+   MUST100.build(SPRINTCN, subj, cert, n?) → [{ g, icon, ch, tt, sec, p, refs, id }]
+     cert:'all' | 'guide' | 'leader'(只看該證照的出處,次數也只算該證照)
+   MUST100.cover(SPRINTCN, subj, cert, list) → [這些重點涵蓋的題數, 該範圍的總題數]
+   MUST100.id(subj, src)  條目代號 = 科目 + 最早考過的那一題(背過標記用;改字不影響)
+   MUST100.moveOld(marks, SPRINTCN)  把 v378 以前的背過標記(以文字算出的代號)換成新代號;有換回傳 true
    變更履歷:
+     v379 (2026-12-27) 考點速記改成 101~115 年全部考題、同一件事併成一條,直接取考最多次的 100 條(原本依細類出題比例分配名額、用字面相似合併);
+                       條目代號改用題號,舊的背過標記自動換過來
      v129 (2026-10-05) 初版
 */
 (function (root) {
   'use strict';
-  var TECH = /^(題幹|題目|題意|時序題|年代刪去法|刪去|問「|問『|看到|看地名|先|關鍵字|選項|四選項|注意|小心|陷阱|直接|抓|用|找|排除|比較|逐項|逐一|組合題|節慶題|核對)|→\s*錯|刪掉|先刪|鎖定|逐一|逐項|組合題|選項|題幹|題目|給分|有誤/;
-  var WRONGTAG = /敘述\s*[A-D]\s*(錯|有誤|正確)/;
-  var FACT = /[=＝→]/;
-  var SIM = 0.45, MAXLEN = 90;
-
-  function clean(p) {
-    return String(p)
-      .replace(/[;；,，]\s*(凡)?含[①-⑳][^。]*?(者)?(全)?刪。?$/, '。')
-      .replace(/[,，;；]\s*(這是)?固定(考點|配對記憶)(,|，)?(直接記)?。?$/, '。')
-      .replace(/^純記憶題。\s*/, '')
-      .replace(/^記(文化數字)?口訣:/, '口訣:');
-  }
-  function norm(s) { return s.replace(/[\s,，.。、:：;；!?！？「」『』()（）\[\]【】=＝→\-—~～·・/／"'“”‘’<>]/g, ''); }
-  function bigr(s) { var t = norm(s), o = {}, n = 0; for (var i = 0; i < t.length - 1; i++) { var k = t.slice(i, i + 2); if (!o[k]) { o[k] = 1; n++; } } return { set: o, n: n }; }
-  function jac(a, b) { var n = 0; for (var k in a.set) if (b.set[k]) n++; return n / ((a.n + b.n - n) || 1); }
   function yr(r) { var m = String(r).match(/^[gl](\d+)-/); return m ? +m[1] : 0; }
-  function pid(p) { var h = 5381, s = String(p); for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  function id(subj, src) { return subj + ':' + src[src.length - 1]; }   // src 由新到舊,最後一個是最早考的
   function staleOld(subj, ref) {
     var S = root.STALE; if (!S) return false;
     var m = String(ref).match(/^([gl])(\d+)-(\d+)$/); if (!m) return false;
     var n = S.note(subj, { c: m[1] === 'g' ? 'guide' : 'leader', y: m[2], no: +m[3] });
     return !!(n && n.k === 'old');
   }
-
-  function build(SC, subj, cert, N) {
-    var data = SC && SC[subj]; if (!data) return [];
-    N = N || 100; cert = cert || 'all';
-    var topics = [];
-    data.groups.forEach(function (g) {
-      g.items.forEach(function (it) {
-        var cl = [];
-        it.pts.forEach(function (p0, i) {
-          var p = clean(p0);
-          var refs = ((it.src || [])[i] || []).slice();
-          if (cert !== 'all') refs = refs.filter(function (r) { return r.charAt(0) === cert.charAt(0); });
-          if (!refs.length) return;
-          var bg = bigr(p), hit = null;
-          for (var k = 0; k < cl.length; k++) { if (jac(cl[k].bg, bg) >= SIM) { hit = cl[k]; break; } }
-          if (hit) {
-            refs.forEach(function (r) { if (hit.refs.indexOf(r) < 0) hit.refs.push(r); });
-            var pf = FACT.test(p), hf = FACT.test(hit.p);
-            if ((pf && !hf) || (pf === hf && p.length < hit.p.length)) hit.p = p;
-          } else cl.push({ g: g.t, icon: g.icon, tt: it.tt, p: p, bg: bg, refs: refs });
-        });
-        if (!cl.length) return;
-        var n = 0;
-        cl.forEach(function (x) {
-          n += x.refs.length;
-          x.ok = !TECH.test(x.p) && !WRONGTAG.test(x.p) && x.p.length <= MAXLEN &&
-                 !x.refs.every(function (r) { return staleOld(subj, r); });
-          x.fact = FACT.test(x.p);
-          x.last = Math.max.apply(null, x.refs.map(yr));
-        });
-        var ok = cl.filter(function (x) { return x.ok; });
-        ok.sort(function (a, b) { return (b.refs.length - a.refs.length) || (b.fact - a.fact) || (b.last - a.last) || (a.p.length - b.p.length); });
-        topics.push({ g: g.t, icon: g.icon, tt: it.tt, n: n, ok: ok, q: 0 });
-      });
-    });
-    var left = Math.min(N, topics.reduce(function (a, t) { return a + t.ok.length; }, 0));
-    while (left > 0) {
-      var open = topics.filter(function (t) { return t.q < t.ok.length; });
-      var tot = open.reduce(function (a, t) { return a + t.n; }, 0);
-      var want = open.map(function (t) { return { t: t, raw: left * t.n / tot }; }), give = 0;
-      want.forEach(function (w) { var k = Math.min(Math.floor(w.raw), w.t.ok.length - w.t.q); w.t.q += k; give += k; w.rem = w.raw - Math.floor(w.raw); });
-      left -= give;
-      if (left > 0) {
-        want.filter(function (w) { return w.t.q < w.t.ok.length; })
-          .sort(function (a, b) { return (b.rem - a.rem) || (b.t.n - a.t.n); })
-          .forEach(function (w) { if (left > 0) { w.t.q++; left--; } });
-      }
-    }
-    var out = [];
-    topics.forEach(function (t) {
-      t.ok.slice(0, t.q).forEach(function (x) { out.push({ g: x.g, icon: x.icon, tt: x.tt, p: x.p, refs: x.refs, id: pid(x.p) }); });
-    });
-    return out;
+  function each(SC, subj, cert, fn) {
+    var data = SC && SC[subj]; if (!data) return;
+    data.groups.forEach(function (g) { g.items.forEach(function (it) { it.pts.forEach(function (p, i) {
+      var src = it.src[i], refs = !cert || cert === 'all' ? src : src.filter(function (r) { return r.charAt(0) === cert.charAt(0); });
+      if (refs.length) fn(g, it, p, refs, src);
+    }); }); });
   }
-  root.MUST100 = { build: build, pid: pid, clean: clean };
+  function build(SC, subj, cert, N) {
+    var L = [];
+    each(SC, subj, cert, function (g, it, p, refs, src) {
+      if (refs.every(function (r) { return staleOld(subj, r); })) return;
+      L.push({ g: g.t, icon: g.icon, ch: g.ch, tt: it.tt, sec: it.sec, p: p, refs: refs, id: id(subj, src), o: L.length });
+    });
+    return L.slice().sort(function (a, b) { return b.refs.length - a.refs.length || yr(b.refs[0]) - yr(a.refs[0]) || a.p.length - b.p.length || a.o - b.o; })
+      .slice(0, N || 100).sort(function (a, b) { return a.o - b.o; });
+  }
+  function cover(SC, subj, cert, list) {
+    var all = 0; each(SC, subj, cert, function (g, it, p, refs) { all += refs.length; });
+    return [list.reduce(function (a, x) { return a + x.refs.length; }, 0), all];
+  }
+  /* v378 以前的代號 → 題號(那一條的出處);由 開發工具/gen_must_old.js 產生 */
+  var OLD = {gh: '134vdzn=g114-13 1elq9c5=g112-16 eq34u1=g112-6 12sc7y5=g115-17 lkvswk=g115-10 fivnao=l114-10 ezr5j7=l114-2 1xvbyas=l114-15 1wp5azi=l114-21 12pzty6=g114-8 kh03qd=g114-12 14sexsc=l113-9 imqjtx=g115-6 ubqf88=g115-13 ht0rme=g115-11 1gvw16a=g114-27 193j5bk=g114-10 55reen=g114-11 ehrh5p=g107-16 zgqox7=g115-9 6uc2fm=g113-32 nu59gr=g113-8 nl2d0b=l112-2 iv2qni=l115-12 1k2xdf9=l115-21 o0e1j6=l115-16 1mcnl38=l115-18 11j7hc7=g115-12 17b6w2l=g114-4 1i0wr2w=g114-20 8i8om=g113-7 wjzzlp=l115-48 ovdd5k=l115-17 8dafa5=l115-3 acwoj6=l115-14 vi29zt=l115-2 18mh9f8=g113-6 s2nbhb=g112-3 18tssp1=l115-1 1c5pn8k=l115-13 1f79t3b=l114-18 1usttot=l114-6 12odi56=l114-3 tla9qt=g115-43 1swywvf=l114-8 sppe4n=l114-30 qlm4is=l115-28 1thsld9=l115-30 14pr6s0=l115-23 1j5b9d1=g115-25 11o7hk1=g115-27 1e3ylgd=l114-29 1g0hcj3=l115-6 ghf3n=l115-7 tqrl1d=l115-26 xrdhao=l115-46 sacarb=l114-34 hc5n10=l114-37 1sm06q=g114-31 7guuab=g115-31 rmobf0=g115-30 3t6s5m=g114-44 v91em5=g113-47 13zll90=l115-25 1ntki8r=l115-29 1u2t7ja=l114-28 1mpnz64=l113-42 g7negs=l111-23 1fg657p=l115-20 10iyhr2=l115-38 1d1mu1q=g114-49 dz78d8=g115-24 ysygzh=g115-21 m729pp=l115-27 zcx8we=l115-43 1vo2e3f=g115-26 mnaprk=g114-34 1gl69ni=g115-23 1kq3vab=g115-46 1q9x1h2=l113-47 mkksyp=l113-48 vgfw89=g113-44 8exn1m=l112-49 ixbfb2=g112-48 6fq96p=l112-47 17evihx=g115-44 mnwasv=g115-47 1npx7jf=g114-29 v7o1ap=g114-30 gno2ur=g114-42 gwmomp=g114-40 1oszakr=g112-41 f66n50=l112-44 y1evvt=l115-40 110jyqj=l115-5 1pomguj=l115-22 1h8aecd=g112-49 1lter6y=g115-42 1kaki2=l115-42 67tp7g=l115-47 mvax6m=g113-10 1ndjfie=g113-9 pgkl35=g113-19 14mupq8=g113-16 mp4b0c=g113-11 9ablnn=g113-5 nhokfx=g113-33 1y6e431=g113-13 1v7xkdv=g113-34 1ovvv6m=g112-11 jyapy1=g112-18 1c0kusv=g112-10 1tjlqbr=g112-17 iv1onb=g112-19 4osj3q=g112-27 10bbyun=g113-15 1db838s=g113-4 7qqthl=g112-20 1p87obd=g110-3 1el5rsu=g110-5 19oqxua=g110-2 t0dbvw=g114-17 ys5uwl=g112-24 d3ycaz=g114-39 l32y7j=g114-38 1trbcho=g114-25 yz43p3=g113-31 11bv0s5=g113-35 1k8xdc8=g113-38 6l0tsc=g113-21 9o7rs=g113-23 9loe4o=g114-23 sdq2kz=g113-30 deioff=g113-37 19krxpm=g113-22 1iutofa=g114-36 oly7bf=g114-33 cmndg5=g112-43 cbe5i6=g112-50 17kytt8=g112-46 wui4gn=g111-29 1tj2ufm=g111-23 1c1vmdq=g111-44 122sbm7=g111-35 1w9ipo7=g114-26 vv59l4=g114-35 5n5gqy=g112-21 cb5jww=g111-36 1s8oo2l=g111-50 19aetvq=g111-24 1s2409e=g114-43 mfpl7n=l113-16 1vsrtjw=l113-6 11osiq9=l113-17 1arftqd=l113-18 sztikc=l113-3 1393oej=l113-8 9evt6d=l112-21 1mcvblk=l112-3 1uou392=l112-28 qi3yt5=l114-7 1c0u8xk=l114-12 1jsuqls=l114-13 fb77v2=l114-16 1vsqtau=l112-30 fmavk6=l114-35 ip9dxr=l113-20 7us6nj=l113-11 1m0vjan=l113-4 1jp34cu=l113-19 1if2xq0=l112-5 wj4e4w=l113-7 1gujri1=l114-42 11eb93o=l114-25 1g7bxfh=l114-33 cm2h5m=l114-24 1wzvzsz=l114-27 ndjqlm=l114-32 1f4mtxa=l114-31 ogoziw=l113-37 g4ii23=l113-27 19fu3dl=l112-29 1vl6irr=l112-31 1fopmnc=l111-42 pvtgpp=l112-26 jg0l8l=l112-27 b6b8tb=l112-41 1ngu9gt=l114-23 18u8w8m=l113-40 xyxg6l=l112-19 1xopzzf=l112-25 142lmib=l114-22 lab0qp=l111-50 1dnxf6v=l106-36 1imxc24=l115-41 tz6d7z=l115-44 1bxglcb=l115-24 1iad3hd=l115-35 1qeekvn=l108-50 tr4wtm=l113-46',
+    pr: '1lheeqg=g112-24 1to7ev7=g113-48 1er4fly=l112-28 jerigp=l115-31 13csyit=l115-13 z89x9z=l115-14 1okao75=l110-34 18olrr5=l112-30 b6a6ya=l115-34 giayy8=l111-45 fpk0sy=g108-46 3da8s7=g110-28 yrysku=l112-38 1aa2cyb=l109-39 qm08uf=g113-43 1km4ryu=l113-46 kij8mu=l109-32 1wqe2t9=l107-22 13o7eqv=l115-48 bxntsr=l114-31 txs0sn=l113-50 wq387v=g112-46 550bi=l115-2 1ylz83r=l115-7 1jdlky0=l115-3 lt3m4g=g114-44 ti3x3l=l114-24 8aoi02=g113-3 10m5m11=l113-4 2grqf6=l115-8 2y50rq=l109-4 mgo898=l115-5 84ry4h=g114-13 ysoyns=g115-44 g5ikxd=g115-42 101biff=l111-30 uvtfgp=g115-41 1ourxsw=g115-4 1d90c7u=g115-14 853jxl=l111-29 dwiz6w=l114-35 hse8kr=g109-5 1915wv3=l114-34 1vikyxo=l113-21 p5niiu=g115-38 gapzm=g113-33 1yp0k1y=l111-16 158mfe7=l114-11 dg9bpm=l114-9 2i56ph=l106-35 hkf4x=l115-30 195de73=g115-45 x2sy0f=g113-37 1yo7u4s=g112-37 1a3jk0c=g111-36 900cjl=g108-40 mry9g=g114-47 dotqac=l111-7 kt0iqp=l114-46 dv1kjl=g109-40 dxprs3=g109-37 1q00797=l115-41 3fjr44=l114-25 g6rg8r=l112-46 w89aqe=l111-48 it8sus=l114-43 obxo7b=l114-33 1v4etmw=l112-33 bovpbn=l114-26 10v21mz=l108-21 m61f36=l114-37 1gjapbh=l115-37 1bpqda8=g114-21 17oaagu=l112-32 13rj9kk=l108-35 ptheey=l114-4 q8sq04=g113-16 1qbt25n=g110-19 ewwozt=g114-29 o1zcz9=g114-22 pj2r1q=g114-31 fq99p0=g113-18 1ozqwja=g114-24 1cr0jy1=g112-2 trnjxo=g112-3 13wp82d=g115-34 7hbzf1=g112-8 1oeu9i6=g112-4 102i90u=g108-15 1cugdc9=g109-6 ajsgqt=g108-10 1l6l5xu=g108-7 etv6jf=g115-11 p3srvo=g113-6 1kryeog=l112-6 1aw7i91=g114-4 1cekgw2=g114-9 144wzdk=g113-11 s8yzgl=g111-3 11tl5fl=g108-18 llaxtl=g112-24 3swys4=g110-25 16ooli2=g113-47 7hf91n=g111-25 p177qg=g110-33 14lzhv7=g111-27 12ib0ly=g111-29 m9ytv9=g111-26 nz7om8=g107-33 26mb0s=g108-43 lcopw4=g112-50 z4nfnp=g112-49 95uh40=g111-49 kt6054=g110-47 sh3sbz=g109-2 uikkny=g113-1 at4avr=g115-44 153c6t2=g109-1 65tgn0=g113-46 18v8fm0=g114-15 1gt7rzo=g114-18 yaooyw=g114-42 1ptz0a5=g109-30 1j3o7fl=g106-52 zyegwo=g115-39 1l5dqyy=g115-50 1x0r15t=g115-48 1d2v4g6=g112-36 zp7cn9=g111-45 12omrs4=g109-33 1skuise=g109-35 11kvlh4=g112-45 1hlja8d=g106-50 1fzbcnt=g113-50 1dkjm5t=g115-29 n1h5n9=g114-23 1q41wq1=g113-16 159qvn2=g112-20 xllhah=g110-23 1dm2p4q=g115-23 1qfyo9p=g113-19 1apkpla=g115-24 mr97vf=g111-23 17yq8fv=g110-18 2d0fpa=g110-3 3fy0vh=g107-8 1wxhty7=g107-2 1g9s0pz=g112-12 m17ex1=g108-14 14t54m0=g112-7 c00w5=g111-10 1twnrkf=g110-17 k53rds=g110-11 o0h604=g113-7 g2xmna=g112-13 wjl8c9=g111-11 1vomwbg=g110-1 4i10m8=g115-7 nzrprp=l114-36 160e4m1=l113-35 ex4vvv=l111-49 p3zqi8=l110-44 vyn9n2=l111-40 brdjov=l109-49 1jnz79t=l107-23 1359vlu=l111-38 opu733=l114-30 15u427i=l107-41 1o57ocs=l111-42 c0ydsp=l109-50 yrjw0z=l109-41 wmfl8s=l113-14 44elj0=l108-8 bp84zg=l110-49 1ko5vzm=l108-44 1vebts3=l107-6 1wxinly=l111-28 6y6yey=l115-4 bkqnu9=l114-22 196jkg9=l115-8 1y0eotc=l112-25 h9byil=l111-26 8pwx91=l113-1 1x0jjwd=l115-1 6wagz1=l107-27 137cwuk=l113-2 qnxoer=l106-2 1u4f8ss=l114-20 10g4ke7=l115-50 vv5xio=l113-20 1odkdfc=l111-17 kbw07c=l112-9 iwhkcz=l111-19 133915w=l111-3 1ruuctc=l115-20 10h98ip=l114-15 1lnecxk=l106-39 d4ka1q=l110-8 qkkp7=l109-12 1rpzvr3=l113-27 f0y69d=l113-28 m0f54t=l107-50 5qsx6k=l110-47 8a7jec=l109-48 10di0eb=l107-29 18vug4u=l108-40 1p31ngw=l115-36 hkqjed=l109-37 1uvgwt7=l106-64 u25pgf=l114-27 gshzr1=l112-45',
+    pr2: '1xm2uhi=g115-42 yx73am=l115-43 ci1vd8=g106-32 ahes6d=l113-31 fsj7n2=g115-43 1fqg3b1=l114-46 qxu2g8=g115-48 2j5ed2=l115-46 1g7v40v=l114-48 ex8qpm=g115-46 15rh3cj=g114-47 u4ht9q=g111-48 1vtmg73=g110-50 1ip1jdg=l114-17 1hffeln=g109-44 1dh6uya=l112-26 1fn1sfu=l115-15 c0yhej=l106-44 1nowwjk=l115-18 mbq8e0=l114-19 p3hie3=l112-28 k3bnbz=l114-36 lkmjls=g113-16 12r5283=g113-43 vxuvsf=l113-36 p4a6ix=l112-29 vqkfy7=l112-34 1aux3m6=l111-28 32zk16=g115-5 8egypj=g109-3 7scl2o=g115-35 q5dh0n=g112-9 1rj7abp=g113-20 lq8unv=g106-17 6brrcx=g111-24 1dnbt1=l106-13 964xsx=l111-3 fhej3j=g111-9 1y2nucx=g108-26 7pih7x=g115-17 p615nm=g115-20 rrlm4r=g112-6 1qnb2gf=g108-1 1nrmpcc=g110-10 17if26x=l112-6 1d2pgt4=g115-4 brh4zv=l115-1 1rzx0nh=g115-28 141m5t5=l110-10 iakg9j=g114-5 x10dia=l114-11 m4fpw1=g110-12 qo8v7e=g110-12 17gm3rh=g114-7 1ouzpi=l115-11 10tqzv=g111-18 2awwe5=l114-14 kcqhnx=l115-12 16o6ep7=l115-5 1wad8lv=l112-13 hb2las=g112-22 cpb3s5=l111-12 3a2zuz=g112-23 154ajyz=l115-3 1ny4v9p=g114-13 ilu7lo=g115-10 1wcoqd=g113-22 1bnh1z6=l113-8 rm4t5t=g112-20 jaw60c=g112-21 1m6rckk=l110-14 148h63t=l115-31 1vy1gw0=l115-35 125twvg=l115-33 pagtjr=l114-34 1rku65z=l115-30 5qsx6k=l115-41 fyhv8v=l114-33 2yqbup=l113-17 1qvvkib=l113-21 1akh6y8=l114-27 1f67jui=g114-36 1mab7vc=g113-19 sg3nw4=l110-40 n8ka91=l115-22 swiome=l114-28 17ququj=l111-40 p5xe84=g115-38 1j2ek21=g114-17 fwgyhu=l115-6 1ne8e8d=g108-27 sh6tey=l112-4 1m13gs8=g115-3 r964zm=g110-25 1htypil=g114-14 xkv282=g115-18 1n0rwq5=l115-29 1mveo9h=l112-19 1s5q0h6=l114-29 1xcpol3=g114-34 toe2vg=g111-42 o8849o=g115-43 lfuyvg=g113-30 1u8adqt=g111-45 5u2dzy=g110-43 1gr1kmz=g110-42 uze8bq=g112-42 mhw5l6=g111-34 1iihg30=g110-34 19xdv7n=g113-37 1eb1lui=g109-42 qvpw2u=g109-43 gp9iaj=g107-31 aqzsm1=g109-47 8e6dc0=g108-7 tzh7ji=g115-34 1jhara4=g111-2 kc7l1z=g115-35 17u7kmn=g114-11 1o49jhn=g114-9 vbkkml=g114-32 nk1pif=g109-1 yladvr=g109-25 zhmxva=g107-26 14vatj2=g113-8 4p13gu=g108-5 7jbgr4=g112-5 qu7hel=g106-4 1e0qbxe=g114-24 w284oj=g112-17 1jr6l5b=g114-33 1eeetld=g106-6 1kd7kii=g115-25 scddsh=g106-15 n4jjdv=g108-17 dm55gg=g106-16 suwqoj=g111-20 svcveu=g115-29 1xzyy71=g111-22 p7xdne=g106-18 84gkzc=g115-30 kgoeq5=g109-49 j8jvi1=g113-21 10v5c7d=g115-40 1ch0fn0=g114-8 1vv3e5b=g109-19 zomcm4=g114-27 py2fwt=g114-14 ctjegn=g113-15 8kt7lw=g113-17 14a7jeu=l110-45 1kluc3h=l110-43 wkh4fh=l110-42 or9f0a=l112-50 d8qqlv=l113-30 1pndulk=l109-36 6j8gs2=l112-32 hpv8oa=l112-27 l4zgey=l115-21 1expyyb=l109-42 1kj296=l112-31 v3vulp=l106-15 1xt4ce2=l112-30 8hilqf=l111-30 1oqcoxo=l107-4 cgf92x=l111-4 6q2vh9=l107-2 15s10zq=l112-6 kjmchi=l112-8 1dh7vn2=l115-10 1d9l7i=l106-8 1bubhd5=l109-13 15h65jz=l107-10 19rpwun=l106-23 1z0t28=l112-22 9cqvg1=l107-12 qsc07z=l115-4 17tspom=l111-11 1m5bjla=l114-38 1l6h88o=l112-25 1fsmzaq=l111-25 1whj37h=l107-21 1x9obca=l106-36 1ed3eyf=l106-33 12400ll=l110-19 urfgka=l114-27 1f67rpr=l110-39 rnxq2f=l108-49 8yi2qf=l114-25 cmcezl=l112-40 nkbgss=l107-16 1v8nz3a=l109-19 bb1373=l114-12'};
+  function moveOld(marks, SC) {
+    var ks = Object.keys(marks).filter(function (k) { return k.indexOf(':') < 0; }), hit = false; if (!ks.length) return false;
+    var at = {};   // 科目:題號 → 新代號
+    Object.keys(SC).forEach(function (s) { each(SC, s, 'all', function (g, it, p, refs, src) { src.forEach(function (r) { at[s + ':' + r] = id(s, src); }); }); });
+    var map = {}; Object.keys(OLD).forEach(function (s) { OLD[s].split(' ').forEach(function (x) { var a = x.split('='); (map[a[0]] = map[a[0]] || []).push(s + ':' + a[1]); }); });
+    ks.forEach(function (k) { (map[k] || []).forEach(function (r) { if (at[r]) marks[at[r]] = marks[k]; }); delete marks[k]; hit = true; });
+    return hit;
+  }
+  root.MUST100 = { build: build, cover: cover, id: id, moveOld: moveOld };
 })(typeof window !== 'undefined' ? window : this);

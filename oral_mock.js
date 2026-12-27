@@ -1,10 +1,11 @@
-/* 口試模擬題庫 · C10 v126
+/* 口試模擬題庫 · v379
    依「115 年導遊人員及領隊人員評量測驗簡章」外語導遊口試:每人約 10–12 分鐘,
    題目包括「自我介紹」「本國文化與國情」「風景、節慶與美食」三大部分(p = 1 / 2 / 3)。
    en:英語題目 + 參考回答(sample)+ 關鍵字(kw:[英文, 中文]);內容為練習用自編範例,非官方題目。
    jp:日語題目;參考回答與關鍵字沿用 oral_jp.js 的口試主題範例(ref = ORALJP.topics 的索引),
        或直接附在題目上(ja 日語句子、jz 對應中文、jk 關鍵字 [日語, 讀音, 中文])。
    變更履歷:
+     v379 (2026-12-27) 原住民族的參考回答改成 17 族(115 年 7 月核定西拉雅族)
      v129 (2026-10-05) 題目擴充:英語 16 → 27、日語 15 → 26(客家文化、茶文化、旅遊季節、綠島、溫泉禮儀、墾丁、台南、平溪天燈、珍珠奶茶、澎湖等)
      v126 初版 */
 const ORALMOCK = {
@@ -17,7 +18,7 @@ const ORALMOCK = {
       sample: ['Taiwan is an island in East Asia with a population of about 23 million.', 'It is known for its high mountains, hot springs and beautiful coastline.', 'Taipei is the capital, and Mandarin and Taiwanese are widely spoken.', 'Visitors love Taiwan for its friendly people, convenient transportation and delicious food.'],
       kw: [['population', '人口'], ['mountainous', '多山的'], ['coastline', '海岸線'], ['convenient', '方便的']] },
     { p: 2, q: "Tell us about Taiwan's indigenous peoples.", zh: '請介紹台灣的原住民族。',
-      sample: ['Taiwan has 16 officially recognized indigenous peoples.', 'The Amis are the largest group, living mainly on the east coast.', 'Each group has its own language, festivals and traditional clothing.', 'Visitors can learn about their culture at harvest festivals and cultural parks.'],
+      sample: ['Taiwan has 17 officially recognized indigenous peoples.', 'The Amis are the largest group, living mainly on the east coast.', 'Each group has its own language, festivals and traditional clothing.', 'Visitors can learn about their culture at harvest festivals and cultural parks.'],
       kw: [['indigenous peoples', '原住民族'], ['officially recognized', '官方認定'], ['Amis', '阿美族'], ['harvest festival', '豐年祭']] },
     { p: 2, q: 'How can visitors travel around Taiwan?', zh: '旅客在台灣可以怎麼移動?',
       sample: ["Taiwan's High Speed Rail connects Taipei and Kaohsiung in about 90 minutes.", 'In the cities, the MRT is fast, clean and easy to use.', 'An EasyCard can be used on the MRT, on buses and even in convenience stores.', 'For the east coast, trains and tour buses are good choices.'],

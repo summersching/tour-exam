@@ -1,9 +1,10 @@
-/* word_use.js — 高頻單字用法(人工撰寫,單一來源)· v368
+/* word_use.js — 高頻單字用法(人工撰寫,單一來源)· v379
    ------------------------------------------------------------------
    WORD_USE[單字詞條] = { k 常見搭配, e 例句(英), z 例句中譯, x 易混字・詞性變化 }
    key 與 learn_en.js WORDS 的詞條原文完全相同(含詞性標記,如 "available (adj.)")
    範圍:考 2 次以上的單字(片語另見 phrase_use.js);例句為本站自行撰寫的旅遊情境句,考題原句在 word_src.js
    變更履歷:
+     v379 (2026-12-27) 原住民族的例句改成 17 族(115 年 7 月核定西拉雅族)
      v368 (2026-12-14) 加入 101~105 年:擴充到考 2 次以上的 1147 個單字(新增 446 個,第 8~11 批)
      v205 (2026-11-02) 擴充到考 2 次以上的 701 個單字
      v204 (2026-11-02) 初版:考 3 次以上的 283 個單字
@@ -709,7 +710,7 @@ Object.assign(WORD_USE, {
   "transformer (n.)": { k: "a voltage transformer(變壓器)", e: "You'll need a transformer to use this hair dryer abroad.", z: "在國外用這支吹風機需要變壓器。", x: "adapter 轉接頭(只改插頭形狀);transformer 改變電壓。" },
   "transit (v.)": { k: "transit through + 城市(過境)、transit passengers(過境旅客)", e: "We will transit through Singapore on our way to Europe.", z: "我們去歐洲途中會在新加坡過境。", x: "transit (n.) 過境、大眾運輸(mass transit);transfer 轉機。" },
   "transparent (adj.)": { k: "transparent pricing(價格透明)、a transparent plastic bag(透明塑膠袋)", e: "Liquids must be placed in a transparent plastic bag.", z: "液體必須裝在透明塑膠袋裡。", x: "名詞 transparency;clear 透明的。" },
-  "tribe (n.)": { k: "indigenous tribes(原住民部落、族群)、the Amis(阿美族)", e: "Taiwan has 16 officially recognized indigenous peoples.", z: "臺灣有 16 個官方認定的原住民族。", x: "tribal 部落的;clan 宗族。" },
+  "tribe (n.)": { k: "indigenous tribes(原住民部落、族群)、the Amis(阿美族)", e: "Taiwan has 17 officially recognized indigenous peoples.", z: "臺灣有 17 個官方認定的原住民族。", x: "tribal 部落的;clan 宗族。" },
   "tropical (adj.)": { k: "tropical fruit / climate / island(熱帶水果、氣候、島嶼)", e: "Kenting has a tropical climate.", z: "墾丁屬於熱帶氣候。", x: "tropics 熱帶地區;subtropical 亞熱帶的。" },
   "try (v.)": { k: "try + 名詞(嚐試)、try to + V(努力)、try + V-ing(試試看)", e: "You should try the beef noodles here.", z: "你應該嚐嚐這裡的牛肉麵。", x: "try on 試穿;try out 試用。" },
   "undercut (v.)": { k: "undercut + 對手 / 價格(削價競爭)", e: "Budget airlines undercut traditional airlines on price.", z: "廉價航空以低價壓過傳統航空公司。", x: "undercut 三態同形;discount 打折。" },

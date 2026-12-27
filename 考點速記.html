@@ -8,23 +8,29 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>考點速記</title>
+<!-- 考點速記 · v379(2026-12-27)
+     觀光資源概要、執業實務、執業法規 101~115 年全部考題整理成一句話重點(sprint_cn.js,由 開發工具/gen_sprint_cn.js 產生)。
+     大類 = 講義的章、細類 = 講義的小節;考同一件事的題目併成一條,前面的 ×N = 考過幾次;只考過 1 次的收在「再看 N 條」。
+     變更履歷:v379 收錄 101~115 年全部考題(原本只有部分考題,同一重點沒有合併);加「證照」篩選、每條的考過次數、每個細類連到講義那一節;
+                    遮住重點改用 mask.js 的 MASK.mark(整串答案一起遮)
+               v141 觀光科加「看圖整理」(atlaslink.js);v128 近 3 年考過、遮住重點 -->
 <style>
   :root{
     --bg:#f4f6f9;--card:#fff;--ink:#1c2330;--sub:#5a6b82;--line:#e2e8f2;
     --sel:#c2410c;--hd1:#9a3412;--hd2:#c2410c;--chipbg:#fdeee5;--chipk:#c2410c;
-    --freq:#ea580c;--ok:#15904a;--no:#c62a2a;--shadow:0 1px 2px rgba(16,24,40,.04),0 5px 16px rgba(16,24,40,.05);
+    --freq:#c2410c;--ok:#15904a;--no:#c62a2a;--shadow:0 1px 2px rgba(16,24,40,.04),0 5px 16px rgba(16,24,40,.05);
     --gbg:#e5f6ec;--gk:#15904a;--abg:#e0f2fe;--ak:#0369a1;
   }
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
     --bg:#12161c;--card:#1b2029;--ink:#e8edf5;--sub:#9aa8bd;--line:#2b333f;
     --sel:#fb923c;--hd1:#7c2d12;--hd2:#9a3412;--chipbg:#2c2015;--chipk:#fdba74;
-    --freq:#fb923c;--ok:#5ad48a;--no:#ff8080;--shadow:0 1px 6px rgba(0,0,0,.3);
+    --freq:#c2410c;--ok:#5ad48a;--no:#ff8080;--shadow:0 1px 6px rgba(0,0,0,.3);
     --gbg:#173023;--gk:#5ad48a;--abg:#0c2a3d;--ak:#7dd3fc;
   }}
   :root[data-theme="dark"]{
     --bg:#12161c;--card:#1b2029;--ink:#e8edf5;--sub:#9aa8bd;--line:#2b333f;
     --sel:#fb923c;--hd1:#7c2d12;--hd2:#9a3412;--chipbg:#2c2015;--chipk:#fdba74;
-    --freq:#fb923c;--ok:#5ad48a;--no:#ff8080;--shadow:0 1px 6px rgba(0,0,0,.3);
+    --freq:#c2410c;--ok:#5ad48a;--no:#ff8080;--shadow:0 1px 6px rgba(0,0,0,.3);
     --gbg:#173023;--gk:#5ad48a;--abg:#0c2a3d;--ak:#7dd3fc;
   }
   *{box-sizing:border-box} html{-webkit-tap-highlight-color:transparent}
@@ -42,28 +48,36 @@
   .grp>summary::-webkit-details-marker{display:none}
   .grp>summary::after{content:'▸';margin-left:auto;color:var(--sub);font-weight:400;transition:.2s}
   .grp[open]>summary::after{transform:rotate(90deg)}
-  .gi{font-size:1.2rem}
-  .gn{font-size:.76rem;color:var(--sub);font-weight:600}
+  .gi{font-size:1.2rem;flex:none}
+  .gt{min-width:0}
+  .gn{font-size:.76rem;color:var(--sub);font-weight:600;white-space:nowrap;flex:none}
   .gbody{padding:0 16px 14px}
   .tt{display:flex;align-items:center;gap:8px;margin:14px 0 5px}
-  .ttn{font-weight:800;font-size:.94rem;color:var(--sel)}
-  .freq{font-size:.72rem;font-weight:700;color:#fff;background:var(--freq);border-radius:10px;padding:1px 8px}
-  /* v141 看圖整理:觀光細類旁的圖鑑連結(atlaslink.js) */
-  .alk{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:-1px 0 6px;font-size:.72rem;color:var(--sub)}
+  .ttn{font-weight:800;font-size:.94rem;color:var(--accent)}
+  .freq{font-size:.72rem;font-weight:700;color:#fff;background:var(--freq);border-radius:10px;padding:1px 8px;white-space:nowrap;flex:none}
+  .jyl{margin-left:auto;flex:none;font-size:.76rem;font-weight:700;color:var(--ak);text-decoration:none;white-space:nowrap}
+  .jyl:hover{text-decoration:underline}
+  /* v141 看圖整理:觀光各大類的圖鑑連結(atlaslink.js) */
+  .alk{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:2px 0 6px;font-size:.72rem;color:var(--sub)}
   .alk a,.atlr a{display:inline-block;text-decoration:none;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--abg);color:var(--ak);white-space:nowrap;line-height:1.8}
   .alk a:hover,.atlr a:hover{outline:1px solid currentColor}
   .atl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0;box-shadow:var(--shadow)}
   .atlh{font-weight:800;font-size:.86rem;margin-bottom:6px}
   .atlr{display:flex;flex-wrap:wrap;gap:6px;font-size:.78rem}
-  ul.pts{margin:2px 0 0;padding-left:20px}
-  ul.pts li{margin:5px 0;font-size:.92rem}
+  ul.pts{margin:2px 0 0;padding:0;list-style:none}
+  ul.pts li{display:flex;align-items:baseline;gap:8px;margin:6px 0;font-size:.92rem}
+  /* v379 每條前面的 ×N = 考過幾次 */
+  .px{flex:none;min-width:2.3em;text-align:center;font-size:.74rem;font-weight:800;line-height:1.7;border-radius:8px;background:var(--chipbg);color:var(--chipk)}
+  .px.one{background:none;color:var(--sub);font-weight:600}
+  .pt{min-width:0}
+  .morebtn{border:1px solid var(--line);background:none;color:var(--sub);font:inherit;font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 12px;margin:4px 0 2px;cursor:pointer}
   ul.pts li b{color:var(--ink)} ul.pts li b.ac{color:var(--ok)} ul.pts li b.wr{color:var(--no)}
   .empty{text-align:center;color:var(--sub);padding:50px 10px}
   .tip{font-size:.76rem;color:var(--sub);background:var(--chipbg);border-radius:10px;padding:9px 12px;margin:14px 0 2px}
   a.qs{display:inline-block;font-size:.68rem;font-weight:700;text-decoration:none;padding:0 6px;border-radius:6px;margin-left:4px;line-height:1.7;white-space:nowrap;vertical-align:1px}
   a.qs.l{background:var(--chipbg);color:var(--chipk)} a.qs.g{background:var(--gbg);color:var(--gk)}
-  .qmore{font-size:.68rem;color:var(--sub);margin-left:4px;white-space:nowrap}
-  .mbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:5px 11px;cursor:pointer;font-family:inherit;font-size:.82rem}
+  .qmore{margin-left:4px;vertical-align:1px}   /* 其他樣式在 ui.css */
+  .mbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--accent);font-weight:800;border-radius:12px;padding:5px 11px;cursor:pointer;font-family:inherit;font-size:.82rem}
   .mbtn.on{background:var(--sel);color:#fff}
 </style>
 <link rel="manifest" href="manifest.json">
@@ -80,11 +94,12 @@
 <header><div class="wrap">
   <a class="home" href="考照中心.html">考照中心</a>
   <h1>考點速記</h1>
-  <p>觀光資源概要、執業實務、執業法規考過 3 次以上的考點,每個一句話重點</p>
+  <p>觀光資源概要、執業實務、執業法規 101~115 年考過的重點,考越多次排越前面</p>
 </div></header>
 
 <div class="bar fbar"><div class="wrap">
   <div class="rowf"><span class="lb">科目</span><span class="segc subbar"><button class="chip2 sbtn on" type="button" data-s="gh">觀光資源概要</button><button class="chip2 sbtn" type="button" data-s="pr">執業實務</button><button class="chip2 sbtn" type="button" data-s="pr2">執業法規</button></span></div>
+  <div class="rowf crow"><span class="lb">證照</span><span class="segc"><button class="chip2 cchip" type="button" data-cert="all">全部</button><button class="chip2 cchip" type="button" data-cert="leader">領隊</button><button class="chip2 cchip" type="button" data-cert="guide">導遊</button></span></div>
   <div class="rowf orow"><span class="lb">範圍</span><span class="segc"><button class="chip2 ochip" type="button" data-r="all">全部</button><button class="chip2 ochip" type="button" data-r="recent">近 3 年考過</button></span></div>
   <input id="q" placeholder="搜尋考點關鍵字…(如 慢城、CPR、履約保證、護照)">
   <div class="cnt" id="cnt"></div>
@@ -92,72 +107,87 @@
 
 <div class="wrap">
   <div class="tools2"><button class="mbtn" type="button" id="maskBtn">🙈 遮住重點</button><button class="mbtn" type="button" id="resetBtn" hidden>↺</button>
-    <details class="howto"><summary>ⓘ 怎麼用</summary><div class="tip">💡 依「大類 → 細類」按<b>考試頻率</b>排序,數字=考過次數。點大類展開,右側越紅的越常考,優先背。每條後面的「領 / 導 年-題號」可點,跳回原題看完整解析。<br>🙈「遮住重點」會蓋住「=」後面的答案(沒有「=」的蓋數字),點一下看答案;「近 3 年考過」只列最近三屆出現過的重點。</div></details></div>
+    <details class="howto"><summary>ⓘ 怎麼用</summary><div class="tip">💡 大類和細類跟講義的章節一樣,考越多題的排越前面。每條前面的 <b>×N</b> 是考過幾次(同一件事不同年再考,合併計算);只考過 1 次的收在「再看 N 條」。<br>🔗 點「講義」看那一節的完整說明;每條後面的「領 / 導 年-題號」可點,跳回原題看解析。<br>🙈「遮住重點」會蓋住答案,點一下看答案;「近 3 年考過」只列最近三屆考過的重點。</div></details></div>
   <div id="app"></div>
 </div>
 
 <script>
 let SUBJ=(function(){const s=new URLSearchParams(location.search).get('subj');if(['gh','pr','pr2'].includes(s)){try{localStorage.setItem('pref_sprintcn_subj',s);}catch(e){}return s;}   // 首頁帶來的科目優先
   try{const v=localStorage.getItem('pref_sprintcn_subj');return ['gh','pr','pr2'].includes(v)?v:'gh';}catch(e){return 'gh';}})(), KW='';
-/* v128 只看近 3 年 + 遮住重點 */
+/* v128 只看近 3 年 + 遮住重點;v379 證照(沿用全站的 pref_cert)*/
 let RECENT=(function(){try{return localStorage.getItem('pref_sprintcn_recent')==='1';}catch(e){return false;}})(), MASKON=false;
+let CERT=(function(){try{const v=localStorage.getItem('pref_cert');return ['guide','leader'].includes(v)?v:'all';}catch(e){return 'all';}})();
+const CNAME={guide:'導遊',leader:'領隊'};
 function refYear(r){const m=String(r||'').match(/^[gl](\d+)-/);return m?+m[1]:0;}
-function maxYear(data){let m=0;data.groups.forEach(g=>g.items.forEach(it=>(it.src||[]).forEach(a=>(a||[]).forEach(r=>{m=Math.max(m,refYear(r));}))));return m;}
-/* 自測遮罩:「X=答案」遮答案;沒有「=」但有「→」遮最後一段;都沒有就交給 mask.js 遮數字 */
-function markPt(p){
-  if(/=/.test(p)) return {h:p.replace(/=([^,，。;；、(（|]+)/g,(m,a)=>a.trim()?'=<span class="mkn">'+a+'</span>':m),own:true};
-  const i=p.lastIndexOf('→');
-  if(i>=0){const rest=p.slice(i+1),m=rest.match(/^([^,，。;；、(（|]+)/);if(m&&m[1].trim())return {h:p.slice(0,i+1)+'<span class="mkn">'+m[1]+'</span>'+rest.slice(m[1].length),own:true};}
-  return {h:p,own:false};
-}
+function maxYear(data){let m=0;data.groups.forEach(g=>g.items.forEach(it=>it.src.forEach(a=>{m=Math.max(m,refYear(a[0]));})));return m;}   // 出處由新到舊排
 const app=document.getElementById('app');
 function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
-function plain(s){return String(s).replace(/<[^>]+>/g,'');}
-/* B8 出處題號:每條重點附來源題,點了跳到該科複習頁的那一題(最多列 3 題) */
+/* B8 出處題號:每條重點附來源題,點了跳到該科複習頁的那一題;先列最近考的 3 題,其餘點「+N」列出來(v379) */
 const PAGE={gh:'觀光複習.html',pr:'執業實務複習.html',pr2:'執業法規複習.html'};
-function srcHtml(refs){if(!refs||!refs.length)return '';
-  const a=refs.slice(0,3).map(r=>{const m=r.match(/^([gl])(\d+)-(\d+)$/);if(!m)return '';const c=m[1]==='g'?'guide':'leader';
-    return `<a class="qs ${m[1]}" href="${PAGE[SUBJ]}?cert=${c}&amp;year=${m[2]}#q${m[3]}" title="${m[1]==='g'?'導遊':'領隊'} ${m[2]} 年第 ${m[3]} 題">${m[1]==='g'?'導':'領'}${m[2]}-${m[3]}</a>`;}).join('');
-  return a+(refs.length>3?`<span class="qmore nomask">等 ${refs.length} 題</span>`:'');}
+function srcA(refs){
+  return refs.map(r=>{const m=r.match(/^([gl])(\d+)-(\d+)$/);if(!m)return '';const c=m[1]==='g'?'guide':'leader';
+    return `<a class="qs ${m[1]}" href="${PAGE[SUBJ]}?cert=${c}&amp;year=${m[2]}#q${m[3]}" title="${CNAME[c]} ${m[2]} 年第 ${m[3]} 題">${m[1]==='g'?'導':'領'}${m[2]}-${m[3]}</a>`;}).join('');}
+function srcHtml(refs){const more=refs.slice(3);return srcA(refs.slice(0,3))+(more.length?`<button class="qmore nomask" type="button" data-r="${more.join(' ')}" title="列出其他 ${more.length} 題">+${more.length}</button>`:'');}
+/* v379 依證照、近 3 年、搜尋字篩選;次數、題數跟著證照算 */
+function pick(data,kw,MY){
+  const one=CERT!=='all',out=[];let all=0,allQ=0,shown=0;
+  data.groups.forEach(g=>{
+    const items=[],gkw=kw&&g.t.toLowerCase().includes(kw);let gn=0,gp=0;
+    g.items.forEach(it=>{
+      const L=[],tkw=gkw||(kw&&it.tt.toLowerCase().includes(kw));let n=0;
+      it.pts.forEach((p,i)=>{
+        const src=one?it.src[i].filter(r=>r[0]===CERT[0]):it.src[i];
+        if(!src.length)return;
+        n+=src.length;gp++;
+        if(RECENT&&refYear(src[0])<MY-2)return;
+        if(kw&&!tkw&&!p.toLowerCase().includes(kw))return;
+        L.push([p,src]);
+      });
+      gn+=n;shown+=L.length;
+      if(one)L.sort((a,b)=>b[1].length-a[1].length||refYear(b[1][0])-refYear(a[1][0]));
+      if(L.length)items.push({tt:it.tt,sec:it.sec,n,L});
+    });
+    all+=gp;allQ+=gn;
+    if(one)items.sort((a,b)=>b.n-a.n);
+    if(items.length)out.push({g,n:gn,p:gp,items});
+  });
+  if(one)out.sort((a,b)=>b.n-a.n);
+  return {out,all,allQ,shown};
+}
+/* 每個細類先列考過 2 次以上的(不足 3 條就補到 3 條),其餘收在「再看 N 條」;搜尋、近 3 年時全部列出 */
+function split(L,kw){
+  if(kw||RECENT)return [L,[]];
+  let k=L.findIndex(x=>x[1].length<2);if(k<0)k=L.length;k=Math.max(k,3);
+  return L.length-k<=2?[L,[]]:[L.slice(0,k),L.slice(k)];
+}
+function li(x){const mk=MASK.mark(x[0]),n=x[1].length;
+  return `<li${mk.own?' class="nomask"':''}><span class="px nomask${n>1?'':' one'}">×${n}</span><span class="pt">${mk.h}${srcHtml(x[1])}</span></li>`;}
 
 function render(){
   const data=(typeof SPRINTCN!=='undefined')&&SPRINTCN[SUBJ];
   if(!data){app.innerHTML='<div class="empty">資料載入失敗</div>';return;}
-  const kw=KW.trim().toLowerCase(), MY=maxYear(data);
-  let html='', totalPts=0, shownPts=0;
-  data.groups.forEach(g=>{
-    let items=g.items.map(it=>{totalPts+=it.pts.length;return it;});
-    if(RECENT){
-      items=items.map(it=>{const ix=it.pts.map((p,i)=>i).filter(i=>((it.src||[])[i]||[]).some(r=>refYear(r)>=MY-2));
-        return ix.length?{tt:it.tt,n:it.n,pts:ix.map(i=>it.pts[i]),src:ix.map(i=>(it.src||[])[i])}:null;}).filter(Boolean);
-      if(!items.length)return;
-    }
-    if(kw){
-      items=items.map(it=>{
-        if(it.tt.toLowerCase().includes(kw))return it;
-        const ix=it.pts.map((p,i)=>i).filter(i=>plain(it.pts[i]).toLowerCase().includes(kw));
-        return ix.length?{tt:it.tt,n:it.n,pts:ix.map(i=>it.pts[i]),src:ix.map(i=>(it.src||[])[i])}:null;
-      }).filter(Boolean);
-      if(!items.length)return;
-    }
-    const open=(kw||RECENT||MASKON)?' open':(g===data.groups[0]?' open':'');
-    let body='';
-    items.forEach(it=>{
-      shownPts+=it.pts.length;
-      body+=`<div class="tt nomask"><span class="ttn">${esc(it.tt)}</span><span class="freq">${it.n}×</span></div>`;
-      if(SUBJ==='gh'&&window.ATLASLINK)body+=ATLASLINK.chips(it.tt);   // v141 看圖整理:這個細類相關的圖鑑地圖 / 年表
-      body+=`<ul class="pts">${it.pts.map((p,i)=>{const mk=markPt(p);return `<li${mk.own?' class="nomask"':''}>${mk.h}${srcHtml((it.src||[])[i])}</li>`;}).join('')}</ul>`;
+  const kw=KW.trim().toLowerCase(), MY=maxYear(data), V=pick(data,kw,MY);
+  let html='';
+  V.out.forEach((o,i)=>{
+    const open=(kw||RECENT||MASKON||i===0)?' open':'';
+    let body=SUBJ==='gh'&&window.ATLASLINK?ATLASLINK.chips(o.g.ch):'';   // v141 看圖整理:這個大類相關的圖鑑地圖 / 年表
+    o.items.forEach(it=>{
+      const [a,b]=split(it.L,kw);
+      body+=`<div class="tt nomask"><span class="ttn">${esc(it.tt)}</span><span class="freq">${it.n} 題</span><a class="jyl" href="講義.html?ch=${o.g.ch}&amp;sec=${it.sec}" title="看講義這一節">講義 ›</a></div>`+
+        `<ul class="pts">${a.map(li).join('')}</ul>`+
+        (b.length?`<ul class="pts" hidden>${b.map(li).join('')}</ul><button class="morebtn nomask" type="button" data-n="${b.length}">再看 ${b.length} 條(只考過 1 次)</button>`:'');
     });
-    html+=`<details class="grp"${open}><summary class="nomask"><span class="gi">${g.icon}</span>${esc(g.t)}<span class="gn">${g.total} 題 · ${items.length} 細類</span></summary><div class="gbody">${body}</div></details>`;
+    html+=`<details class="grp"${open}><summary class="nomask"><span class="gi">${o.g.icon}</span><span class="gt">${esc(o.g.t)}</span><span class="gn">${kw||RECENT?o.items.reduce((a,x)=>a+x.L.length,0)+' 條':o.n+' 題 · '+o.p+' 條'}</span></summary><div class="gbody">${body}</div></details>`;
   });
   if(html&&SUBJ==='gh'&&!kw&&window.ATLASLINK)html=ATLASLINK.strip()+html;   // v141 觀光科頁首:圖鑑各區捷徑
-  if(html&&SUBJ==='pr2')html='<div class="tip nomask">⏱ 法規常修正:已排除依現行法規過時的舊題重點;想看舊題與現行規定的差異,到「執業法規複習」看各題的時效提醒。</div>'+html;
-  if(!html)html=`<div class="empty">找不到${kw?'「'+esc(KW)+'」':''}相關考點<br><span style="font-size:.85rem">換個關鍵字、切換科目或改看全部年度</span></div>`;
+  if(html&&SUBJ==='pr2'&&!kw)html=`<div class="tip nomask">⏱ 法規常修正:重點都照現行規定寫;只剩舊規定、現在已經不適用的 ${data.off} 題沒有列入。想看舊題和現行規定差在哪裡,到「執業法規複習」看各題的時效提醒。</div>`+html;
+  if(!html)html=`<div class="empty">找不到${kw?'「'+esc(KW.trim())+'」':''}相關考點<br><span style="font-size:.85rem">換個關鍵字、切換科目或改看全部年度</span></div>`;
   app.innerHTML=html;
   MASK.prepare(app); MASK.set(app,MASKON);
-  const rng=RECENT?`近 3 年(${MY-2}–${MY} 年)考過的`:'';
-  document.getElementById('cnt').textContent=kw?`符合「${KW}」的${rng}重點 ${shownPts} 條`:(RECENT?`${data.name} · ${rng}重點 ${shownPts} 條(全部 ${totalPts} 條)`:`${data.name} · 共 ${totalPts} 條高頻重點`);
+  const nm=data.name+(CERT==='all'?'':' · '+CNAME[CERT]), rng=RECENT?`近 3 年(${MY-2}–${MY} 年)考過的`:'', c=n=>n.toLocaleString('en-US');
+  document.getElementById('cnt').textContent=kw?`符合「${KW.trim()}」的${rng}重點 ${V.shown} 條`:(RECENT?`${nm} · ${rng}重點 ${c(V.shown)} 條(全部 ${c(V.all)} 條)`:`${nm} · ${c(V.allQ)} 題整理成 ${c(V.all)} 條重點`);
   document.querySelectorAll('.ochip').forEach(x=>x.classList.toggle('on',(x.dataset.r==='recent')===RECENT));
+  document.querySelectorAll('.cchip').forEach(x=>x.classList.toggle('on',x.dataset.cert===CERT));
 }
 
 document.querySelector('.subbar').addEventListener('click',e=>{
@@ -174,6 +204,17 @@ document.querySelector('.orow').addEventListener('click',e=>{
   const c=e.target.closest('.ochip'); if(!c)return;
   RECENT=c.dataset.r==='recent'; try{localStorage.setItem('pref_sprintcn_recent',RECENT?'1':'0');}catch(err){}
   render(); window.scrollTo(0,0);
+});
+document.querySelector('.crow').addEventListener('click',e=>{
+  const c=e.target.closest('.cchip'); if(!c||c.dataset.cert===CERT)return;
+  CERT=c.dataset.cert; try{localStorage.setItem('pref_cert',CERT);}catch(err){}
+  render(); window.scrollTo(0,0);
+});
+app.addEventListener('click',e=>{   // v379 +N:列出其他題號;再看 N 條 / 收起
+  const q=e.target.closest('.qmore'); if(q){q.outerHTML=srcA(q.dataset.r.split(' '));return;}
+  const b=e.target.closest('.morebtn'); if(!b)return;
+  const ul=b.previousElementSibling, show=ul.hidden;
+  ul.hidden=!show; b.textContent=show?'收起':`再看 ${b.dataset.n} 條(只考過 1 次)`;
 });
 document.getElementById('maskBtn').addEventListener('click',()=>{
   MASKON=!MASKON; const b=document.getElementById('maskBtn');

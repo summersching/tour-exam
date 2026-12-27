@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>觀光資源圖鑑</title>
-<!-- 觀光資源圖鑑 · v166(2026-11-17)
+<!-- 觀光資源圖鑑 · v379(2026-12-27)
      觀光資源概要最常考的各大類(地理總圖、河川、四極之最、國家公園、國家風景區、原住民族、節慶、地形、海岸、岩石、
      宗教信仰、臺灣地名由來、山脈、世界遺產、臺灣史、古蹟、世界史、世界地理、氣候),一表整理 + 每列出處題號(可點看原題)+ 遮住重點自測
      + 配對小測(即時出題)+ 歷屆原題測驗(miniquiz.js)。資料在 atlas_data.js(官方來源與資料日期見檔頭)。
      變更履歷:
+       v379 每列補上 101~105 年的出處題號(新 → 舊;超過 11 題時先列 10 題,其他收在「+N」);原住民族改成 17 族(加西拉雅族);atlas_data.js 網址改 ?v=379
        v166 地圖程式更新:worldmap.js v166(地名庫加桂林、張家界、黃山、富士山)、twgeo.js v163(靜態圖可指定圖層,講義位置圖用),網址改 ?v=166、?v=163
        v165 世界地圖程式 worldmap.js 更新到 v165(地名庫多 40 處、新增長江,領隊 106 觀光資源解析用),網址改 ?v=165
        v164 世界地圖程式 worldmap.js 更新到 v164(地名庫多 31 處、新增黃河、恆河、布拉馬普特拉河,領隊 107 觀光資源解析用),網址改 ?v=164
@@ -43,13 +44,13 @@
   }
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
     --bg:#111712;--card:#19211b;--ink:#e6efe8;--sub:#9db3a3;--line:#2a372e;--soft:#16301f;
-    --sel:#4ade80;--accent:#22c55e;--hd1:#052e16;--hd2:#14532d;--onsel:#052e16;
+    --sel:#4ade80;--accent:#22c55e;--hd1:#052e16;--hd2:#14532d;--onsel:#fff;
     --ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#3a1c1c;--warn:#fcd34d;--warnbg:#3a2e10;
     --shadow:0 1px 6px rgba(0,0,0,.3);
   }}
   :root[data-theme="dark"]{
     --bg:#111712;--card:#19211b;--ink:#e6efe8;--sub:#9db3a3;--line:#2a372e;--soft:#16301f;
-    --sel:#4ade80;--accent:#22c55e;--hd1:#052e16;--hd2:#14532d;--onsel:#052e16;
+    --sel:#4ade80;--accent:#22c55e;--hd1:#052e16;--hd2:#14532d;--onsel:#fff;
     --ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#3a1c1c;--warn:#fcd34d;--warnbg:#3a2e10;
     --shadow:0 1px 6px rgba(0,0,0,.3);
   }
@@ -63,7 +64,7 @@
   .home{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;color:#fff;
     text-decoration:none;font-size:.8rem;background:rgba(255,255,255,.2);padding:4px 11px;border-radius:16px}
   .bar{background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-  .dg{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-size:.98rem;font-weight:900;color:var(--sel);scroll-margin-top:10px}
+  .dg{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-size:.98rem;font-weight:900;color:var(--accent);scroll-margin-top:10px}
   .dg small{font-size:.74rem;font-weight:600;color:var(--sub)} .dg::after{content:'';flex:1;height:1px;background:var(--line)}
   .dir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   @media (min-width:640px){.dir{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -71,9 +72,9 @@
     border:1px solid var(--line);border-radius:14px;padding:10px 4px 8px;box-shadow:var(--shadow);line-height:1.3;min-width:0}
   .tile .tic{font-size:1.45rem;line-height:1.25} .tile b{font-size:.82rem;font-weight:800;word-break:keep-all;overflow-wrap:anywhere} .tile small{font-size:.68rem;color:var(--sub)}
   .tile:hover{border-color:var(--sel)} .tile.last{border-color:var(--sel);box-shadow:inset 0 0 0 1.5px var(--sel)}
-  .cont{display:block;margin:14px 0 0;text-decoration:none;background:var(--soft);color:var(--sel);font-weight:800;border-radius:12px;padding:9px 12px;font-size:.88rem}
+  .cont{display:block;margin:14px 0 0;text-decoration:none;background:var(--soft);color:var(--accent);font-weight:800;border-radius:12px;padding:9px 12px;font-size:.88rem}
   .snav{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:6px;background:var(--bg);padding:8px 0;margin-top:4px;border-bottom:1px solid var(--line)}
-  .snav .nv{flex:0 0 auto;text-decoration:none;border:1.5px solid var(--line);background:var(--card);color:var(--sel);font-weight:800;border-radius:999px;padding:3px 11px;font-size:.84rem;line-height:1.5}
+  .snav .nv{flex:0 0 auto;text-decoration:none;border:1.5px solid var(--line);background:var(--card);color:var(--accent);font-weight:800;border-radius:999px;padding:3px 11px;font-size:.84rem;line-height:1.5}
   .snav .nv.off{visibility:hidden}
   .snav .snt{flex:1 1 auto;min-width:0;font-weight:900;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .snav .snt small{font-weight:600;color:var(--sub);font-size:.7rem;margin-left:6px}
@@ -83,7 +84,7 @@
   .sfoot a small{font-size:.7rem;color:var(--sub);font-weight:700} .sfoot a b{font-size:.84rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sfoot a.nx{text-align:right} .sfoot a.mid{justify-content:center;text-align:center;padding:8px 12px}
   .srch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 0;font-size:.86rem;color:var(--sub)}
-  .srch button{border:1.5px solid var(--line);background:var(--card);color:var(--sel);font-weight:800;border-radius:999px;padding:2px 10px;cursor:pointer;font-family:inherit}
+  .srch button{border:1.5px solid var(--line);background:var(--card);color:var(--accent);font-weight:800;border-radius:999px;padding:2px 10px;cursor:pointer;font-family:inherit}
   .tg{scroll-margin-top:60px}
   .mtabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
   .mtabs button{flex:1 1 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 8px;font-size:.8rem;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
@@ -91,7 +92,7 @@
   .pcx{display:inline-block;width:14px;height:14px;border-radius:50%;color:#fff;font-size:.62rem;font-weight:900;text-align:center;line-height:14px;margin-right:4px;vertical-align:-2px;font-style:normal}
   .tools{display:flex;gap:8px;align-items:center;padding:8px 0 10px;flex-wrap:wrap}
   #q{flex:1;min-width:150px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:12px;font-size:.9rem;font-family:inherit}
-  .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--sel);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.85rem;white-space:nowrap}
+  .tbtn{border:1.5px solid var(--sel);background:var(--card);color:var(--accent);font-weight:800;border-radius:12px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:.85rem;white-space:nowrap}
   .tbtn.on{background:var(--sel);color:var(--onsel)}
   .tip{font-size:.78rem;color:var(--sub);background:var(--soft);border-radius:10px;padding:8px 12px;margin:14px 0 4px}
   .tip summary{cursor:pointer;font-weight:800;color:var(--ink);list-style:none} .tip summary::-webkit-details-marker{display:none} .tip[open] summary{margin-bottom:4px}
@@ -104,7 +105,7 @@
   .si{font-size:1.4rem} .st{font-weight:800;font-size:1.05rem} .sd{display:block;font-size:.74rem;color:var(--sub);font-weight:500}
   .sb{padding:0 16px 14px}
   .note{font-size:.84rem;background:var(--soft);border-radius:10px;padding:9px 12px;margin:0 0 6px;line-height:1.8}
-  .note b{color:var(--sel)}
+  .note b{color:var(--accent)}
   .r{border-bottom:1px solid var(--line);padding:10px 0;scroll-margin-top:120px;border-radius:8px;transition:background .6s}
   .r:last-of-type{border-bottom:0}
   .r.flash{background:var(--warnbg)}
@@ -112,16 +113,16 @@
   .rk{font-weight:800;font-size:.98rem;color:var(--ink);margin-bottom:2px}
   .rf{display:grid;grid-template-columns:minmax(2.9em,max-content) 1fr;gap:3px 8px;font-size:.92rem}
   .lb{font-size:.72rem;font-weight:700;color:var(--sub);padding-top:3px;max-width:5.6em;word-break:keep-all;overflow-wrap:anywhere}
-  .rv b{color:var(--sel)}
+  .rv b{color:var(--accent)}
   .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px}
-  a.qs{font-size:.68rem;font-weight:700;text-decoration:none;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--sel);white-space:nowrap}
+  a.qs{font-size:.68rem;font-weight:700;text-decoration:none;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--accent);white-space:nowrap}
   .nos{font-size:.68rem;color:var(--sub)}
   .qz{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .qz button{flex:1 1 30%;min-width:120px;border:0;background:var(--sel);color:var(--onsel);font-weight:800;border-radius:12px;padding:10px;cursor:pointer;font-family:inherit;font-size:.88rem}
-  .qz button.o{background:transparent;border:1.5px solid var(--sel);color:var(--sel)}
+  .qz button.o{background:transparent;border:1.5px solid var(--sel);color:var(--accent)}
   .qz button:disabled{opacity:.5;cursor:wait}
   .gq{background:var(--bg);border:1.5px solid var(--sel);border-radius:14px;padding:12px 14px;margin:12px 0 0}
-  .gq .tag{display:inline-block;font-size:.72rem;font-weight:700;background:var(--soft);color:var(--sel);border-radius:8px;padding:0 8px;margin-bottom:4px}
+  .gq .tag{display:inline-block;font-size:.72rem;font-weight:700;background:var(--soft);color:var(--accent);border-radius:8px;padding:0 8px;margin-bottom:4px}
   .gq .sc{float:right;font-size:.78rem;color:var(--sub);font-weight:700}
   .gq .pr{font-weight:800;font-size:1.02rem;line-height:1.7;margin:4px 0 8px}
   .gq .op{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;margin:7px 0;font-size:.95rem;font-family:inherit;cursor:pointer}
@@ -129,10 +130,10 @@
   .gq .ex{font-size:.88rem;background:var(--card);border-radius:10px;padding:9px 12px;margin-top:8px;line-height:1.8}
   .gq .act{display:flex;gap:8px;margin-top:10px}
   .gq .act button{flex:1;border:0;background:var(--sel);color:var(--onsel);font-weight:800;border-radius:12px;padding:10px;cursor:pointer;font-family:inherit}
-  .gq .act button.o{background:transparent;border:1.5px solid var(--sel);color:var(--sel)}
-  .gq .big{font-size:2.2rem;font-weight:900;color:var(--sel);text-align:center;line-height:1.3}
+  .gq .act button.o{background:transparent;border:1.5px solid var(--sel);color:var(--accent)}
+  .gq .big{font-size:2.2rem;font-weight:900;color:var(--accent);text-align:center;line-height:1.3}
   .gq ul{margin:8px 0 0;padding-left:1.2em;font-size:.86rem}
-  .gq .lnk{background:none;border:0;color:var(--sel);font-weight:700;cursor:pointer;font-family:inherit;font-size:.82rem;padding:0;text-decoration:underline}
+  .gq .lnk{background:none;border:0;color:var(--accent);font-weight:700;cursor:pointer;font-family:inherit;font-size:.82rem;padding:0;text-decoration:underline}
   .basis{font-size:.72rem;color:var(--sub);margin:16px 2px}
   .empty{text-align:center;color:var(--sub);padding:40px 10px}
   mark{background:#fde68a;color:inherit;border-radius:3px}
@@ -162,7 +163,7 @@
 <script src="practice.js"></script>
 <script src="miniquiz.js"></script>
 <script src="mask.js"></script>
-<script src="atlas_data.js?v=152"></script>
+<script src="atlas_data.js?v=379"></script>
 <link rel="stylesheet" href="ui.css">
 </head>
 <body>
@@ -228,7 +229,7 @@ function eraStyle(sec, r){
 }
 function renderRow(sec, r, i, kw){
   const fields = r.c.slice(1).map((v,j)=>v==='—'?'':`<div class="lb nomask">${esc(sec.cols[j+1])}</div><div class="rv">${hl(v,kw)}</div>`).join('');
-  const src = (r.src||[]).length ? r.src.map(srcLink).join('') : '<span class="nos">官方資料整理(歷屆未直接考)</span>';
+  const src = (r.src||[]).length ? PRACTICE.fold(r.src.map(srcLink)) : '<span class="nos">官方資料整理(歷屆未直接考)</span>';
   const tgb = r.f && TGCFG[sec.id] && window.TWGEO ? `<button type="button" class="tgb" data-tgf="${esc(r.f)}" data-tgt="${sec.id}">📍 圖上看</button>` : '';
   return `<div class="r" id="r-${sec.id}-${i}"${eraStyle(sec, r)}><div class="rk nomask">${hl(esc(plain(r.c[0])),kw)}</div><div class="rf">${fields}</div>
     ${figOf(r)}<div class="meta nomask">${tgb}${src}</div></div>`;

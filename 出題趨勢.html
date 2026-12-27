@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>出題趨勢</title>
-<!-- 出題趨勢 · v372(2026-12-20)
+<!-- 出題趨勢 · v379(2026-12-27)
      中文三科各主題出題熱圖(觀光資源概要、執業實務、執業法規都看 101–115 年):
      依「占當年題數比例」比較近 3 年與之前各年 → 升溫 / 降溫;點主題看細項、近 3 年考題,並可直接抽題練(miniquiz.js)。
      主題分類來自各科解析檔的 t / tt 欄。
-     變更履歷:v372 執業法規 101–105 年逐題核對、有主題分類,三科熱圖與升降溫都看 101–115 年(題庫來自 PRACTICE.load)
+     變更履歷:v379 頁首說明的「近 10 年」改成 101–115 年
+              v372 執業法規 101–105 年逐題核對、有主題分類,三科熱圖與升降溫都看 101–115 年(題庫來自 PRACTICE.load)
               v371 執業實務 101–105 年逐題核對、有主題分類,熱圖與升降溫改看 101–115 年(題庫來自 PRACTICE.load)
               v370 觀光資源概要 101–105 年逐題核對、有主題分類,熱圖與升降溫改看 101–115 年(題庫來自 PRACTICE.load)
               v359 篩選列可以「收起篩選」(同考點速記:黏在頂端,收起後只剩一行「科目 · 範圍 · 年份與題數」)
@@ -29,14 +30,14 @@
   }
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
     --bg:#10161d;--card:#18212b;--ink:#e5edf6;--sub:#9fb0c3;--line:#29343f;--soft:#13283a;
-    --sel:#38bdf8;--accent:#0ea5e9;--hd1:#082f49;--hd2:#0c4a6e;--onsel:#04223a;--heat:56,189,248;--heatink:#04223a;
+    --sel:#38bdf8;--accent:#0ea5e9;--hd1:#082f49;--hd2:#0c4a6e;--onsel:#fff;--heat:56,189,248;--heatink:#04223a;
     --up:#fdba74;--upbg:#3b2414;--down:#cbd5e1;--downbg:#273341;
     --ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#3a1c1c;--warn:#fcd34d;--warnbg:#3a2e10;
     --shadow:0 1px 6px rgba(0,0,0,.3);
   }}
   :root[data-theme="dark"]{
     --bg:#10161d;--card:#18212b;--ink:#e5edf6;--sub:#9fb0c3;--line:#29343f;--soft:#13283a;
-    --sel:#38bdf8;--accent:#0ea5e9;--hd1:#082f49;--hd2:#0c4a6e;--onsel:#04223a;--heat:56,189,248;--heatink:#04223a;
+    --sel:#38bdf8;--accent:#0ea5e9;--hd1:#082f49;--hd2:#0c4a6e;--onsel:#fff;--heat:56,189,248;--heatink:#04223a;
     --up:#fdba74;--upbg:#3b2414;--down:#cbd5e1;--downbg:#273341;
     --ok:#5ad48a;--okbg:#173023;--no:#ff8080;--nobg:#3a1c1c;--warn:#fcd34d;--warnbg:#3a2e10;
     --shadow:0 1px 6px rgba(0,0,0,.3);
@@ -70,12 +71,12 @@
   th{color:var(--sub);font-weight:700;font-size:.7rem}
   th.tl,td.tl{position:sticky;left:0;z-index:1;background:var(--card);text-align:left;min-width:108px;max-width:150px;padding-right:6px}
   td.tl button{width:100%;text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:3px 2px;line-height:1.35;font-size:.8rem}
-  td.tl button[aria-expanded="true"]{color:var(--sel)}
+  td.tl button[aria-expanded="true"]{color:var(--accent)}
   td.c{border-radius:6px;font-weight:700;color:var(--ink)}
   td.c.z{color:var(--sub);opacity:.45;font-weight:400}
   td.c.hi{color:var(--heatink)}
   td.tot{font-weight:800;color:var(--sub)}
-  tr.gh td{text-align:left;font-weight:800;font-size:.82rem;color:var(--sel);padding:8px 2px 2px;height:auto}
+  tr.gh td{text-align:left;font-weight:800;font-size:.82rem;color:var(--accent);padding:8px 2px 2px;height:auto}
   .ghl{position:sticky;left:2px;white-space:nowrap}
   .tr{display:inline-block;font-size:.66rem;font-weight:800;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
   .tr.up{background:var(--upbg);color:var(--up)} .tr.down{background:var(--downbg);color:var(--down)}
@@ -86,14 +87,14 @@
   .tags span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 7px;font-size:.74rem}
   .ql{list-style:none;margin:0;padding:0}
   .ql li{padding:5px 0;border-top:1px solid var(--line);font-size:.82rem;line-height:1.55}
-  .ql a{color:var(--sel);font-weight:800;text-decoration:none;margin-right:6px;white-space:nowrap}
+  .ql a{color:var(--accent);font-weight:800;text-decoration:none;margin-right:6px;white-space:nowrap}
   .stale{font-size:.7rem;color:var(--warn);background:var(--warnbg);border-radius:6px;padding:0 5px;margin-left:4px}
   .qbtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
   .qbtns button{flex:1;min-width:130px;border:0;background:var(--sel);color:var(--onsel);font-weight:800;border-radius:12px;padding:9px;cursor:pointer;font-family:inherit;font-size:.86rem}
-  .qbtns button.o{background:transparent;border:1.5px solid var(--sel);color:var(--sel)}
+  .qbtns button.o{background:transparent;border:1.5px solid var(--sel);color:var(--accent)}
   .qbtns button:disabled{opacity:.5;cursor:wait}
   .qbtns a.qa{flex:1;min-width:130px;text-align:center;text-decoration:none;background:var(--sel);color:var(--onsel);font-weight:800;border-radius:12px;padding:9px;font-size:.86rem}
-  .qbtns a.qa.o{flex:0 1 auto;background:transparent;border:1.5px solid var(--sel);color:var(--sel)}
+  .qbtns a.qa.o{flex:0 1 auto;background:transparent;border:1.5px solid var(--sel);color:var(--accent)}
   .legend{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--sub);margin:6px 0 2px;flex-wrap:wrap}
   .legend i{display:inline-block;width:18px;height:12px;border-radius:3px}
   .empty{text-align:center;color:var(--sub);padding:40px 10px}
@@ -127,7 +128,7 @@
 <header><div class="wrap">
   <a class="home" href="考照中心.html">考照中心</a>
   <h1>出題趨勢</h1>
-  <p>中文三科各主題近 10 年各考幾題、近 3 年哪些升溫,點主題就能看考題、抽題練習</p>
+  <p>中文三科各主題 101–115 年各考幾題、近 3 年哪些升溫,點主題就能看考題、抽題練習</p>
 </div></header>
 
 <div class="bar fbar"><div class="wrap">
@@ -224,7 +225,7 @@ function render(){
     if (r.group && r.group !== lastG) { html += `<tr class="gh"><td colspan="${ys.length+2}"><span class="ghl">${esc(GROUPNAME[r.group]||r.group)}</span></td></tr>`; lastG = r.group; }
     const op = OPEN === r.key;
     html += `<tr><td class="tl"><button type="button" data-open="${esc(r.key)}" aria-expanded="${op}">${esc(r.label)}${r.trend?`<span class="tr ${r.trend}">${r.trend==='up'?'▲':'▼'}</span>`:''}</button></td>` +
-      ys.map(y=>{ const n = r.cnt[y]||0; return `<td class="c${n?'':' z'}${heatA(r.share[y], M.maxShare)>0.55?' hi':''}"${cellStyle(r.share[y], M.maxShare)} title="${y} 年:${n} 題(占 ${pct(r.share[y])})">${n||'·'}</td>`; }).join('') +
+      ys.map(y=>{ const n = r.cnt[y]||0; return `<td class="c${n?'':' z'}${heatA(r.share[y], M.maxShare)>0.7?' hi':''}"${cellStyle(r.share[y], M.maxShare)} title="${y} 年:${n} 題(占 ${pct(r.share[y])})">${n||'·'}</td>`; }).join('') +
       `<td class="tot">${r.total}</td></tr>`;
     if (op) html += `<tr class="dt"><td colspan="${ys.length+2}">${detail(r)}</td></tr>`;
   });

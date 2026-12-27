@@ -60,11 +60,11 @@ const JPPSG = {
     return '<details class="psg"' + (opt.open !== false && !opt.same ? ' open' : '') + '><summary>📖 ' + title + say + '</summary><div class="psgt' + (C ? ' spsg' : '') + '">' + body + '</div></details>';
   }
   try {
-    var css = '.psg{background:var(--chipt,#eef1f5);border:1px solid var(--line);border-radius:12px;margin:10px 0;font-size:.95rem}' +
-      '.psg>summary{cursor:pointer;padding:10px 14px;font-weight:700;color:var(--chiptk,#55647a);list-style:none}' +
+    var css = '.psg{background:var(--chipt,var(--bg,#eef1f5));border:1px solid var(--line);border-radius:12px;margin:10px 0;font-size:.95rem}' +
+      '.psg>summary{cursor:pointer;padding:10px 14px;font-weight:700;color:var(--chiptk,var(--sub,#55647a));list-style:none}' +
       '.psg>summary::-webkit-details-marker{display:none}.psg>summary::before{content:"▸ ";}.psg[open]>summary::before{content:"▾ ";}' +
       '.psg .psgt{padding:0 16px 12px}.psg .psgt p{margin:6px 0;line-height:1.9}' +
-      '.psg .bl{color:var(--sel,#4f46e5);font-weight:800}.psg .psgh{font-size:.82rem;color:var(--sub);margin:2px 0 6px}';
+      '.psg .bl{color:var(--accent,#4f46e5);font-weight:800}.psg .psgh{font-size:.82rem;color:var(--sub);margin:2px 0 6px}';
     var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
   } catch (e) {}
   window.JPREAD = { get: get, html: html };
