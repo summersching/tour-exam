@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>講義</title>
-<!-- 講義 · v379(2026-12-27)
+<!-- 講義 · v380(2026-12-30)
      五科講義閱讀頁:章節目錄(本章考情 · 已讀 · 章末測驗成績)、章節內容(📖 完整閱讀 / ⚡ 快速複習)、口訣總表、圖解與整理卡、易混比較
      內容檔:jy_pr2.js(執業法規)、jy_pr.js(執業實務)、jy_gh.js(觀光資源)、jy_en.js(外語英語)、jy_jp.js(外語日語)
      本章考情與章末測驗即時由題庫計算(practice.js);章末測驗用 miniquiz.js,排除法規已修正題(stale.js)
-     變更履歷:v379 網址可以帶 sec(第幾節,從 0 起):考點速記、必背 100 條的「講義 ›」直接捲到那一節
+     變更履歷:v380 新增三種版型:時差四步圖(tz,tzfig.js 畫)、代碼格(grid,★ 是考過的)、逐行讀法(read);【…更新】顯示成日期標籤;最近改的規定在「新制與法規異動 › 最近更新」
+              v379 網址可以帶 sec(第幾節,從 0 起):考點速記、必背 100 條的「講義 ›」直接捲到那一節
               v377 單字「考 N 次」改準:英語先把空格填回正解再比對(片語中間挖空也算)、不規則變化也算;日語的變化形、假名寫法、別的漢字寫法也算(jy_jp.js 的 alt),「最適当なものを選びなさい」這類題目用語不算;朗讀斷句換寫法,舊版 iPhone、iPad 也開得了
               v367 外語英語、日語 101~105 年併入各章題目、本章考情、章末測驗與本節練習(practice.js 外語 bank 改全部年份,閱讀題也併入);目錄的「10 年」改成依實際年數;單字「考 N 次」改算 101–115 年
               v358 科目、檢視、目錄分組、完整閱讀 / 快速複習多選一的按鈕組改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑、選中的自動捲進畫面)
@@ -261,6 +262,21 @@
   .jcard .cd div+div{margin-top:3px}
   .jcard li.cn{display:block;color:var(--sub);font-size:.8rem}
   .jcard li.cl{display:block}
+  /* v380 代碼格子 { t:'grid' }:一格一個代碼(★ 考過);逐行解讀 { t:'read' }:原文一行、下面拆開解釋;時差例題 { t:'tz' }:題目 + 三格圖 + 算式(tzfig.js) */
+  .jgrid,.jread,.jtz{margin:12px 0;background:var(--card);border-radius:14px;padding:10px 12px 12px}
+  .jgrid .mh,.jread .mh,.jtz .mh{color:var(--ac,var(--c1))}
+  .jgrid .gn{font-size:.8rem;font-weight:800;color:var(--sub);margin:11px 0 5px}
+  .jgrid .cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:5px}
+  .jgrid .cg.w{grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}
+  .jgrid .cc{background:var(--soft);border-radius:8px;padding:4px 7px 5px;font-size:.8rem;line-height:1.35;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+  .jgrid .cc b{display:block;font-size:.92rem;color:var(--ac,var(--c1))} .jgrid .cc b i{font-style:normal;color:var(--no);font-size:.76rem;margin-left:3px}
+  .jgrid .cc small{color:var(--sub);font-size:.72rem;margin-left:4px} .jgrid .cc .upd{margin:2px 0 0;padding:0 5px;font-size:.64rem} .jgrid .cc .upd::before{content:none}
+  .jread .rw{border-top:1px solid var(--line);padding:9px 0 8px} .jread .rw:first-of-type{border-top:0;padding-top:2px}
+  .jread code,.jread dt{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+  .jread code{display:block;font-size:.82rem;line-height:1.5;font-weight:700;color:var(--ink);background:var(--soft);border-radius:7px;padding:5px 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .jread .rs{font-size:.86rem;margin-top:5px;line-height:1.6}
+  .jread dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0 0;font-size:.84rem;line-height:1.55} .jread dt{font-weight:800;color:var(--ac,var(--c1));white-space:nowrap} .jread dd{margin:0}
+  .jtz .tzq{font-size:.93rem;line-height:1.65;margin:2px 0 4px;font-weight:700} .jtz .tzq .qref{font-weight:700}
   /* v286 位置圖:臺灣用縣市底圖(twgeo.js 靜態圖)、世界用世界圖(worldmap.js,ana.js 畫);圖下方是圖說與資料出處 */
   .jmap{margin:12px 0;background:var(--card);border:0;border-radius:14px;padding:10px 10px 12px}
   .jmap figcaption{font-weight:800;font-size:.88rem;margin:0 2px 8px}
@@ -499,9 +515,8 @@
   .jdlg .sw .swo{display:none} .jdlg .sw .swo.on{display:inline}
   .jdlg .sw .swi{font-size:.68em;margin-left:2px;opacity:.75} .jdlg .vz .sw .swi{display:none}
   .jdlg .dtools .swh{font-size:.75rem;color:var(--sub);align-self:center;margin-left:2px}
-  /* v274 點讀(英語、日語講義):右下角按鈕,開啟後點英文或日文字看意思和發音 */
-  #rdBtn{position:fixed;right:14px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:9999;border:0;border-radius:22px;padding:10px 15px;font-size:.9rem;font-weight:700;font-family:inherit;cursor:pointer;background:#5a6b82;color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.28)}
-  #rdBtn.on{background:#2563eb} #rdBtn[hidden]{display:none}
+  /* v380 點字查詞(英語、日語講義):章首按鈕列一顆、置頂章節列一顆 🔍(讀到一半也按得到);原本右下角的浮動按鈕拿掉 */
+  .tbtn[data-rd].on,.chnav .nb.on{background:var(--sel);border-color:var(--sel);color:var(--on)}
   /* v341 遮住中文改放在各區塊的按鈕列(本節練習、歷屆範例、示範例題、文法例句、高頻字句,跟單字表、會話同一顆「🙈 遮住中文」,
      不再有右下角按鈕):按了這一區的中文翻譯變模糊(題目與選項的中譯、問與答、英語選項裡夾的中文),點一下模糊的地方只看那一段 */
   .hidez .szh,.hidez .oz,.hidez .sqa-z,.hidez .zhr{filter:blur(6px);user-select:none}
@@ -514,7 +529,6 @@
   .sqa-note{font-size:.84rem;color:var(--sub);margin:6px 0} .sqa-g{margin:6px 0 12px}
   #glossPop,.jlk{z-index:10002!important}
   body.jlk-on .jdlg .den,body.jlk-on .jvoc .vw,body.jlk-on .jvoc .ve .en,body.jlk-on .jgram .geg .en,body.jlk-on .jex .stem,body.jlk-on .jex .op{cursor:help}
-  @media print{#rdBtn{display:none!important}}
   @media print{.spk.sm{display:none!important}.hidez .szh,.hidez .oz,.hidez .sqa-z,.hidez .zhr,.hidez .peek{filter:none}}
   /* v273 講義內看完整詳解:從下方滑出的詳解視窗(不換頁) */
   .jex .xopen{display:inline-block;margin-top:6px;border:1.5px solid var(--c2);background:var(--card);color:var(--c2);border-radius:999px;padding:5px 13px;font-weight:700;font-size:.85rem;font-family:inherit;cursor:pointer}
@@ -798,11 +812,11 @@ function renderHot(J){
     if (GU.length) parts.push(['guess', '🔮 可能會考(推估)', `歷屆當過 2 次以上干擾選項、還沒當過正解的字詞,共 ${GU.length} 個:出題者用過的字,之後可能改當正解;只是推估,不保證會考`, GU.map(grow).join('')]);
     parts.push(['gram', '📐 講義句型總表', `講義各章的句型與用法,共 ${G.length} 則`, G.map(({ ch, b }) => `<div class="hpat"><div class="hph"><span>🧩 ${esc(b.lbl || '文法')} · ${esc(b.h || '')}</span><button class="hch" type="button" data-go="${esc(ch.id)}">第 ${ch.no} 章 →</button></div><ul>${b.pat.map(x => `<li>${mk(esc(x))}</li>`).join('')}</ul></div>`).join('')]);
     $('app').innerHTML = `<div class="jhot"><div class="tocnav"><select id="hotJump" aria-label="跳到某一段">${parts.map(([id, t]) => `<option value="${id}">${t}</option>`).join('')}</select></div>`
-      + `<div class="tip0">🔥 依歷屆試題統計:出題越多次的字句越該先背。點 🔊 聽發音,點「第 N 章 →」回講義看用法與例句。</div>` + ZTOOL   // v341 遮住中文
+      + `<div class="tip0">🔥 依歷屆試題統計:出題越多次的字句越該先背。點 🔊 聽發音,點「第 N 章 →」回講義看用法與例句。</div>` + ZTOOL.replace('</div>', RD.html('vt') + '</div>')   // v341 遮住中文;v380 點字查詞
       + parts.map(([id, t, sub, body]) => sec(id, t, sub) + body).join('') + '</div>';
   });
 }
-const QUICK = { h:1, how:1, key:1, fig:1, card:1, map:1, table:1, mn:1, tip:1, trap:1, cmp:1, stale:1, self:1, link:1, vocab:1, gram:1, pron:1, demo:1 };   // 快速複習顯示的區塊(v328 加示範例題)
+const QUICK = { h:1, how:1, key:1, fig:1, card:1, map:1, table:1, mn:1, tip:1, trap:1, cmp:1, stale:1, self:1, link:1, vocab:1, gram:1, pron:1, demo:1, tz:1, grid:1, read:1 };   // 快速複習顯示的區塊(v328 加示範例題;v380 加時差例題、代碼格子、逐行解讀)
 const QUIZ_N = 10, PROG_KEY = 'jy_prog';
 /* v253 章節分組:[組名, 起章, 迄章](目錄的分組標籤與標題、章節選單的群組;沒列的科目不分組) */
 const GROUPS = {
@@ -1198,9 +1212,11 @@ function cmpHtml(b){ return `<div class="jcmp"><div class="mh">⚖️ 易混比�
 /* v220 重點紅字:重點條列、重點表、易混比較裡的數字與日期(期限、金額、人數、年份)自動標紅;
    「」『』引號內(原文用語或錯誤選項)、括號內與「N 年考題」(考題出處)、「第 N 條」不自動標。
    內容檔可用 **關鍵詞** 手動標紅(條列、表格、解題技巧、易錯陷阱都適用);解題技巧與易錯陷阱只標手動標記,不自動標數字(避免把錯誤數字標成重點) */
-const HL_SKIP = /「[^」]*」|『[^』]*』|[(（][^()（）]*[)）]|第\s*\d+\s*(?:條|項|款|章|節|屆|類)(?:\s*之\s*\d+)?/g;
+const HL_SKIP = /【\d{3,4}[^】]*】|「[^」]*」|『[^』]*』|[(（][^()（）]*[)）]|第\s*\d+\s*(?:條|項|款|章|節|屆|類)(?:\s*之\s*\d+)?/g;
 const HL_NUM = /\d{2,3}\/\d{1,2}\/\d{1,2}|(?:新臺幣\s*)?\d[\d,]*(?:\.\d+)?(?:\s*[~～至到]\s*\d[\d,]*(?:\.\d+)?)?\s*(?:萬元|億元|元|美元|歐元|公斤|公尺|公分|公里|個工作天|工作天|小時|分鐘|個月|月|週|天|日|年|歲|人|次|倍|%|％)(?!考題)/g;
 const HL_MARK = /\*\*([^*]+?)\*\*/g;
+/* v380 最近才改的事實,內容檔寫「【2026/12/16 更新】」→ 顯示成小標籤(樣式在 ui.css 的 .upd) */
+const updTag = s => s.replace(/【(\d{3,4}\/[^】]*更新)】/g, '<span class="upd">$1</span>');
 function hlNum(s){
   let out = '', last = 0;
   s.replace(HL_SKIP, (m, i) => { out += s.slice(last, i).replace(HL_NUM, '<b class="kn">$&</b>') + m; last = i + m.length; return m; });
@@ -1210,15 +1226,15 @@ function hl(s){   // s 已經過 esc()
   s = rb(s);   // v263 日語注音
   let out = '', last = 0;
   s.replace(HL_MARK, (m, t, i) => { out += hlNum(s.slice(last, i)) + '<b class="kn">' + t + '</b>'; last = i + m.length; return m; });
-  return drefs(out + hlNum(s.slice(last)));   // v341 〔段-句 題型〕→ 短文句子按鈕
+  return updTag(drefs(out + hlNum(s.slice(last))));   // v341 〔段-句 題型〕→ 短文句子按鈕
 }
-function mk(s){ return drefs(rb(s.replace(HL_MARK, '<b class="kn">$1</b>'))); }   // 只轉手動標記;v263 {漢字|かな} 顯示成注音
+function mk(s){ return updTag(drefs(rb(s.replace(HL_MARK, '<b class="kn">$1</b>')))); }   // 只轉手動標記;v263 {漢字|かな} 顯示成注音
 const egOne = e => { const n = /^反例[:：]/.test(e), t = String(e).replace(/^(反例|例)[:：]\s*/, ''); return `<div class="ieg"><span class="iegl${n ? ' no' : ''}">${n ? '反例' : '例'}</span>${mk(esc(t))}</div>`; };   // v334 「反例:」開頭 → 紅色反例
 const egHtml = (b, i) => { const e = b.eg && b.eg[i]; if (!e) return ''; const h = egOne(e), r = b.t === 'how' ? qrefs(e) : ''; return r ? h.slice(0, -6) + r + '</div>' : h; };   // v351 考法拆解的例子:原題按鈕插在 .ieg 結尾
 /* v351 考法拆解例子的原題按鈕:用例子全文查 how_ref.js 的 HOWREF(對不到就不加) */
 function qrefs(e){ const r = typeof HOWREF !== 'undefined' && CUR && HOWREF[CUR.k] && HOWREF[CUR.k][e]; return r ? r.map(q => `<button type="button" class="qref" data-q="${esc(q)}" aria-expanded="false">📍 ${q.startsWith('guide') ? '導遊' : '領隊'} ${esc(q.split('-').slice(1).join('-'))}</button>`).join('') : ''; }
 function qrefToggle(btn){   // v351 在例子下面展開原題:題目、選項、官方答案 ✔、看完整詳解;再點收起
-  const host = btn.closest('.ieg'), key = btn.dataset.q, k = CUR.k, old = host.parentNode.querySelector(':scope > .qpop[data-q="' + key + '"]');
+  const host = btn.closest('.ieg, .tzq'), key = btn.dataset.q, k = CUR.k, old = host.parentNode.querySelector(':scope > .qpop[data-q="' + key + '"]');
   if (old){ old.remove(); btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); return; }
   btn.classList.add('on'); btn.setAttribute('aria-expanded', 'true');
   (CUR.d && CUR.d.map[key] ? Promise.resolve(CUR.d) : bankOf(k)).then(d => { const q = d && d.map[key]; if (!q || !btn.classList.contains('on') || host.parentNode.querySelector(':scope > .qpop[data-q="' + key + '"]')) return;
@@ -1250,6 +1266,15 @@ function pHtml(html){
   if (parts.length < 2) return `<p class="jp">${lead(html)}</p>`;
   return `<ul class="jp">${parts.map(x=>`<li>${lead(x)}</li>`).join('')}</ul>`;
 }
+/* v380 三種新版型 */
+const qrefBtn = q => `<button type="button" class="qref" data-q="${esc(q)}" aria-expanded="false">📍 ${q.startsWith('guide') ? '導遊' : '領隊'} ${esc(q.split('-').slice(1).join('-'))}</button>`;
+function tzHtml(b){ return `<div class="jtz"><div class="mh">🕐 ${esc(b.h)}</div><div class="tzq">${mk(esc(b.q))}${(b.key ? [].concat(b.key) : []).map(qrefBtn).join('')}</div><div class="xtz" data-tz="${esc(JSON.stringify(b.o))}"></div>${b.note ? `<div class="tn">${mk(esc(b.note))}</div>` : ''}</div>`; }
+function gridHtml(b){   // groups:[[組名, [[代碼, 名稱, 記號]…]]…];記號 1 或 '★' = 考過,其他文字 = 名稱後面的小字
+  const star = x => x === 1 || /^★/.test(String(x || '')), small = x => x === 1 ? '' : String(x || '').replace(/^★\s*/, '');
+  return `<div class="jgrid"><div class="mh">🔤 ${esc(b.h)}</div>${b.groups.map(([g, a]) => `${g ? `<div class="gn">${mk(esc(g))}</div>` : ''}<div class="cg${b.wide ? ' w' : ''}">${a.map(([c, n, x]) => `<div class="cc"><b>${esc(c)}${star(x) ? '<i title="歷屆考過">★</i>' : ''}</b>${mk(esc(n))}${small(x) ? `<small>${esc(small(x))}</small>` : ''}</div>`).join('')}</div>`).join('')}${b.note ? `<div class="tn">${mk(esc(b.note))}</div>` : ''}</div>`;
+}
+function readHtml(b){ return `<div class="jread"><div class="mh">🔎 ${esc(b.h)}</div>${b.lines.map(([c, x]) => `<div class="rw"><code>${esc(c)}</code>${Array.isArray(x) ? `<dl>${x.map(([s, m]) => `<dt>${esc(s)}</dt><dd>${mk(esc(m))}</dd>`).join('')}</dl>` : `<div class="rs">${mk(esc(x))}</div>`}</div>`).join('')}${b.note ? `<div class="tn">${mk(esc(b.note))}</div>` : ''}</div>`; }
+const AGG_FIG = { fig: figHtml, card: cardHtml, map: mapHtml, tz: tzHtml, grid: gridHtml, read: readHtml };   // 「圖解與整理卡」總覽收的區塊
 function blockHtml(k, b, d){
   if (cfg.mode === 'quick' && !QUICK[b.t]) return '';
   switch (b.t){
@@ -1260,6 +1285,9 @@ function blockHtml(k, b, d){
     case 'fig': return figHtml(b);
     case 'card': return cardHtml(b);
     case 'map': return mapHtml(b);
+    case 'tz': return tzHtml(b);
+    case 'grid': return gridHtml(b);
+    case 'read': return readHtml(b);
     case 'link': return `<a class="jlink" href="${esc(b.href)}">${esc(b.text)}</a>`;
     case 'table': return `<div class="jtbl"><div class="th">📋 ${esc(b.h)}</div>${tableHtml(b.head.map(esc), b.rows.map(r=>r.map(tdHtml)), b.stack)}${b.note?`<div class="tn">${esc(b.note)}</div>`:''}</div>`;
     case 'mn': return mnHtml(b, false);
@@ -1304,7 +1332,7 @@ function hydrateLawRef(){
    長段切成短句再唸(部分瀏覽器長句會中斷);朗讀中點任一區塊 → 從那裡開始;語速記在 pref_jy_rate */
 const TTS = (() => {
   const SS = window.speechSynthesis, RATES = [0.8, 1, 1.2, 1.5];
-  const SEL = '.chhead, .exam, .jhow, .jh, .jp, .jkey, .jfig, .jcard, .jmap, .jtbl, .jmn, .jtip, .jtrap, .jcmp, .jstale, .jlaw, .jex, .jdemo, .jself, .jvoc, .jdlg, .jgram, .jpron';
+  const SEL = '.chhead, .exam, .jhow, .jh, .jp, .jkey, .jfig, .jcard, .jmap, .jtbl, .jmn, .jtip, .jtrap, .jcmp, .jstale, .jlaw, .jex, .jdemo, .jself, .jvoc, .jdlg, .jgram, .jpron, .jtz, .jgrid, .jread';
   let Q = [], bi = 0, si = 0, on = false, paused = false, tok = 0, voice = null, enVoice = null, jaVoice = null;
   let rate = +PRACTICE.LSget('pref_jy_rate', 1); if (RATES.indexOf(rate) < 0) rate = 1;
   const pickVoice = () => { const vs = SS ? SS.getVoices() : []; voice = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_](Hant|HK)/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
@@ -1327,6 +1355,9 @@ const TTS = (() => {
       const rows = [...el.querySelectorAll('tbody tr')].map(tr => [...tr.children].map((td, i) => (i && th[i] ? th[i] + '：' : '') + T(td)).join(',')).join('。');
       return [T(el.querySelector('.th, .mh')), rows, T(el.querySelector('.tn'))].filter(Boolean).join('。');
     }
+    if (el.matches('.jtz')) return [T(el.querySelector('.mh')), T(el.querySelector('.tzq')), lis(el), T(el.querySelector('.tzsum'))].filter(Boolean).join('。');   // v380 時差例題:題目、算式
+    if (el.matches('.jgrid')) return T(el.querySelector('.mh')) + '。' + [...el.querySelectorAll('.gn, .cc')].map(c => c.matches('.gn') ? T(c) : T(c.querySelector('b')).replace('★', '') + '，' + T(c).replace(T(c.querySelector('b')), '')).join('。');
+    if (el.matches('.jread')) return [T(el.querySelector('.mh')), ...[...el.querySelectorAll('dl, .rs')].map(x => x.matches('.rs') ? T(x) : [...x.querySelectorAll('dt')].map(dt => T(dt) + '，' + T(dt.nextElementSibling)).join('。'))].filter(Boolean).join('。');
     if (el.matches('.jkey')) return '重點。' + lis(el);
     if (el.matches('.jtip, .jtrap, .jhow')) return T(el.querySelector('.mh')) + '。' + lis(el);
     if (el.matches('.jmn')) return [T(el.querySelector('.mh')), T(el.querySelector('.mt')), T(el.querySelector('.mx'))].filter(Boolean).join('。');
@@ -1456,7 +1487,7 @@ const SAY = (() => {
   }
   return { say, play, stop, log };
 })();
-/* v274 點讀(英語、日語講義):右下角「📖 點讀」打開後 ——
+/* v274 點讀 → v380 改名「🔍 點字查詞」,按鈕放在章首按鈕列、置頂章節列、高頻字句的按鈕列;打開後 ——
    英語:點英文字 → 中文、音標、🔊(glossary.js,離線英文字典 dict.json);
    日語:點日文字 → 讀音、原形、詞性、中文、🔊(jplook.js:kuromoji 斷詞,詞庫 = 講義單字表 + 日文詳解的語彙)。
    中日混排的說明、表格只在點到的那段字有假名時才查;中文翻譯、讀音欄不查。換科目時自動關閉 */
@@ -1464,47 +1495,42 @@ const RD = (() => {
   const JP_ALLOW = '.jdlg .den, .jvoc .vw, .jvoc .ve .en, .jgram .geg .en, .jpron .vw, .jex .stem, .jex .op, #xsheet .xs-stem, #xsheet .xs-op, #xsheet .psgt, .jex .psgt, .hrow .hw';
   const JP_MIXED = '.jgram .gpat div, .jtbl td, .jcmp td, .jcard .ct, .jcard .cd div, .jcard li.cn, .jcard .tn, .jkey li, .jtip li, .jtrap li, .jself li, .jmn, #xsheet .xs-ana, #xsheet .box, #xsheet .xs-voc td, .hpat li';
   const JP_SKIP = '.oz, .vz, .yomi, .pos, .szh, .ipa, .spk, .ans';
-  let btn = null, on = false, subj = null, tok = null, busy = false, attached = false;
-  const label = t => { if (btn) btn.textContent = t; };
-  function mount(){
-    if (btn) return;
-    btn = document.createElement('button'); btn.id = 'rdBtn'; btn.type = 'button'; btn.hidden = true; btn.textContent = '📖 點讀';
-    btn.setAttribute('aria-pressed', 'false'); btn.title = '點讀:打開後點英文或日文字,看意思和發音';
-    document.body.appendChild(btn);
-    btn.addEventListener('click', e => { e.stopPropagation(); set(!on); });
-  }
+  let on = false, subj = null, tok = null, busy = false, attached = false, text = '🔍 點字查詞';
+  const NAME = '🔍 點字查詞', TIP = '點字查詞:打開後點英文或日文字,看意思和發音';
+  /* 按鈕的 HTML:html('tbtn') 章首按鈕列、html('vt') 高頻字句、html('nb') 置頂章節列(只有 🔍);中文三科不顯示 */
+  const html = cls => !/^(en|jp)$/.test(cfg.subj) ? '' : cls === 'nb'
+    ? `<button class="nb${on ? ' on' : ''}" type="button" data-rd="i" aria-pressed="${on}" aria-label="點字查詞" title="${TIP}">🔍</button>`
+    : `<button class="${cls}${on ? ' on' : ''}" type="button" data-rd="t" id="rdBtn" aria-pressed="${on}" title="${TIP}">${text}</button>`;
+  const label = t => { text = t; document.querySelectorAll('[data-rd]').forEach(x => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); if (x.dataset.rd === 't') x.textContent = t; }); };
   const jpExtra = () => { const J = JY.jp; return J ? J.chapters.flatMap(ch => ch.blocks.filter(b => b.t === 'vocab').flatMap(b => b.items.map(x => [plainText(x[0]), x[1], x[3]]))) : []; };
   const fail = msg => { set(false); TTS.flash(msg); };
   function enOn(v){
     if (window.GLOSS){ GLOSS.setOn(v); return; }
     if (!v) return;
-    window.GLOSS_MANUAL = true; label('📖 字典載入中…');
-    PRACTICE.loadJs('glossary.js').then(() => { if (on && subj === 'en'){ GLOSS.setOn(true); label('📖 點讀:開'); } }).catch(() => fail('點讀字典載入失敗,請稍後再試'));
+    label('🔍 字典載入中…');
+    PRACTICE.loadJs('glossary.js').then(() => { if (on && subj === 'en'){ GLOSS.setOn(true); label(NAME + ':開'); } }).catch(() => fail('字典載入失敗,請稍後再試'));
   }
   function jpOn(v){
     if (!v){ if (window.JPLOOK) JPLOOK.setOn(false); return; }
     if (tok && window.JPLOOK){ JPLOOK.setOn(true); return; }
-    if (busy) return; busy = true; label('📖 日文字典載入中…');
+    if (busy) return; busy = true; label('🔍 日文字典載入中…');
     Promise.all([window.kuromoji ? null : PRACTICE.loadJs('kuromoji/kuromoji.js'), window.JPLOOK ? null : PRACTICE.loadJs('jplook.js')])
       .then(() => new Promise((ok, no) => kuromoji.builder({ dicPath: 'dict/' }).build((err, tk) => err ? no(err) : ok(tk))))
       .then(tk => {
         tok = tk; busy = false;
         if (!attached){ attached = true; JPLOOK.attach(document.body, { tokenizer: () => tok, speak: t => SAY.say(t), romaji: () => false, allow: JP_ALLOW, mixed: JP_MIXED, skip: JP_SKIP, extra: jpExtra }); }
-        if (on && subj === 'jp'){ JPLOOK.setOn(true); label('📖 點讀:開'); }
+        if (on && subj === 'jp'){ JPLOOK.setOn(true); label(NAME + ':開'); }
       })
       .catch(() => { busy = false; fail('日文字典載入失敗,請稍後再試'); });
   }
   function set(v){
-    mount(); on = !!v;
-    btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); label(on ? '📖 點讀:開' : '📖 點讀');
+    on = !!v; label(on ? NAME + ':開' : NAME);
     if (subj === 'en') enOn(on); else if (subj === 'jp') jpOn(on);
   }
   function sync(){
-    mount();
     if (cfg.subj !== subj){ if (on) set(false); subj = cfg.subj; }
-    btn.hidden = !(subj === 'en' || subj === 'jp');
   }
-  return { sync, set, isOn: () => on };
+  return { sync, set, html, isOn: () => on };
 })();
 function renderBar(){
   const S = SUBJS;
@@ -1513,7 +1539,7 @@ function renderBar(){
     return `<button class="chip${cfg.subj===s.k?' on':''}" type="button" data-subj="${s.k}">${s.name}<span class="n">${n}</span></button>`; }).join('');
   $('tabsRow').style.display = cfg.view === 'ch' ? 'none' : '';
   $('tabs').innerHTML = viewsOf(cfg.subj).map(([v,l])=>`<button class="tab${cfg.view===v?' on':''}" type="button" data-view="${v}">${l}</button>`).join('');
-  RD.sync();   // v274 點讀按鈕:英語、日語才顯示,換科目時關閉
+  RD.sync();   // 點字查詞:換科目時關閉
 }
 function noData(){
   return `<div class="card empty">📌 本科講義製作中。</div>`;
@@ -1535,13 +1561,13 @@ function renderToc(J){
 }
 function renderAgg(J, type){
   const items = [];
-  J.chapters.forEach(ch=>ch.blocks.forEach(b=>{ if (b.t === type || (type === 'fig' && (b.t === 'card' || b.t === 'map'))) items.push({ ch, b }); }));   // v285 圖解總覽也收整理卡;v286 位置圖
+  J.chapters.forEach(ch=>ch.blocks.forEach(b=>{ if (b.t === type || (type === 'fig' && AGG_FIG[b.t])) items.push({ ch, b }); }));   // v285 圖解總覽也收整理卡;v286 位置圖
   const tip = type === 'mn' ? '🎵 全科口訣集中在這裡。預設遮住口訣內容,先看主題自己想一想,再點一下對答案。'
     : type === 'fig' ? '🖼 全科的圖解(示意圖)、位置圖(地圖)與重點整理卡集中在這裡,適合考前快速翻一遍。' : '⚖️ 容易搞混的概念並排比較;點章名可以回到該章。';
   const tools = type === 'mn' ? `<div class="tools"><button class="tbtn" type="button" id="maskAll">${cfg.mask?'👀 全部顯示':'🙈 全部遮住'}</button></div>` : '';
   const chs = J.chapters.filter(ch=>items.some(x=>x.ch===ch));
   const jump = chs.length > 1 ? `<div class="tocnav"><select id="aggJump" aria-label="跳到某一章"><option value="">📑 跳到某一章(共 ${items.length} 則)</option>${chs.map(ch=>`<option value="${esc(ch.id)}">第 ${ch.no} 章 ${esc(ch.t)}(${items.filter(x=>x.ch===ch).length})</option>`).join('')}</select></div>` : '';
-  $('app').innerHTML = jump + `<div class="tip0">${tip}</div>${tools}<div class="agg">` + (items.length ? items.map(({ch,b})=>`<div class="it" data-agg="${esc(ch.id)}"><div class="gl"><a class="jlink" href="?ch=${encodeURIComponent(ch.id)}" data-ch="${esc(ch.id)}">第 ${ch.no} 章 ${esc(ch.t)} →</a></div>${type==='mn'?mnHtml(b, cfg.mask):type==='fig'?(b.t==='card'?cardHtml(b):b.t==='map'?mapHtml(b):figHtml(b)):cmpHtml(b)}</div>`).join('') : '<div class="empty">本科目前還沒有內容</div>') + '</div>';
+  $('app').innerHTML = jump + `<div class="tip0">${tip}</div>${tools}<div class="agg">` + (items.length ? items.map(({ch,b})=>`<div class="it" data-agg="${esc(ch.id)}"><div class="gl"><a class="jlink" href="?ch=${encodeURIComponent(ch.id)}" data-ch="${esc(ch.id)}">第 ${ch.no} 章 ${esc(ch.t)} →</a></div>${type==='mn'?mnHtml(b, cfg.mask):type==='fig'?AGG_FIG[b.t](b):cmpHtml(b)}</div>`).join('') : '<div class="empty">本科目前還沒有內容</div>') + '</div>';
   JMAP.fill();   // v286 位置圖
 }
 /* v287 內文「第 N 條」連結:artlaw.js 判斷是哪一部法(明寫的法規名或簡稱、「、第 N 條」接續、各章各節人工判讀;不明確的不連),
@@ -1730,12 +1756,12 @@ function renderChapter(){
   const nav = `<div class="chnav"><button class="nb" type="button" ${prev?`data-go="${esc(prev.id)}"`:'disabled'} aria-label="上一章" title="上一章">←</button>
     <select class="chsel" aria-label="章節選單"><option value="@toc">📑 回章節目錄</option>${chOptions(J, ch.id)}</select>
     <select class="secsel" aria-label="本章小節"><option value="">§ 本章小節</option>${secs.map((b,n)=>`<option value="${n}">${esc(b.text)}</option>`).join('')}</select>
-    <button class="nb" type="button" ${next?`data-go="${esc(next.id)}"`:'disabled'} aria-label="下一章" title="下一章">→</button></div>`;
+    <button class="nb" type="button" ${next?`data-go="${esc(next.id)}"`:'disabled'} aria-label="下一章" title="下一章">→</button>${RD.html('nb')}</div>`;
   const exam = st ? `<div class="exam">📊 <b>本章考情</b>:歷屆(${st.years[0]}~${st.years[st.years.length-1]} 年)共 <b>${st.n}</b> 題(導遊 ${st.guide}、領隊 ${st.leader}),近 3 年 <b>${st.recent}</b> 題;章末測驗可出 ${st.quiz.length} 題(已排除法規已修正題)。</div>${chartSvg(st)}` : '';
   $('app').innerHTML = nav + `<div class="card chhead"><div class="chno">${esc(J.name)} · 第 ${ch.no} 章</div><div class="cht">${esc(ch.t)}</div><div class="chs sub" title="點一下展開或收合">${esc(ch.sub)}</div>
     <div class="chs">資料截至 ${esc(ch.ver)}</div>
     <div class="tools"><span class="segc"><button type="button" data-mode="full" class="${cfg.mode==='full'?'on':''}">📖 完整閱讀</button><button type="button" data-mode="quick" class="${cfg.mode==='quick'?'on':''}">⚡ 快速複習</button></span>
-    <button class="tbtn" type="button" data-act="read">${p.read?'✅ 已讀':'標記已讀'}</button><button class="tbtn" type="button" data-act="tts">🔊 朗讀</button><button class="tbtn" type="button" data-act="memo">考前速記</button><button class="tbtn" type="button" data-act="print">🖨 列印</button></div></div>`
+    <button class="tbtn" type="button" data-act="read">${p.read?'✅ 已讀':'標記已讀'}</button><button class="tbtn" type="button" data-act="tts">🔊 朗讀</button><button class="tbtn" type="button" data-act="memo">考前速記</button>${RD.html('tbtn')}<button class="tbtn" type="button" data-act="print">🖨 列印</button></div></div>`
     + exam + nlHtml(k, ch, d) + bodyHtml(k, ch, d, d && st ? sqAssign(ch, st.quiz) : [])
     + `<div class="end"><button class="tbtn fill" type="button" data-act="quiz"${st&&st.quiz.length?'':' disabled'}>📝 章末測驗 ${QUIZ_N} 題</button><button class="tbtn" type="button" data-act="quizall"${st&&st.quiz.length?'':' disabled'}>📚 本章全部 ${st?st.quiz.length:0} 題</button>
       <button class="tbtn" type="button" data-act="read">${p.read?'✅ 已讀':'標記已讀'}</button>
@@ -1929,6 +1955,7 @@ function openX(k, key, src, keep){
 }
 
 $('app').addEventListener('click', e=>{
+  if (e.target.closest('[data-rd]')){ RD.set(!RD.isOn()); return; }   // v380 點字查詞
   const sqo = e.target.closest('[data-sqo]'); if (sqo){ sqaToggle(sqo.dataset.sqo === '1'); return; }   // v357 問與答:顯示選項 / 只看正解
   const qr = e.target.closest('.qref'); if (qr){ qrefToggle(qr); return; }   // v351 考法拆解例子的原題
   if (e.target.closest('.hidez')){ const pk = e.target.closest('.vz, .szh, .oz, .sqa-z, .zhr'); if (pk && !pk.classList.contains('peek')){ pk.classList.add('peek'); return; } }   // v341 遮住中文的區塊:點一下模糊的地方只看那一段

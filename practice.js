@@ -88,9 +88,9 @@
   function dkey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function wbAdd(s, q, picked) {
     var C = S(s), o = LSget(C.wb, {}), id = key(q), now = Date.now();
-    if (s === 'en') {   /* 英語錯題本存整題(錯題本.html 直接用這份資料顯示),格式同英語詳解頁 */
+    if (s === 'en') {   /* 英語錯題本的證照欄叫 cert;v380 起只存題號和作答,題目由錯題本.html 依題庫顯示 */
       var e = o[id] || {};
-      o[id] = { cert: q.c, y: q.y, no: q.no, type: q.type, topic: q.topic, star: q.star, stem: q.stem, opts: q.opts, ans: q.ans, zh: q.zh, ana: q.ana, skill: q.skill || '', note: q.note || '', gram: q.gram || '', real: q.real || '', vocab: q.vocab || [], picked: picked, wrong: (e.wrong || 0) + 1, ts: now };
+      o[id] = { cert: q.c, y: q.y, no: q.no, picked: picked, wrong: (e.wrong || 0) + 1, ts: now };
       LSset(C.wb, o);
       return;
     }

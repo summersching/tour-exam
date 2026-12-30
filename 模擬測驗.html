@@ -60,7 +60,7 @@
   .btn:hover{border-color:var(--accent)}
   /* B3 答題卡題號導覽 */
   .navbtn{padding:7px 12px;font-size:.84rem}
-  .navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;padding:10px 0 2px}
+  .navgrid{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;padding:10px 0 2px;max-height:46vh;overflow-y:auto}   /* v380 佔滿整行(原本被擠成一直排) */
   .navcell{border:1.4px solid var(--line);background:var(--card);color:var(--sub);border-radius:8px;
     padding:6px 0;text-align:center;cursor:pointer;font-size:.82rem;font-weight:700;font-family:inherit}
   .navcell.done{background:var(--selbg);color:var(--accent);border-color:var(--sel)}
@@ -216,7 +216,7 @@ const WB_KEY='wrongbook_en';
 function wbLoad(){try{return JSON.parse(localStorage.getItem(WB_KEY)||'{}');}catch(e){return{};}}
 function wbSave(o){try{localStorage.setItem(WB_KEY,JSON.stringify(o));}catch(e){}}
 function wbAdd(q,picked){var o=wbLoad(),id=q.c+'-'+q.y+'-'+q.no,e=o[id]||{};
-  o[id]={cert:q.c,y:q.y,no:q.no,type:q.type,topic:q.topic,star:q.star,stem:q.stem,opts:q.opts,ans:q.ans,zh:q.zh,ana:q.ana,skill:q.skill||'',note:q.note||'',gram:q.gram||'',real:q.real||'',vocab:q.vocab||[],picked:picked,wrong:(e.wrong||0)+1,ts:Date.now()};
+  o[id]={cert:q.c,y:q.y,no:q.no,picked:picked,wrong:(e.wrong||0)+1,ts:Date.now()};
   wbSave(o);}
 function wbRemove(q){var o=wbLoad();delete o[q.c+'-'+q.y+'-'+q.no];wbSave(o);}
 /* 觀光錯題本(獨立命名空間,只存 id+作答,渲染時由 gh.js/gh_ana.js 補齊,避免與英文題庫衝突) */
@@ -409,10 +409,10 @@ function updateModeUI(){
   document.getElementById('rowTopic').classList.toggle('hidden',whole||cfg.subj!=='gh');
   document.getElementById('rowStale').classList.toggle('hidden',whole||!isCn());   // 隨機組卷才能排除法規已修正題;整卷維持原卷
   document.getElementById('rowPick').classList.toggle('hidden',whole||!isCn());    // v208 依出題趨勢抽題:中文三科的隨機組卷
-  const YEARS=[...new Set(curBank().map(q=>q.y))].sort();
+  const YEARS=[...new Set(curBank().map(q=>q.y))].sort((a,b)=>b-a);   // v380 新的年份在前(同其他頁)
   if(whole){
     if(cfg.cert==='all')cfg.cert='leader';
-    if(cfg.year==='all'||!YEARS.includes(cfg.year))cfg.year=YEARS[YEARS.length-1];
+    if(cfg.year==='all'||!YEARS.includes(cfg.year))cfg.year=YEARS[0];
     mkChips('sCert',[{v:'leader',t:'領隊'},{v:'guide',t:'導遊'}],'cert');
     mkChips('sYear',YEARS.map(y=>({v:y,t:y+'年'})),'year');
   }else{
@@ -433,7 +433,7 @@ function syncSubjectUI(){
     : cfg.subj==='jp'
     ? '外語日語 · 讀音/文法/敬語/觀光接待/讀解 · 官方標準答案 · 🔊 發音'
     : '字彙 · 對話 · 文法 · 閱讀(第 71–80 題附文章;整卷模擬為完整 80 題)';
-  const YEARS=[...new Set(curBank().map(q=>q.y))].sort();
+  const YEARS=[...new Set(curBank().map(q=>q.y))].sort((a,b)=>b-a);   // v380 新的年份在前(同其他頁)
   if(cfg.year!=='all'&&!YEARS.includes(cfg.year))cfg.year='all';
   mkChips('sYear',[{v:'all',t:'全部'}].concat(YEARS.map(y=>({v:y,t:y+'年'}))),'year');
 }
@@ -602,6 +602,7 @@ function submit(forced){
     var b=document.getElementById('submitBtn'),b2=document.getElementById('submitBtn2');
     if(b)b.textContent='還有 '+un+' 題未答,再按交卷';
     if(b2)b2.textContent='還有 '+un+' 題未作答,再按一次交卷計分';
+    document.getElementById('navGrid').classList.add('hidden');   // v380 題號表開著會蓋住要補答的那一題
     // B6 跳到第一題未答並閃爍提示
     var firstUn=-1;for(var k=0;k<paper.length;k++){if(picks[k]==null){firstUn=k;break;}}
     if(firstUn>=0){var card=document.getElementById('qc'+firstUn);

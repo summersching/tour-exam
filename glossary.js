@@ -1,7 +1,8 @@
-/* 點讀即查 — 點英文字看中文小框(離線,字典 dict.json;字義和音標都是自己寫的,由 開發工具/build_dict.js 產生)
-   開啟「點讀」後,點任一英文字跳出:單字 + 音標 + 中文 + 🔊;會攔截點擊,測驗中不會誤選答案。
-   頁面先設 window.GLOSS_MANUAL = true(講義)時不另外產生右下角按鈕,改由頁面用 GLOSS.setOn(true/false) 控制。
-   變更履歷:v376 (2026-12-25) 換成自己寫的字典;變化形(took)顯示原形(take);check-in 這種字整個查;café 查得到;
+/* 點字查詞 — 點英文字看中文小框(離線,字典 dict.json;字義和音標都是自己寫的,由 開發工具/build_dict.js 產生)
+   開啟「🔍 點字查詞」後,點任一英文字跳出:單字 + 音標 + 中文 + 🔊;會攔截點擊,測驗中不會誤選答案。
+   按鈕由頁面放在自己的按鈕列(id="glossBtn");講義用自己的按鈕,以 GLOSS.setOn(true/false) 控制。
+   變更履歷:v380 (2026-12-28) 拿掉右下角的「📖 點讀」浮動按鈕,改用頁面按鈕列的「🔍 點字查詞」(名稱同日語)
+        v376 (2026-12-25) 換成自己寫的字典;變化形(took)顯示原形(take);check-in 這種字整個查;café 查得到;
               名詞、動詞唸法不同的字兩種都列;點到音標不跳框;字典還在載入時會說明
         v378  音標補齊(只剩中文拼音的地名人名、縮寫等 150 個不標);音標欄剛好拼成別的字時也不跳框
             v274 (2026-11-14) 加 GLOSS_MANUAL 與 GLOSS.setOn / isOn(講義點讀用) */
@@ -12,14 +13,10 @@
   /* 深色:跟系統(未指定主題時)或 App 內「深色」設定 */
   function dark(p) {
     return p + '#glossPop{background:#1b2029;color:#e8edf5;border-color:#333d4d}' + p + '#glossPop .gw{color:#5b8cff}' + p + '#glossPop .gz{color:#e8edf5}' +
-      p + '#glossPop .gp{color:#57cdd8}' + p + '#glossPop .gb,' + p + '#glossPop .gt{color:#9aa7ba}' + p + '#glossPop .gsay{border-color:#333d4d}' + p + '#glossBtn{background:#3a4658}' + p + '#glossBtn.on{background:#2563eb}';
+      p + '#glossPop .gp{color:#57cdd8}' + p + '#glossPop .gb,' + p + '#glossPop .gt{color:#9aa7ba}' + p + '#glossPop .gsay{border-color:#333d4d}' ;
   }
   var css = document.createElement('style');
   css.textContent =
-    '#glossBtn{position:fixed;right:14px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:9999;border:0;border-radius:22px;' +
-    'padding:10px 15px;font-size:.9rem;font-weight:700;font-family:inherit;cursor:pointer;' +
-    'background:#5a6b82;color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.28)}' +
-    '#glossBtn.on{background:#2563eb}' +
     'body.gloss-on{cursor:help}' +
     '#glossPop{position:fixed;z-index:10000;max-width:280px;background:#fff;color:#1c2330;' +
     'border:1px solid #d5deea;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.22);' +
@@ -34,29 +31,24 @@
     '#glossPop .gx{float:right;color:#93a0b4;cursor:pointer;margin:-2px -3px 0 8px;font-size:1rem}' +
     '#glossPop .gna{color:#93a0b4}' +
     '@media (prefers-color-scheme:dark){' + dark(':root:not([data-theme="light"]) ') + '}' + dark(':root[data-theme="dark"] ') +
-    '@media print{#glossBtn,#glossPop{display:none!important}}';
+    '@media print{#glossPop{display:none!important}}';
   document.head.appendChild(css);
 
-  var btn = null;
-  if (!window.GLOSS_MANUAL) {
-    btn = document.createElement('button');
-    btn.id = 'glossBtn'; btn.type = 'button'; btn.textContent = '📖 點讀';
-    document.body.appendChild(btn);
-    btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(); });
-  }
-  function label(t) { if (btn) btn.textContent = t; }
+  var btn = document.getElementById('glossBtn'), NAME = '🔍 點字查詞';
+  if (btn) btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(); });
+  function label(t) { if (btn) { btn.textContent = t; btn.setAttribute('aria-pressed', String(on)); } }
 
   function toggle(v) {
     on = v === undefined ? !on : !!v;
     if (btn) btn.classList.toggle('on', on);
     document.body.classList.toggle('gloss-on', on);
-    label(on ? '📖 點讀:開' : '📖 點讀');
+    label(on ? NAME + ':開' : NAME);
     hidePop();
     if (on && !DICT && !loading) {
-      loading = true; label('📖 載入字典…');
+      loading = true; label('🔍 字典載入中…');
       fetch('dict.json').then(function (r) { return r.json(); })
-        .then(function (d) { DICT = d; loading = false; label(on ? '📖 點讀:開' : '📖 點讀'); })
-        .catch(function () { loading = false; label(on ? '📖 點讀:開' : '📖 點讀'); });
+        .then(function (d) { DICT = d; loading = false; label(on ? NAME + ':開' : NAME); })
+        .catch(function () { loading = false; label(on ? NAME + ':開' : NAME); });
     }
   }
 
@@ -134,9 +126,9 @@
     var r = wordAt(e.clientX, e.clientY); if (!r) { hidePop(); return; }
     var w = r.full || r.w, h = r.full ? lookup(r.full) : null; if (!h) { w = r.w; h = lookup(r.w); }
     if (!h && r.ph) { hidePop(); return; }
-    // 點讀模式:攔截點擊(測驗中不會誤選答案)
+    // 開啟時攔截點擊(測驗中不會誤選答案)
     e.preventDefault(); e.stopPropagation();
-    showPop(e.clientX, e.clientY, w, h, DICT ? '' : loading ? '字典載入中,請稍後再點一次' : '字典還沒載入:第一次使用要連網,請關掉「點讀」再開一次');
+    showPop(e.clientX, e.clientY, w, h, DICT ? '' : loading ? '字典載入中,請稍後再點一次' : '字典還沒載入:第一次使用要連網,請關掉「點字查詞」再開一次');
   }, true);
   window.addEventListener('scroll', hidePop, true);
   window.addEventListener('resize', hidePop);

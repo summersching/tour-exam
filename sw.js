@@ -2,11 +2,11 @@
    更新內容後把 CACHE 版本號 +1(例 v1 -> v2),重新整理即自動汰換舊快取
    程式網址帶 ?v=版本(例 twgeo.js?v=148):改版時頁面直接要新網址,不會在舊 Service Worker 交棒前配到快取裡的舊版程式;
    ASSETS 也寫同樣的網址(改程式時兩邊一起改);離線時找不到完全相同的網址,會改找不看 ?v= 的快取 */
-const CACHE = 'ylenpass-v379';
+const CACHE = 'ylenpass-v380';
 const ASSETS = [
   './', 'index.html', '考照中心.html', 'manifest.json', 'pwa.js', 'lock_config.js', 'lock.js', 'examsel.js', 'ui.css', 'icons.js', 'examdates.js', '搜尋.html', '收藏.html', '歷屆試題.html', '英語詳解.html', '日文詳解.html',
-  '學習中心.html', '日語學習中心.html', '考前衝刺.html', '法規速查.html', '法規異動.html', '條文反查.html', '學習計畫.html', '講義.html', '考點速記.html', '口試練習.html', '模擬測驗.html', '儀表板.html', '資料備份.html', '授權與出處.html', '錯題本.html', '日文錯題本.html', '觀光複習.html', '觀光錯題本.html', '執業實務複習.html', '執業實務錯題本.html', '執業法規複習.html', '執業法規錯題本.html', '是非快問.html', '數字速記.html', '兩岸入出境.html', '實務工具箱.html', '觀光圖鑑.html', '出題趨勢.html',
-  'subjects.js', 'prefs.js', 'fav.js', 'notes.js', 'srs.js', 'backlink.js', 'practice.js', 'newlaw.js', 'jy_pr2.js', 'jy_pr.js', 'jy_gh.js', 'jy_en.js', 'jy_jp.js', 'how_ref.js', 'miniquiz.js', 'mask.js', 'tf.js', 'cs_data.js', 'toolbox_data.js', 'atlas_data.js?v=379', 'atlaslink.js', 'must100.js', 'learn_en.js', 'gram_en.js', 'phrase_use.js', 'phrase_src.js', 'word_use.js', 'word_src.js', 'law_ref.js', 'artlaw.js', 'plan.js', 'why.js', 'learn_jp.js', 'strat.js', 'zh_strat.js', 'scoring.js', 'stale.js', 'enread.js', 'optimg.js', 'ana.js', 'twmap.js', 'worldmap.js?v=166', 'twgeo.js?v=163', 'lfig.js?v=148', 'twgeo_data.js?v=152',
+  '學習中心.html', '日語學習中心.html', '考前衝刺.html', '法規速查.html', '法規異動.html', '條文反查.html', '學習計畫.html', '講義.html', '考點速記.html', '口試練習.html', '模擬測驗.html', '儀表板.html', '資料備份.html', '授權與出處.html', '更新紀錄.html', 'changelog.js?v=380', '錯題本.html', '日文錯題本.html', '觀光複習.html', '觀光錯題本.html', '執業實務複習.html', '執業實務錯題本.html', '執業法規複習.html', '執業法規錯題本.html', '是非快問.html', '數字速記.html', '兩岸入出境.html', '實務工具箱.html', '觀光圖鑑.html', '出題趨勢.html',
+  'subjects.js', 'prefs.js', 'fav.js', 'notes.js', 'srs.js', 'backlink.js', 'practice.js', 'newlaw.js', 'jy_pr2.js', 'jy_pr.js', 'jy_gh.js', 'jy_en.js', 'jy_jp.js', 'how_ref.js', 'miniquiz.js', 'mask.js', 'tf.js', 'cs_data.js', 'toolbox_data.js', 'atlas_data.js?v=380', 'atlaslink.js', 'must100.js', 'learn_en.js', 'gram_en.js', 'phrase_use.js', 'phrase_src.js', 'word_use.js', 'word_src.js', 'law_ref.js', 'artlaw.js', 'plan.js', 'why.js', 'learn_jp.js', 'strat.js', 'zh_strat.js', 'scoring.js', 'stale.js', 'enread.js', 'optimg.js', 'ana.js', 'tzfig.js?v=380', 'twmap.js', 'worldmap.js?v=166', 'twgeo.js?v=163', 'lfig.js?v=148', 'twgeo_data.js?v=152',
   'glossary.js', 'dict.json', 'bank.js', 'sprint.js', 'sprint_cn.js', 'oral.js', 'oral_jp.js', 'oral_mock.js', 'gh.js', 'gh_ana.js', 'en_review.js', 'en_clue.js', 'pr.js', 'pr_ana.js', 'pr2.js', 'pr2_ana.js', 'jp.js', 'jp_ana.js', 'jp_psg.js', 'jp_clue.js', 'jplook.js',
   'licenses/kuromoji-apache-2.0.txt', 'licenses/ipadic-notice.txt', 'licenses/mit.txt',   // 外來元件的授權聲明(授權與出處.html 點開時讀)
   'kuromoji/kuromoji.js',
@@ -39,29 +39,38 @@ self.addEventListener('activate', e => {
   );
 });
 
+/* v380 訊號弱(連得上、但一直等不到回應)時不空等:頁面和密碼設定還是先問網路,
+   等超過 2.5 秒就先開這台裝置上的離線副本,網路那份繼續下載、存起來下次用;剛遇過逾時的一分鐘內只等 0.4 秒。沒有離線副本才一直等網路。
+   頁面只存「不帶 ? 參數」的一份(講義.html?ch=某章 的內容是程式依網址參數畫的),同一頁不會存很多份 */
+const WAIT = 2500, WAIT_WEAK = 400;
+let weakUntil = 0;
+function pageKey(url) { const u = new URL(url); return u.origin + u.pathname + (u.pathname.endsWith('/') ? 'index.html' : ''); }
+function netFirst(e, key, ask, last) {
+  const t0 = Date.now(), wait = t0 < weakUntil ? WAIT_WEAK : WAIT;
+  let done = false;
+  const net = ask().then(res => {
+    done = true; if (Date.now() - t0 < WAIT) weakUntil = 0;
+    if (res && res.ok) { const copy = res.clone(); return caches.open(CACHE).then(c => c.put(key, copy)).then(() => res, () => res); }
+    return res;
+  });
+  e.waitUntil(net.catch(() => {}));   // 先開了離線副本,網路那份也要下載完、存好
+  const local = caches.match(key, { ignoreSearch: true });
+  const late = new Promise(ok => setTimeout(ok, wait)).then(() => local).then(hit => { if (!hit) return net; if (!done) weakUntil = Date.now() + 60000; return hit; });
+  return Promise.race([net, late]).catch(() => local.then(hit => hit || last()));
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (isHTML) {
-    // HTML 網路優先:有網一律拿最新頁面(避免改版後「慢一版」);離線再回快取
-    // 離線時「講義.html?ch=某章」這類帶參數的網址,沒有完全相同的快取就用同一頁不看參數的那份(內容由程式依網址參數畫出來);都沒有才回首頁
-    e.respondWith(
-      fetch(req).then(res => {
-        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-        return res;
-      }).catch(() => caches.match(req).then(hit => hit || caches.match(req, { ignoreSearch: true })).then(hit => hit || caches.match('index.html')))
-    );
+    // HTML 網路優先:有網一律拿最新頁面(避免改版後「慢一版」);離線或等太久用同一頁的離線副本,這一頁沒存過才回首頁
+    e.respondWith(netFirst(e, pageKey(req.url), () => fetch(req), () => caches.match('index.html')));
     return;
   }
-  // 進入密碼設定:網路優先,且每次都跟伺服器確認最新版(cache:'no-cache'),更換或移除密碼後有網路就立刻生效;離線用快取
+  // 進入密碼設定:網路優先,且每次都跟伺服器確認最新版(cache:'no-cache'),更換或移除密碼後有網路就立刻生效;離線或等太久用快取
   if (/\/lock_config\.js$/.test(new URL(req.url).pathname)) {
-    e.respondWith(
-      fetch(req.url, { cache: 'no-cache' }).then(res => {
-        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-        return res;
-      }).catch(() => caches.match(req))
-    );
+    e.respondWith(netFirst(e, pageKey(req.url), () => fetch(req.url, { cache: 'no-cache' }), () => Response.error()));
     return;
   }
   // 其他(JS/CSS/資料/字典)快取優先:先找完全相同網址的快取,沒有再連網並存快取;

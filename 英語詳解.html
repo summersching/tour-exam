@@ -165,6 +165,7 @@
   <div class="tools2">
     <span class="segc"><button class="mbtn on" data-m="review">📖 複習模式</button><button class="mbtn" data-m="test">✍️ 自測模式</button></span>
     <button class="pbtn" id="zhBtn">🈯 隱藏選項中文</button>
+    <button class="pbtn" id="glossBtn" type="button" aria-pressed="false" title="打開後點英文字,看中文、音標並聽發音">🔍 點字查詞</button>
     <button class="pbtn" id="printBtn">🖨 匯出 PDF</button>
     <span class="score" id="score"></span>
   </div>
@@ -272,7 +273,7 @@ const WB_KEY='wrongbook_en';
 function wbLoad(){try{return JSON.parse(localStorage.getItem(WB_KEY)||'{}');}catch(e){return{};}}
 function wbSave(o){try{localStorage.setItem(WB_KEY,JSON.stringify(o));}catch(e){}}
 function wbAdd(item,picked){var o=wbLoad(),id=item.c+'-'+item.y+'-'+item.no,e=o[id]||{};
-  o[id]={cert:item.c,y:item.y,no:item.no,type:item.type,topic:item.topic,star:item.star,stem:item.stem,opts:item.opts,ans:item.ans,zh:item.zh,ana:item.ana,skill:item.skill||'',note:item.note||'',gram:item.gram||'',real:item.real||'',vocab:item.vocab||[],picked:picked,wrong:(e.wrong||0)+1,ts:Date.now()};wbSave(o);}
+  o[id]={cert:item.c,y:item.y,no:item.no,picked:picked,wrong:(e.wrong||0)+1,ts:Date.now()};wbSave(o);}
 function wbRemove(item){var o=wbLoad();delete o[item.c+'-'+item.y+'-'+item.no];wbSave(o);}
 /* C9 錯題本裡的題目在這裡答對,視同一次間隔複習(到期才往後排,第 4 關答對才移出) */
 function wbCorrect(item){var o=wbLoad(),k=item.c+'-'+item.y+'-'+item.no;if(!o[k])return;var r=SRS.answer(o[k],true);if(r.act==='mastered')delete o[k];wbSave(o);}

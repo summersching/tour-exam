@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>條文反查</title>
-<!-- 條文反查 · v379(2026-12-26)
+<!-- 條文反查 · v380(2026-12-30)
      哪一條法規考過哪些題:law_ref.js 由執業法規 / 執業實務 / 觀光的詳解整理(「《法規名》第 N 條」)
      法規列表(依考過題數)→ 點進法規看各條文 → 展開條文看歷屆題(題幹、正解、出處連結、法規已修正提醒)
      支援 ?law=法規名&art=條號 直接開到某一條(講義條文原文會連過來)
-     變更履歷:v379 收錄 101~115 年(原本 106 年起);已廢止的法規標「舊法」並說明現在看哪一部
+     變更履歷:v380 點法規卡上的條號直接打開那一條;打開後條號標題不會被上方的篩選列蓋住
+              v379 收錄 101~115 年(原本 106 年起);已廢止的法規標「舊法」並說明現在看哪一部
                v358 科目一排也改成分段按鈕(手機一排左右滑、選中的自動捲進畫面);v357 篩選列統一(科目、排序、題數行、收起篩選)
                v206 初版 -->
 <style>
@@ -56,7 +57,7 @@
   .ln{font-weight:800;font-size:1rem}
   .lm{font-size:.78rem;color:var(--sub);margin-top:2px}
   .hot{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-  .ha{font-size:.74rem;font-weight:700;background:var(--soft);color:var(--accent);border-radius:8px;padding:1px 8px}
+  .ha{font-size:.76rem;font-weight:700;background:var(--soft);color:var(--accent);border-radius:8px;padding:4px 9px;cursor:pointer}
   .ha.on{background:var(--sel);color:#fff}
   .aka{font-size:.72rem;font-weight:600;color:var(--sub);margin-left:8px;white-space:nowrap}
   .lhead{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;margin:14px 0 6px}
@@ -171,7 +172,7 @@ function renderList(){
     let hot = L.arts.slice().sort((a,b)=>b[1].length-a[1].length).slice(0,4);
     if (Q && Q.art){ const hit = L.arts.find(x=>x[0] === Q.art); hot = [hit].concat(hot.filter(x=>x !== hit)).slice(0,4); }
     const rc = recentCount(L), aka = AKA[L.n] ? AKA[L.n].split(' ')[0] : '';
-    return `<a class="law" href="?law=${encodeURIComponent(L.n)}${Q&&Q.art?'&art='+encodeURIComponent(Q.art):''}" data-law="${esc(L.n)}"${Q&&Q.art?` data-art="${esc(Q.art)}"`:''}><div class="ln">${esc(L.n)}${aka?`<span class="aka">簡稱 ${esc(aka)}</span>`:''}${L.x?'<span class="aka">舊法</span>':''}</div><div class="lm">考過 ${L.q} 題 · ${L.arts.length} 條${rc?` · <span class="rc">近 3 年 ${rc} 題</span>`:''}</div><div class="hot">${hot.map(([a,ids])=>`<span class="ha${Q&&Q.art===a?' on':''}">${artLabel(a)} · ${ids.length} 題</span>`).join('')}</div></a>`;
+    return `<a class="law" href="?law=${encodeURIComponent(L.n)}${Q&&Q.art?'&art='+encodeURIComponent(Q.art):''}" data-law="${esc(L.n)}"${Q&&Q.art?` data-art="${esc(Q.art)}"`:''}><div class="ln">${esc(L.n)}${aka?`<span class="aka">簡稱 ${esc(aka)}</span>`:''}${L.x?'<span class="aka">舊法</span>':''}</div><div class="lm">考過 ${L.q} 題 · ${L.arts.length} 條${rc?` · <span class="rc">近 3 年 ${rc} 題</span>`:''}</div><div class="hot">${hot.map(([a,ids])=>`<span class="ha${Q&&Q.art===a?' on':''}" role="button" tabindex="0" data-ha="${esc(a)}" title="直接看${artLabel(a)}的題目">${artLabel(a)} · ${ids.length} 題</span>`).join('')}</div></a>`;
   }).join('') : `<div class="empty">找不到符合的法規${cfg.subj!=='all'?'(目前只看「' + esc(SUBJS.find(x=>x[0]===cfg.subj)[1]) + '」,可切回「全部」)':''}</div>`);
 }
 function qHtml(id){
@@ -194,7 +195,7 @@ function renderLaw(){
     + (miss ? `<div class="tip">「${artLabel(OPEN)}」在歷屆詳解中沒有引用紀錄(不一定沒考過,可能詳解沒寫條號)。下面是這部法規其他考過的條文。</div>` : '')
     + arts.map(([a, ids])=>{ const r = ids.filter(isRecent).length;
       return `<details class="art${OPEN===a?' hl':''}" id="a-${a}"${OPEN===a?' open':''}><summary><span class="an">${artLabel(a)}</span><span class="ac">${ids.length} 題</span>${r?`<span class="rc">近 3 年 ${r}</span>`:''}</summary><div class="abody">${ids.map(qHtml).join('')}</div></details>`; }).join('');
-  if (OPEN && !miss){ const el = $('a-' + OPEN); if (el) setTimeout(()=>el.scrollIntoView({ block:'start' }), 0); }
+  if (OPEN && !miss){ const el = $('a-' + OPEN), bar = document.querySelector('.bar'); if (el) setTimeout(()=>{ el.style.scrollMarginTop = (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 10 + 'px'; el.scrollIntoView({ block:'start' }); }, 0); }   // v380 讓開黏在頂端的篩選列,條號標題才看得到
 }
 function render(){
   renderBar();
@@ -206,7 +207,8 @@ document.querySelector('.bar').addEventListener('click', e=>{
   const o = e.target.closest('[data-sort]'); if (o){ cfg.sort = o.dataset.sort; save(); render(); }
 });
 $('app').addEventListener('click', e=>{
-  const l = e.target.closest('[data-law]'); if (l){ e.preventDefault(); LAW = l.dataset.law; OPEN = l.dataset.art || null; render(); if (!OPEN) window.scrollTo(0,0); return; }
+  const l = e.target.closest('[data-law]'), ha = e.target.closest('[data-ha]'); if (l){ e.preventDefault(); LAW = l.dataset.law; OPEN = ha ? ha.dataset.ha : l.dataset.art || null;   // v380 點條號標籤直接開那一條
+    render(); if (!OPEN) window.scrollTo(0,0); return; }
   if (e.target.closest('[data-back]')){ $('q').value = ''; LAW = null; OPEN = null; render(); window.scrollTo(0,0); }
 });
 let tmr; $('q').addEventListener('input', ()=>{ clearTimeout(tmr); tmr = setTimeout(applySearch, 300); });

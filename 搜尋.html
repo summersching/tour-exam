@@ -123,7 +123,7 @@ function search(){
     }
     if(truncated)break;
   }
-  cnt.textContent = hits.length? ('找到 '+hits.length+(truncated?'+ (僅顯示前'+CAP+'筆,請再縮小關鍵字)':'')+' 筆') : '';
+  cnt.textContent = hits.length? (truncated?'找到超過 '+CAP+' 筆,先列出前 '+CAP+' 筆;關鍵字再具體一點會更好找':'找到 '+hits.length+' 筆') : '';
   if(!hits.length){list.innerHTML=`<div class="empty"><div class="ic">🕳️</div><p>找不到「${esc(kw)}」<br><small>換個關鍵字,或到各科詳解逐題看</small></p></div>`;return;}
   const rawKw=document.getElementById('q').value.trim();
   list.innerHTML=hits.map(({s,q,ps})=>{

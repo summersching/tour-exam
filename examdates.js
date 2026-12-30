@@ -10,7 +10,8 @@
    EXAMDATES.bind(el)          綁定提醒卡的按鈕(展開 / 收起、下載行事曆檔)
    cert:'leader'(領隊)、'guide'(導遊)或 'all';沒給就讀 localStorage 的 pref_cert(各頁證照篩選共用的設定)。
    換年度時:改 D 的日期、DOCS / DAY 的文字與 YEAR 即可。
-   變更履歷:v302 初版 */
+   EXAMDATES.ymd(cert)         筆試日 'YYYY-MM-DD'(學習計畫、考照中心「用官方日期」用)
+   變更履歷:v302 初版;v380 加報名補件、口試補件、口試通知書的日期(依報名網站公告)與 ymd() */
 (function () {
   'use strict';
   var YEAR = 116;
@@ -19,12 +20,13 @@
   /* 月份從 1 開始;時間都是台灣時間(手機本地時間) */
   function T(y, mo, d, h, mi) { return new Date(y, mo - 1, d, h || 0, mi || 0); }
   var D = {
-    regFrom: T(2026, 12, 1, 10), regTo: T(2026, 12, 10, 17),
+    regFrom: T(2026, 12, 1, 10), regTo: T(2026, 12, 10, 17), fixTo: T(2026, 12, 28, 17),   // fixTo:報名補件截止(v380)
     noticeFrom: T(2027, 2, 19, 10), noticeTo: T(2027, 3, 7, 15),
     leader: T(2027, 3, 6), guide: T(2027, 3, 7),
     doubtFrom: T(2027, 3, 8, 10), doubtTo: T(2027, 3, 10, 17),
     result: T(2027, 4, 27),
-    oralRegFrom: T(2027, 4, 27, 10), oralRegTo: T(2027, 5, 4, 17),
+    oralRegFrom: T(2027, 4, 27, 10), oralRegTo: T(2027, 5, 4, 17), oralFixTo: T(2027, 5, 11, 17),
+    oralNoticeFrom: T(2027, 5, 14, 10), oralNoticeTo: T(2027, 5, 23, 15),
     oralFrom: T(2027, 5, 22), oralTo: T(2027, 5, 23), oralResult: T(2027, 6, 10)
   };
   var WK = '日一二三四五六';
@@ -53,7 +55,9 @@
     if (now <= D.regTo) { var r = days(now, D.regTo);
       return { k: 'reg', days: r, urgent: r <= 3, title: r > 1 ? '報名中,還剩 ' + r + ' 天' : (r ? '明天 ' : '今天 ') + hm(D.regTo) + ' 截止報名',
         sub: md(D.regTo) + hm(D.regTo) + ' 截止,報名費也要在這之前繳完' }; }
-    var e = days(now, ex);
+    var e = days(now, ex), fx = days(now, D.fixTo);
+    if (now <= D.fixTo) return { k: 'wait', days: e, urgent: fx <= 1, title: '距筆試 ' + e + ' 天',
+      sub: '要補件的人:' + md(D.fixTo) + hm(D.fixTo) + ' 前上報名網站補齊;筆試 ' + examText(c) };
     if (e > 0) { var inNotice = now >= D.noticeFrom && now <= D.noticeTo;
       return { k: 'wait', days: e, urgent: e <= 3, title: '距筆試 ' + e + ' 天',
         sub: '筆試 ' + examText(c) + (inNotice ? ';入場通知書已可下載(' + md(D.noticeTo) + hm(D.noticeTo) + ' 前)' : ';入場通知書 ' + md(D.noticeFrom) + ' 起下載') }; }
@@ -62,7 +66,8 @@
     if (rs > 0) return { k: 'afterExam', days: rs, urgent: false, title: '放榜還有 ' + rs + ' 天', sub: '筆試成績 ' + md(D.result) + ' 公布(預定)' };
     if (now <= D.oralRegTo) return { k: 'oralReg', days: days(now, D.oralRegTo), urgent: days(now, D.oralRegTo) <= 3, title: '外語導遊口試報名中',
       sub: '筆試及格的外語導遊:' + md(D.oralRegTo) + hm(D.oralRegTo) + ' 前報名口試(口試 ' + md(D.oralFrom) + '、' + md(D.oralTo) + ')' };
-    if (now < day0(T(2027, 5, 24))) return { k: 'oral', days: days(now, D.oralFrom), urgent: false, title: '外語導遊口試 ' + md(D.oralFrom) + '、' + md(D.oralTo), sub: '口試在臺北考區舉行' };
+    if (now < day0(T(2027, 5, 24))) return { k: 'oral', days: days(now, D.oralFrom), urgent: false, title: '外語導遊口試 ' + md(D.oralFrom) + '、' + md(D.oralTo),
+      sub: '口試在臺北考區舉行;入場通知書 ' + md(D.oralNoticeFrom) + ' ' + hm(D.oralNoticeFrom) + ' 起下載' };
     return { k: 'done', days: 0, urgent: false, title: YEAR + ' 年評量已結束', sub: '口試成績 ' + md(D.oralResult) + ' 公布(預定);下一年度簡章公布後會更新' };
   }
   function steps(now, cert) {
@@ -76,6 +81,7 @@
     ];
   }
   function line(now, cert) { return phase(now, cert).title; }
+  function ymdOf(cert) { var d = examDay(certOf(cert)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
   /* 要準備的資料、考試當天(文字依簡章整理成白話;細節以官方簡章為準) */
   var DOCS = [
@@ -196,5 +202,5 @@
     (document.head || document.documentElement).appendChild(css);
   } catch (e) {}
 
-  window.EXAMDATES = { D: D, phase: phase, steps: steps, line: line, card: card, ics: ics, bind: bind, certOf: certOf, examText: examText, md: md };
+  window.EXAMDATES = { D: D, phase: phase, steps: steps, line: line, card: card, ics: ics, bind: bind, certOf: certOf, examText: examText, md: md, ymd: ymdOf };
 })();

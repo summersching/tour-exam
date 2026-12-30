@@ -1,4 +1,4 @@
-/* 口試模擬題庫 · v379
+/* 口試模擬題庫 · v380
    依「115 年導遊人員及領隊人員評量測驗簡章」外語導遊口試:每人約 10–12 分鐘,
    題目包括「自我介紹」「本國文化與國情」「風景、節慶與美食」三大部分(p = 1 / 2 / 3)。
    en:英語題目 + 參考回答(sample)+ 關鍵字(kw:[英文, 中文]);內容為練習用自編範例,非官方題目。
@@ -78,8 +78,8 @@ const ORALMOCK = {
       sample: ['First, rinse your body before you get into the pool.', 'Follow the rules of each place: many public pools require swimsuits and caps, while gender-separated baths are usually used without clothes.', 'Tie up long hair and keep your towel out of the water.', 'Soak for about ten to fifteen minutes at a time, drink some water, and do not soak after drinking alcohol.'],
       kw: [['rinse', '沖洗'], ['gender-separated', '男女分開的'], ['soak', '浸泡'], ['etiquette', '禮儀']] },
     { p: 3, q: 'Please introduce Kenting National Park.', zh: '請介紹墾丁國家公園。',
-      sample: ["Kenting is Taiwan's first and southernmost national park, at the tip of the Hengchun Peninsula.", 'It has a tropical climate, sandy beaches, and raised coral reefs.', 'Visitors can see the Eluanbi Lighthouse and enjoy water sports in summer.', 'Every October, flocks of gray-faced buzzards fly over Kenting on their way south.'],
-      kw: [['southernmost', '最南端的'], ['peninsula', '半島'], ['coral reef', '珊瑚礁'], ['lighthouse', '燈塔']] },
+      sample: ["Kenting was the first national park set up in Taiwan after World War II, and it covers the southern tip of the main island.", 'It has a tropical climate, sandy beaches, and raised coral reefs.', 'Visitors can see the Eluanbi Lighthouse and enjoy water sports in summer.', 'Every October, flocks of gray-faced buzzards fly over Kenting on their way south.'],
+      kw: [['southern tip', '南端'], ['main island', '本島'], ['coral reef', '珊瑚礁'], ['lighthouse', '燈塔']] },
     { p: 3, q: 'Please introduce Tainan.', zh: '請介紹台南。',
       sample: ["Tainan is Taiwan's oldest city and was its political center for more than two hundred years.", 'Visitors can explore Fort Zeelandia, built by the Dutch in the 17th century, and Chihkan Tower.', 'Its Confucius Temple was the first one built in Taiwan.', 'Tainan is also a food paradise, famous for danzai noodles, milkfish soup, and beef soup.'],
       kw: [['political center', '政治中心'], ['fort', '城堡(要塞)'], ['Confucius Temple', '孔廟'], ['food paradise', '美食天堂']] },
@@ -134,8 +134,8 @@ const ORALMOCK = {
       jz: ['首先,進浴池前先洗淨身體。', '台灣的露天溫泉多半需要穿泳衣、戴泳帽;男女分開的大浴場一般是裸湯。', '長髮要綁起來,毛巾不要放進池裡。', '每次泡 10 到 15 分鐘左右並補充水分;喝酒後請避免泡湯。'],
       jk: [['湯船', 'ゆぶね', '浴池'], ['水着', 'みずぎ', '泳衣'], ['男女別', 'だんじょべつ', '男女分開'], ['水分', 'すいぶん', '水分']] },
     { p: 3, q: '墾丁国家公園を紹介してください。', zh: '請介紹墾丁國家公園。',
-      ja: ['墾丁は台湾で最初にできた、最も南にある国家公園です。', '恒春半島の先端にあり、一年中暖かい熱帯の気候です。', '白い砂浜やサンゴ礁が美しく、鵝鑾鼻灯台も人気の観光スポットです。', '毎年10月には、渡り鳥のサシバが南へ向かう途中で墾丁を通ります。'],
-      jz: ['墾丁是台灣最早成立、位置最南端的國家公園。', '位在恆春半島尖端,終年溫暖,屬熱帶氣候。', '白色沙灘和珊瑚礁很美,鵝鑾鼻燈塔也是熱門景點。', '每年 10 月,候鳥灰面鵟鷹南遷途中會飛經墾丁。'],
+      ja: ['墾丁は台湾で戦後最初にできた国家公園で、台湾本島の一番南にあります。', '恒春半島の先端にあり、一年中暖かい熱帯の気候です。', '白い砂浜やサンゴ礁が美しく、鵝鑾鼻灯台も人気の観光スポットです。', '毎年10月には、渡り鳥のサシバが南へ向かう途中で墾丁を通ります。'],
+      jz: ['墾丁是戰後台灣最早成立的國家公園,位在台灣本島最南端。', '位在恆春半島尖端,終年溫暖,屬熱帶氣候。', '白色沙灘和珊瑚礁很美,鵝鑾鼻燈塔也是熱門景點。', '每年 10 月,候鳥灰面鵟鷹南遷途中會飛經墾丁。'],
       jk: [['先端', 'せんたん', '尖端'], ['砂浜', 'すなはま', '沙灘'], ['灯台', 'とうだい', '燈塔'], ['渡り鳥', 'わたりどり', '候鳥']] },
     { p: 3, q: '台南を紹介してください。', zh: '請介紹台南。',
       ja: ['台南は台湾で最も古い都市で、二百年以上にわたって台湾の政治の中心でした。', '17世紀にオランダ人が築いた安平古堡や、赤崁楼などの史跡があります。', '台南の孔子廟は、台湾で最初に建てられた孔子廟です。', '担仔麺やサバヒーのスープ、牛肉スープなど、グルメの町としても有名です。'],

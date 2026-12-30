@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>領隊·導遊 考照中心</title>
-<!-- 考照中心 · v379(2026-12-27)
+<!-- 考照中心 · v380(2026-12-30)
      領隊·導遊考照的首頁:頁首、考試提醒(examdates.js:報名 / 筆試 / 放榜、要準備的資料、考試當天、加到行事曆)、
      今天(今日目標、待複習錯題、今日路線)、工具卡(依分類上色的線條圖示,icons.js)、最下面是考試資訊
-     變更履歷:v379 工具卡的數字改成目前的內容:條文反查 78 部法規 503 條、是非快問 2,700+ 句、日語單字庫 3,815 詞、出題趨勢 15 年(數字有測試核對)
+     變更履歷:v380 頁尾加「版本 v380 · 日期 · 更新紀錄」(changelog.js、更新紀錄.html);考試時程表補上職前訓練與報名日期,新制卡片說明改寫
+               v379 工具卡的數字改成目前的內容:條文反查 78 部法規 503 條、是非快問 2,700+ 句、日語單字庫 3,815 詞、出題趨勢 15 年(數字有測試核對)
                v375 頁尾加「授權與出處」連結;完整詳解屆數改 15 屆(101~115 年)
                v358 工具卡上方的科目篩選改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑)
                v325 工具卡選取框改回以前的 1px 細藍線(淺色 #2563eb、深色 #5b8cff)
@@ -237,6 +238,7 @@
 <script src="plan.js"></script>
 <script src="icons.js"></script>
 <script src="examdates.js"></script>
+<script src="changelog.js?v=380"></script>
 <script src="pwa.js" defer></script>
 <link rel="stylesheet" href="ui.css">
 </head>
@@ -301,14 +303,15 @@
       <h4>116 年時程</h4>
       <table class="tl">
         <tr><td>筆試報名</td><td>115/12/1 10:00 – 12/10 17:00(網路報名,繳費也要在截止前完成)</td></tr>
+        <tr><td>報名補件</td><td>審查後被通知要補資料的人:115/12/28 17:00 前上報名網站補齊</td></tr>
         <tr><td>報名費</td><td>筆試 1,300 元;口試 1,100 元(筆試及格後才繳)</td></tr>
         <tr><td>筆試</td><td>116/3/6(六)領隊、3/7(日)導遊;考區:臺北、臺中、高雄、花蓮,報名時選一個</td></tr>
-        <tr><td>入場通知書</td><td>116/2/19 10:00 起上網下載列印</td></tr>
+        <tr><td>入場通知書</td><td>116/2/19 10:00 – 3/7 15:00 上網下載列印</td></tr>
         <tr><td>試題疑義</td><td>116/3/8 10:00 – 3/10 17:00 線上提出</td></tr>
         <tr><td>筆試成績</td><td>116/4/27 公布(預定);複查 4/28 – 5/7</td></tr>
-        <tr><td>口試報名</td><td>116/4/27 10:00 – 5/4 17:00</td></tr>
+        <tr><td>口試報名</td><td>116/4/27 10:00 – 5/4 17:00;補件到 5/11 17:00;入場通知書 5/14 10:00 – 5/23 15:00 下載</td></tr>
         <tr><td>口試</td><td>116/5/22(六)英語、5/23(日)日語等其他語種</td></tr>
-        <tr><td>口試成績</td><td>116/6/10 公布(預定)</td></tr>
+        <tr><td>口試成績</td><td>116/6/10 公布(預定);複查 6/11 – 6/21</td></tr>
       </table>
       <h4>考試範圍(命題大綱)</h4>
       <ul>
@@ -343,7 +346,7 @@
 <footer>
   全部功能離線可用,免費、無廣告、不需註冊<br>
   英語、日語、觀光資源、執業實務、執業法規,<b>15 屆完整詳解</b><br>
-  <a href="授權與出處.html">授權與出處</a>
+  <a href="更新紀錄.html" id="verLine">更新紀錄</a><a href="授權與出處.html">授權與出處</a>
   <div><button id="lockNow" type="button" hidden style="margin-top:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit">上鎖</button></div>
 </footer>
 
@@ -364,12 +367,12 @@ const TOOLS = [
   { id:'search',name:'全站搜尋', icon:'🔎', desc:'跨五科搜題幹 / 關鍵字 · 直達詳解', file:'搜尋.html', cat:'do', subj:'all' },
   { id:'jy',    name:'講義', icon:'📘', desc:'五科講義:執業法規 17 章 · 執業實務 20 章 · 觀光資源 25 章 · 外語英語 9 章 · 外語日語 10 章 · 考情 · 圖解 · 口訣 · 範例 · 朗讀', file:'講義.html', cat:'review', subj:['pr2','pr','gh','en','jp'] },
   { id:'wb',    name:'英語學習中心', icon:'📖', desc:'英語單字 · 文法 · 技巧 · 陷阱', file:'學習中心.html', cat:'review', subj:['en'] },
-  { id:'wbjp',  name:'日語學習中心', icon:'🎌', desc:'日語單字庫 3,815 詞 · 單字卡 · 讀音測驗', file:'日語學習中心.html', cat:'review', subj:['jp'] },
+  { id:'wbjp',  name:'日語學習中心', icon:'🎌', desc:'日語單字庫 3,816 詞 · 單字卡 · 讀音測驗', file:'日語學習中心.html', cat:'review', subj:['jp'] },
   { id:'sprint',name:'考前衝刺', icon:'🔥', desc:'英語 · 日語 高頻必背 · 片語 · 敬語 · 中文三科「必背 100 條」(觀光附圖鑑地圖、年表)', file:'考前衝刺.html', cat:'review', subj:['en','jp','gh','pr','pr2'] },
   { id:'oral',  name:'口試練習', icon:'🎤', desc:'英語 · 日語 帶團實用句 · 口試主題 · 口試模擬 53 題(計時 + 錄音)', file:'口試練習.html', cat:'review', subj:['en','jp'] },
   { id:'lawref',name:'法規速查', icon:'⚡', desc:'違約金公式 · 級距 · 期限 · 罰鍰', file:'法規速查.html', cat:'review', subj:['pr2','pr'] },
   { id:'lawidx',name:'條文反查', icon:'📜', desc:'這一條法規考過哪些題 · 78 部法規 503 條 · 依條號查歷屆題 · 近 3 年熱門條文', file:'條文反查.html', cat:'review', subj:['pr2','pr','gh'] },
-  { id:'newlaw',name:'新制與法規異動', icon:'🆕', desc:'修法後答案改變的歷屆題總覽 · 現行新制必背卡 · 新制測驗(選項含舊規定陷阱)', file:'法規異動.html', cat:'review', subj:['pr2','pr','gh'] },
+  { id:'newlaw',name:'新制與法規異動', icon:'🆕', desc:'最近改了什麼(由新到舊)· 修法後答案改變的歷屆題 · 新制必背卡 · 新制測驗(選項含舊規定陷阱)', file:'法規異動.html', cat:'review', subj:['pr2','pr','gh'] },
   { id:'sprintcn',name:'考點速記', icon:'🗂️', desc:'觀光 · 執業實務 · 執業法規 101~115 年考過的重點 · 標出考過幾次 · 遮住自測 · 觀光附圖鑑地圖、年表', file:'考點速記.html', cat:'review', subj:['gh','pr','pr2'] },
   { id:'tf',    name:'是非快問', icon:'⭕', desc:'歷屆考題拆成 2,700+ 句對錯判斷 · 左右滑作答 · 錯的收進錯題本', file:'是非快問.html', cat:'review', subj:['gh','pr','pr2'] },
   { id:'num',   name:'數字速記', icon:'🔢', desc:'金額 · 期限 · 人數 · 年齡 數字題速記表 · 遮住自測 · 抽題測驗', file:'數字速記.html', cat:'review', subj:['pr2','pr','gh'] },
@@ -420,6 +423,7 @@ function render(){
 }
 
 /* 有設定進入密碼時才顯示「立即上鎖」(清除這台裝置的記住狀態) */
+(function(){const e=window.CHANGELOG||(typeof CHANGELOG!=='undefined'&&CHANGELOG),a=document.getElementById('verLine');if(e&&a)a.textContent='版本 '+e.list[0].v+' · '+e.list[0].d.replace(/-/g,'/')+' · 更新紀錄';})();   // v380 頁尾的版本
 (function(){const b=document.getElementById('lockNow');if(b&&window.APPLOCK&&APPLOCK.enabled()){b.hidden=false;b.onclick=()=>APPLOCK.lock();}})();
 document.getElementById('main').addEventListener('click',e=>{
   const b=e.target.closest('.subjbar button'); if(!b)return;
@@ -442,7 +446,6 @@ function streakOf(m){let s=0,d=new Date();d.setHours(0,0,0,0);
   if(!m[dkey(d)])d.setDate(d.getDate()-1);           // 今天還沒練 → 從昨天起算(寬限一天)
   while(m[dkey(d)]){s++;d.setDate(d.getDate()-1);}return s;}
 /* v302「今天」卡:今日已練(目標進度)、待複習的錯題(各科)、今日路線、設定(考試日期、每日目標);考試倒數改由上方考試提醒卡顯示 */
-const OFFICIAL={leader:'2027-03-06',guide:'2027-03-07',all:'2027-03-06'};   // 116 年筆試日(examdates.js);「用官方日期」按鈕用
 function reviewHtml(){
   let pool=0, due=0; const per={};
   SUBJ.forEach(s=>{
@@ -482,7 +485,7 @@ function renderStudyCard(){
     </div>
   </div>`;
   document.getElementById('scSet').onclick=()=>{const f=document.getElementById('scForm');f.classList.toggle('on');document.getElementById('scSet').setAttribute('aria-expanded',f.classList.contains('on')?'true':'false');};
-  document.getElementById('scOfc').onclick=()=>{const c=window.EXAMDATES?EXAMDATES.certOf():'all';document.getElementById('scDate').value=OFFICIAL[c]||OFFICIAL.all;};
+  document.getElementById('scOfc').onclick=()=>{const c=window.EXAMDATES?EXAMDATES.certOf():'all';if(window.EXAMDATES)document.getElementById('scDate').value=EXAMDATES.ymd(c);};
   document.getElementById('scSave').onclick=()=>{
     const dv=document.getElementById('scDate').value;
     const gv=Math.max(1,Math.min(500,+document.getElementById('scGoal').value||30));

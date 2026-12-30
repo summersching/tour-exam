@@ -8,11 +8,13 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>新制與法規異動</title>
-<!-- 新制與法規異動 · v359(2026-12-08)
+<!-- 新制與法規異動 · v380(2026-12-29)
+     〇、最近更新:newlaw.js 的 NEWLAW.recent(114 年 5 月以後才改的規定和事實,由新到舊;講義同一句旁邊有 🆕 日期標籤),點「看講義」直接到那一節
      一、異動總覽:stale.js 全部時效提醒,依主題分組;「答案已不同」= 依現行規定答案改變或已無正確選項,「答案不受影響」= 規定有更新但該題答案不變
      二、新制必背:newlaw.js 的現行規定卡,遮住答案自測
      三、新制測驗:同一批卡片出四選一,選項含舊規定的數字;答錯的記在 newlaw_wrong,可只練答錯的
-     變更履歷:v359 篩選列可以「收起篩選」(同考點速記:黏在頂端,收起後只剩一行);搜尋框直接放進篩選列(新制測驗時不顯示),「遮住答案」移到篩選列下面,說明收成「ⓘ 怎麼用」
+     變更履歷:v380 加「🆕 最近更新」分頁,第一次打開先看這一頁(從首頁帶科目進來仍先看異動總覽)
+               v359 篩選列可以「收起篩選」(同考點速記:黏在頂端,收起後只剩一行);搜尋框直接放進篩選列(新制測驗時不顯示),「遮住答案」移到篩選列下面,說明收成「ⓘ 怎麼用」
                v358 功能分頁、科目、類別改成「小標籤 + 分段按鈕」(手機一排左右滑、選中的自動捲進畫面)
                v199 初版 -->
 <style>
@@ -74,6 +76,9 @@
   .tag.old{background:var(--warnbg);color:var(--warn)} .tag.info{background:var(--infobg);color:var(--info)}
   .sbj{font-size:.68rem;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px}
   a.qs{font-size:.72rem;font-weight:700;text-decoration:none;padding:0 7px;border-radius:6px;background:var(--soft);color:var(--accent);white-space:nowrap}
+  /* v380 最近更新:依月份分段 */
+  .mo{font-size:.82rem;font-weight:800;color:var(--accent);padding:14px 0 2px} .it.rec{border-top:0;padding:8px 0 10px;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 10px;align-items:start} .it.rec+.it.rec{border-top:1px solid var(--line)}
+  .it.rec .upd{margin:2px 0 0;justify-self:start} .it.rec .upd::before{content:none} .it.rec .rt{font-size:.94rem;line-height:1.55} .it.rec .refs{margin-top:6px}
   .st{font-size:.86rem;color:var(--sub);margin-top:4px}
   .nt{font-size:.86rem;border-radius:8px;padding:7px 10px;margin-top:6px;line-height:1.65}
   .nt.old{background:var(--warnbg);color:var(--warn)} .nt.info{background:var(--infobg);color:var(--info)}
@@ -118,11 +123,12 @@
 <header><div class="wrap">
   <a class="home" href="考照中心.html">考照中心</a>
   <h1>新制與法規異動</h1>
-  <p>修法後答案改變的歷屆題、現行新制重點,以及新制測驗</p>
+  <p>最近改了什麼、修法後答案改變的歷屆題,還有新制必背和測驗</p>
 </div></header>
 
 <div class="bar fbar"><div class="wrap">
   <div class="rowf"><span class="lb">功能</span><span class="segc" id="tabs"></span></div>
+  <div class="rowf" id="recBar"><span class="lb">類別</span><span class="segc" id="rkRow"></span></div>
   <div id="listBar">
     <div class="rowf"><span class="lb">科目</span><span class="segc" id="subjRow"></span></div>
     <div class="rowf"><span class="lb">類別</span><span class="segc" id="kindRow"></span></div>
@@ -140,18 +146,19 @@
 
 <script>
 'use strict';
-const TABS = [['list','📋 異動總覽'],['cards','🃏 新制必背'],['quiz','📝 新制測驗']];
+const TABS = [['recent','🆕 最近更新'],['list','📋 異動總覽'],['cards','🃏 新制必背'],['quiz','📝 新制測驗']];
 const SUBJS = [['all','全部科目'],['pr2','⚖️ 執業法規'],['pr','🚩 執業實務'],['gh','🗺️ 觀光']];
 const KINDS = [['all','全部'],['old','⚠ 答案已不同'],['info','ℹ️ 答案不受影響']];
+const RKINDS = [['all','全部'],['law','⚖️ 法規'],['in','🛂 出入境 · 兩岸'],['air','✈️ 航空'],['spot','🏛 景點 · 世界遺產']];
 const QUIZ_N = 10, WRONG_KEY = 'newlaw_wrong';
 const $ = id => document.getElementById(id);
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function clean(s){return String(s==null?'':s).replace(/[ˉ‾¯]+/g,'').replace(/\s+/g,' ').trim();}
 function cut(s,n){s=clean(s);return s.length>n?s.slice(0,n)+'…':s;}
-const cfg = Object.assign({ tab:'list', subj:'all', kind:'all', mask:true }, PRACTICE.LSget('pref_newlaw', {}));
+const cfg = Object.assign({ tab:'recent', subj:'all', kind:'all', rk:'all', mask:true }, PRACTICE.LSget('pref_newlaw', {}));
 function saveCfg(){ PRACTICE.LSset('pref_newlaw', cfg); }
 (function(){ const p = new URLSearchParams(location.search), s = p.get('subj'), t = p.get('tab');   // 首頁帶來的科目 / 指定分頁
-  if (['gh','pr','pr2'].includes(s)) cfg.subj = s;
+  if (['gh','pr','pr2'].includes(s)){ cfg.subj = s; cfg.tab = 'list'; }
   if (TABS.some(x=>x[0]===t)) cfg.tab = t;
   saveCfg(); })();
 
@@ -179,10 +186,12 @@ function chips(id, items, cur, key){
 }
 function renderBar(){
   $('tabs').innerHTML = TABS.map(([v,l])=>{
-    const n = v==='list' ? ALL.length : NEWLAW.cards.length;
+    const n = v==='recent' ? NEWLAW.recent.length : v==='list' ? ALL.length : NEWLAW.cards.length;
     return `<button class="tab${cfg.tab===v?' on':''}" type="button" data-tab="${v}">${l}<span class="n">${n}</span></button>`;
   }).join('');
-  const isList = cfg.tab === 'list', isQuiz = cfg.tab === 'quiz';
+  const isList = cfg.tab === 'list', isQuiz = cfg.tab === 'quiz', isRec = cfg.tab === 'recent';
+  $('recBar').style.display = isRec ? '' : 'none';
+  if (isRec) chips('rkRow', RKINDS.map(([k,l])=>[k,l,NEWLAW.recent.filter(r=>k==='all'||r.k===k).length]), cfg.rk, 'rk');
   $('listBar').style.display = isList ? '' : 'none';
   $('q').style.display = isQuiz ? 'none' : '';   // v359 搜尋框直接放在篩選列;新制測驗不用搜尋
   $('maskBtn').style.display = cfg.tab === 'cards' ? '' : 'none';
@@ -193,7 +202,9 @@ function renderBar(){
     const sb = ALL.filter(n=>cfg.subj==='all'||n.bank===cfg.subj);
     chips('kindRow', KINDS.map(([k,l])=>[k,l,sb.filter(n=>k==='all'||n.k===k).length]), cfg.kind, 'kind');
   }
-  $('tip').innerHTML = isList
+  $('tip').innerHTML = isRec
+    ? '💡 只收<b>民國 114 年 5 月以後</b>才改的規定和事實,由新到舊排。講義裡同一句話旁邊也有 🆕 日期標籤。法規題以<b>考試當時的現行法規</b>為準。'
+    : isList
     ? '💡 考試以<b>考試當時的現行法規</b>為準;歷屆題的官方答案是出題當年的規定。<b>⚠ 答案已不同</b> = 依現行規定答案已改變或已無正確選項;<b>ℹ️ 答案不受影響</b> = 規定有更新,但該題答案不變。點題號可回到原題看完整詳解。'
     : cfg.tab === 'cards'
       ? '💡 把現行規定整理成問答卡:先遮住答案自己想,再點一下看答案與說明。說明裡會寫舊題的答案,方便對照「改了什麼」。'
@@ -202,6 +213,19 @@ function renderBar(){
 }
 
 function kw(){ return $('q').value.trim().toLowerCase(); }
+/* v380 最近更新:由新到舊,依月份分段 */
+function recHtml(r){
+  return `<div class="it rec"><span class="upd">${esc(r.d)}</span><div><b class="rt">${esc(r.t)}</b><div class="st">${esc(r.x)}</div>`
+    + `<div class="refs"><a class="qs" href="講義.html?ch=${r.ch}&sec=${r.sec}">📖 看講義這一節 →</a></div></div></div>`;
+}
+function renderRecent(){
+  const k = kw(), arr = NEWLAW.recent.filter(r=>(cfg.rk==='all'||r.k===cfg.rk) && (!k || (r.t+' '+r.x+' '+r.d).toLowerCase().includes(k)));
+  $('cnt').textContent = `共 ${arr.length} 項最近的變動`;
+  if (!arr.length){ $('app').innerHTML = '<div class="empty">沒有符合的項目,換個關鍵字試試</div>'; return; }
+  let mo = '';
+  $('app').innerHTML = '<div class="grp"><div class="gbody">' + arr.map(r=>{
+    const m = r.i.slice(0,7), y = +m.slice(0,4), h = m === mo ? '' : `<div class="mo">${y} 年 ${+m.slice(5)} 月(民國 ${y-1911} 年)</div>`; mo = m; return h + recHtml(r); }).join('') + '</div></div>';
+}
 function renderList(){
   const k = kw();
   let arr = ALL.filter(n=>(cfg.subj==='all'||n.bank===cfg.subj)&&(cfg.kind==='all'||n.k===cfg.kind));
@@ -301,7 +325,8 @@ function render(){
   const isQuiz = cfg.tab === 'quiz';
   $('app').style.display = isQuiz ? 'none' : '';
   $('quizPane').style.display = isQuiz ? '' : 'none';
-  if (cfg.tab === 'list') renderList();
+  if (cfg.tab === 'recent') renderRecent();
+  else if (cfg.tab === 'list') renderList();
   else if (cfg.tab === 'cards') renderCards();
   else renderQuiz();
 }

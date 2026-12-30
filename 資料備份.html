@@ -68,7 +68,7 @@
 <header><div class="wrap">
   <a class="home" href="考照中心.html">考照中心</a>
   <h1>資料備份</h1>
-  <p>錯題本、測驗成績、收藏與筆記都存在你自己的手機;可以匯出成檔案,換手機時再匯入</p>
+  <p>錯題本、測驗成績、收藏與筆記都存在你自己的手機;可以匯出成檔案,換手機時再匯入(只含考照中心,不含語言學習、法律學習)</p>
 </div></header>
 
 <div class="wrap">
@@ -110,9 +110,10 @@ const BACKUP_APP='tour-exam';
 /* 錯題本統計清單取自 subjects.js(SSoT);含全部科目(含日語),避免漏科顯示 */
 const WB=(window.SUBJECTS||[]).map(s=>[s.wb,s.name]);
 function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
-/* 進入密碼的「這台裝置已解鎖」與輸錯次數記錄不進備份、也不從備份還原(換裝置要再輸入一次密碼) */
-const NO_BACKUP=['app_unlock','app_lock_fail'];
-function snapshot(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!NO_BACKUP.includes(k))d[k]=localStorage.getItem(k);}return d;}
+/* 進入密碼的「這台裝置已解鎖」與輸錯次數記錄不進備份、也不從備份還原(換裝置要再輸入一次密碼);
+   v380 語言學習(lang_ 開頭)、法律學習(law_ 開頭)的進度也存在同一個地方,這裡只備份、還原考照的,才不會用舊備份蓋掉它們的新進度 */
+const noBackup=k=>/^(app_unlock|app_lock_fail|lang_|law_)/.test(k);
+function snapshot(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!noBackup(k))d[k]=localStorage.getItem(k);}return d;}
 function objLen(v){try{return Object.keys(JSON.parse(v||'{}')).length;}catch(e){return 0;}}
 function countsOf(get){
   const c={history:0,wb:{},fav:objLen(get('favorites')),note:objLen(get('qnotes'))};
@@ -170,7 +171,7 @@ document.getElementById('fileInput').onchange=function(ev){
       <button class="btn pri block" id="doRestore">✅ 確定還原(覆蓋目前資料)</button>`;
     document.getElementById('doRestore').onclick=function(){
       try{
-        Object.keys(obj.data).forEach(k=>{if(!NO_BACKUP.includes(k))localStorage.setItem(k,obj.data[k]);});
+        Object.keys(obj.data).forEach(k=>{if(!noBackup(k))localStorage.setItem(k,obj.data[k]);});
         pv.innerHTML=`<div class="okbox">✅ 還原完成!已載入備份資料。</div>`;
         renderSummary();
         setTimeout(()=>{location.href='儀表板.html';},1200);

@@ -8,6 +8,7 @@
      2) DOM 就緒後注入「Aa」鈕 + 設定小面板:放在頁首右上角(v352;沒有頁首的頁面才浮在右下角)
      3) 複習頁、錯題本的篩選列(body>.bar 裡有 .rowf)加「收起篩選」(v352;記在 pref_filter_fold;v357 起實務工具箱、考點速記、條文反查、歷屆試題也是;v359 起數字速記、兩岸與入出境、新制與法規異動、出題趨勢也是)
      4) 分段按鈕(.segc,手機上一排可左右滑):選中的那格自動捲進看得到的地方(v358 起全站的 .segc;v357 只有 .rowf>.hs)
+     5) v380 錯題、成績、筆記都存在這台裝置;存不進去(空間滿了、私密瀏覽)時跳出一次提醒,以前沒有任何提示
    儲存:localStorage
      pref_theme      auto | light | dark
      pref_fontscale  15px | 16px | 18px | 20px(未設=瀏覽器預設16px)
@@ -16,6 +17,7 @@
    需搭配:各頁深色區塊已改寫為
      @media(...dark){:root:not([data-theme="light"]){…}}  +  :root[data-theme="dark"]{…}
    變更履歷:
+     v380 (2026-12-28) 紀錄存不進去時提醒(帶到資料備份)
      v359 (2026-12-08) 收起篩選後那一行:不列選項後面的題數(.n)、不列被頁面藏起來的列與搜尋框、不列「排列」這類不是篩選的列(.rowf[data-nosum]);數字速記、兩岸與入出境、新制與法規異動、出題趨勢也能收起篩選
      v358 (2026-12-07) 全站分段按鈕(.segc)選中的那格自動捲進畫面(取代 .rowf>.hs);「Aa」面板的字級、主題改成分段按鈕(每格同寬同高)
      v357 (2026-12-07) 篩選列一排左右滑的選項(.rowf>.hs)選中的自動捲進畫面;收起篩選也用在實務工具箱、考點速記、條文反查、歷屆試題
@@ -29,6 +31,22 @@
            set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}} };
   var FONTS=[['15px','小'],['16px','標準'],['18px','大'],['20px','特大']];
   var THEMES=[['auto','🔄 自動'],['light','☀️ 淺色'],['dark','🌙 深色']];
+
+  /* ---- 5) v380 紀錄存不進去時提醒一次(各頁自己的程式照樣接住錯誤、繼續運作)---- */
+  try{
+    var rawSet=Storage.prototype.setItem, told=false;
+    var tell=function(){
+      if(told||!document.body)return; told=true;
+      var d=document.createElement('div'); d.id='lsWarn'; d.setAttribute('role','alert');
+      d.style.cssText='position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:10002;max-width:560px;margin:0 auto;'+
+        'background:var(--card,#fff);color:var(--ink,#1c2330);border:1px solid var(--no,#c0392b);border-radius:12px;padding:11px 14px;font-size:.9rem;line-height:1.6;box-shadow:0 8px 28px rgba(0,0,0,.25)';
+      d.innerHTML='⚠️ 剛才的紀錄<b>沒有存進去</b>:這台裝置的瀏覽器空間滿了,或正在用私密瀏覽。請先到 <a href="資料備份.html" style="color:var(--accent,#2563eb)">資料備份</a> 下載備份,再清出空間。 '+
+        '<button type="button" style="font:inherit;font-size:.84rem;font-weight:700;margin-left:4px;padding:3px 12px;border:1px solid var(--line,#e2e8f2);border-radius:999px;background:none;color:inherit;cursor:pointer">知道了</button>';
+      d.querySelector('button').onclick=function(){ d.remove(); };
+      document.body.appendChild(d);
+    };
+    Storage.prototype.setItem=function(){ try{ return rawSet.apply(this,arguments); }catch(e){ try{ if(this===window.localStorage)tell(); }catch(x){} throw e; } };
+  }catch(e){}
 
   /* ---- 1) 立即套用(head 期間執行,document.documentElement 已存在)---- */
   function applyTheme(t){ var el=document.documentElement;

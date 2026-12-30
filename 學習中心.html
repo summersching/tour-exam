@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>外語英語 學習中心</title>
+<!-- v380 (2026-12-30) 右下角的「📖 點讀」改成按鈕列的「🔍 點字查詞」 -->
 <!-- v368 (2026-12-14) 單字、片語、文法改用 101~115 年 30 份卷;出處小標支援克漏字與題數不是 5 題的文章(導102-77~80),考題原句標出閱讀或克漏字文章;文法章節說明的考點數改由資料計算
      v358 (2026-12-07) 範圍、分頁、清單 / 單字卡 / 測驗、排序、主題、片語分類與排序、文法檢視、測驗方向與分級改成分段按鈕(.segc,手機一排左右滑)
      v220 (2026-11-04) 分頁列放進置中欄(桌機與下方內容對齊);手機工具列改成「搜尋 + 字數」一列、按鈕一列左右滑,分頁 5 格排滿 -->
@@ -49,7 +50,7 @@
   .hit.leader{background:var(--chip);color:var(--chipk)} .hit.guide{background:var(--okbg);color:var(--ok)}
   .hit:hover{border-color:currentColor}
   .certbar{background:var(--card);border-bottom:1px solid var(--line)}
-  .certbar .wrap{display:flex;align-items:center;gap:8px;padding:9px 16px}
+  .certbar .wrap{display:flex;align-items:center;gap:8px;padding:9px 16px;flex-wrap:wrap}
   .certbar .clb{font-size:.8rem;color:var(--sub);font-weight:700}
   .cbtn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:5px 16px;border-radius:18px;cursor:pointer;font-size:.85rem;font-family:inherit;font-weight:700}
   .cbtn.on{background:var(--sel);color:#fff;border-color:var(--grp)}
@@ -201,6 +202,7 @@
 <div class="certbar"><div class="wrap">
   <span class="clb">範圍</span>
   <span class="segc"><button class="cbtn" data-c="all">全部</button><button class="cbtn" data-c="leader">領隊</button><button class="cbtn" data-c="guide">導遊</button></span>
+  <button class="btn" id="glossBtn" type="button" aria-pressed="false" title="打開後點英文字,看中文、音標並聽發音">🔍 點字查詞</button>
 </div></div>
 <div class="tabs"><div class="wrap"><span class="segc"><button class="tabbtn on" data-tab="vocab">📖 單字</button><button class="tabbtn" data-tab="phr">🧩 片語</button><button class="tabbtn" data-tab="gram">📝 文法</button><button class="tabbtn" data-tab="skill">💡 技巧</button><button class="tabbtn" data-tab="note">⚠️ 陷阱</button></span></div></div>
 

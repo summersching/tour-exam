@@ -109,7 +109,7 @@ function wbPanel(counts,total){
   if(!total)return '';
   const max=Math.max(1,...SUBJECTS.map(s=>counts[s.k]));
   return `<div class="panel"><h2>📌 錯題本分布</h2>
-    <p class="hint">四科錯題本共 <b>${total}</b> 題,點各科去複習</p>
+    <p class="hint">五科錯題本共 <b>${total}</b> 題,點各科去複習</p>
     ${SUBJECTS.map(s=>`<div class="barrow"><span class="name">${s.name}</span>
       <div class="bartrack"><div class="barfill ${counts[s.k]?'lv-no':'lv-ok'}" style="width:${Math.round(counts[s.k]/max*100)}%"></div></div>
       <span class="pct">${counts[s.k]} 題</span>${counts[s.k]?`<a class="mini" href="${s.page}">複習›</a>`:''}</div>`).join('')}

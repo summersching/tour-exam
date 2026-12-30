@@ -1,4 +1,4 @@
-/* ana.js — 詳解排版(單一來源)· v379
+/* ana.js — 詳解排版(單一來源)· v380
    ------------------------------------------------------------------
    中文三科解析 a 欄的「詳細版」結構:
      答 <b class='ac'>X 選項</b>
@@ -22,10 +22,12 @@
    世界地圖:<figure class='xm' data-wmap='北角=挪威北角|羅瓦涅米' data-rivers='萊茵河' data-seas='北海' data-flows='北大西洋暖流' data-view='world'>,自動載入 worldmap.js
      data-view 省略 = 依標記自動放大;'world' = 全世界;也可給「西經,南緯,東經,北緯」;data-flows = 洋流、季風箭頭(名稱見 WMAP.flows)
      圖上自動標出國家名稱(全世界圖標洲名),放大的圖在角落加世界位置小圖
+   時差圖:<div class='xtz' data-tz='{"ask":"dur","a":["臺北",8],"b":["羅馬",1],"dep":"2/8 23:25","arr":"2/9 07:15"}'>,自動載入 tzfig.js(畫三格圖與算式;v380)
    時間軸:<figure class='xm' data-tline='1624=荷蘭人占領大員|1652=*郭懷一事件' data-era='tw'>
      年份可寫 1683、1895-1945(期間)、前221(西元前)、史前(排最前面);事件前加 * = 本題重點(綠色);data-era='none' 不分時期
    ANAUI.tline(items, {era}) / ANAUI.eraBar() → HTML(觀光圖鑑「臺灣史年表」也用)
    變更履歷:
+     v380 (2026-12-29) 解析裡的時差圖 .xtz(tzfig.js,用到才載入)
      v379 (2026-12-27) 同考點小視窗裡,訂位紀錄、航班表的題目照原卷一行一行排;時間軸在深色模式的顏色調亮
      v334 (2026-11-24) 詳解的小標拿掉左色條(只留淡底色)
      v301 (2026-11-19) 同考點小視窗連看幾題後,「← 回到上一題」旁邊多一顆「回到剛才的頁面」,一次關掉視窗、回到原本的位置
@@ -190,7 +192,9 @@
   function parseMarks(s) {
     return String(s || '').split('|').filter(Boolean).map(function (x) { var kv = x.split('='), lb = kv[1] || '', at = lb.lastIndexOf('@'), side = ''; if (at > 0 && /^[rlud]$/.test(lb.slice(at + 1))) { side = lb.slice(at + 1); lb = lb.slice(0, at); } return { k: kv[0], label: lb || undefined, side: side }; });
   }
+  function needTz(cb) { need('tzfig.js?v=380', function () { return !!window.TZF; }, cb); }   // v380 時差三格圖
   function hydrate() {
+    if (document.querySelector('.xtz[data-tz]:not([data-done])')) needTz(function () { window.TZF.fill(document); });
     var tls = document.querySelectorAll('figure.xm[data-tline]:not([data-done])');
     Array.prototype.forEach.call(tls, function (f) {
       f.setAttribute('data-done', '1');

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<script src="lock_config.js"></script>
+<script src="lock.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
+<title>更新紀錄</title>
+<!-- 更新紀錄(使用者 2026-12-29:「加入版本資訊編號 新增什麼 刪除什麼 修正什麼 等等 這樣每次進版履歷 才知道」)
+     內容全部在 changelog.js;每次發版在最上面加一筆,版號要和 sw.js 的 CACHE 一樣
+     入口:考照中心頁尾的「版本 vNNN」、「🎉 有新版內容」提示的「看更新了什麼」(pwa.js)
+     變更履歷:v380 (2026-12-30) 初版 -->
+<style>
+  :root{--bg:#f6f3ec;--card:#fff;--ink:#2b2a27;--sub:#68645b;--line:#e8e3d8;
+    --add:#15713f;--addbg:#e5f6ec;--fix:#1d4ed8;--fixbg:#e8effd;--del:#b42318;--delbg:#fdecec}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--add:#6fdc9c;--addbg:#173023;--fix:#9dbbff;--fixbg:#1a2440;--del:#ff9a93;--delbg:#3a1c1c}}
+  :root[data-theme="dark"]{--add:#6fdc9c;--addbg:#173023;--fix:#9dbbff;--fixbg:#1a2440;--del:#ff9a93;--delbg:#3a1c1c}
+  *{box-sizing:border-box} html{-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;padding:0 0 60px;
+    font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px}
+  .mo{font-size:.86rem;font-weight:800;color:var(--ui-acc);margin:20px 2px 6px}
+  .ver{background:var(--card);border-radius:14px;padding:13px 16px 14px;margin:8px 0}
+  .ver .vh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+  .ver .vh b{font-size:1.02rem} .ver .vh time{font-size:.8rem;color:var(--sub)}
+  .ver .now{font-size:.72rem;font-weight:700;color:var(--add);background:var(--addbg);border-radius:8px;padding:0 8px}
+  .ver .vt{margin:4px 0 0;font-size:.94rem;font-weight:700}
+  .cl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;margin-top:9px;align-items:start}
+  .cl .k{font-size:.74rem;font-weight:800;border-radius:8px;padding:1px 9px;margin-top:3px}
+  .k.add{color:var(--add);background:var(--addbg)} .k.fix{color:var(--fix);background:var(--fixbg)} .k.del{color:var(--del);background:var(--delbg)}
+  .cl ul{margin:0;padding:0;list-style:none}
+  .cl li{font-size:.9rem;line-height:1.7;overflow-wrap:anywhere} .cl li+li{margin-top:4px}
+  .empty{text-align:center;color:var(--sub);padding:50px 10px}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<script src="prefs.js"></script>
+<script src="pwa.js" defer></script>
+<script src="changelog.js?v=380"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="home" href="考照中心.html">考照中心</a>
+  <h1>更新紀錄</h1>
+  <p id="sub">每一版新增、修正、刪除了什麼</p>
+</div></header>
+
+<div class="bar fbar"><div class="wrap">
+  <div class="rowf"><span class="lb">類別</span><div class="segc" id="kindRow"></div></div>
+  <input id="q" type="search" placeholder="搜尋…(如 講義、音標、航空)" autocomplete="off" aria-label="搜尋更新紀錄">
+  <div class="cnt" id="cnt"></div>
+</div></div>
+
+<main class="wrap" id="app"></main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KINDS = [['all','全部'],['add','新增'],['fix','修正'],['del','刪除']];
+const L = CHANGELOG.list;
+let kind = 'all';
+const day = d => d.replace(/-/g,'/');
+function render(){
+  const k = $('q').value.trim().toLowerCase();
+  $('kindRow').innerHTML = KINDS.map(([v,l]) => `<button type="button" class="chip${v===kind?' on':''}" data-v="${v}">${l}</button>`).join('');
+  let n = 0, mo = '';
+  const html = L.map((e,i) => {
+    const whole = !k || (e.v+' '+day(e.d)+' '+(e.t||'')).toLowerCase().includes(k);   // 打版號或日期:整版都列
+    const rows = KINDS.slice(1).filter(([v]) => kind==='all'||kind===v).map(([v,l]) => {
+      const a = (e[v]||[]).filter(x => whole || x.toLowerCase().includes(k)); n += a.length;
+      return a.length ? `<div class="cl"><span class="k ${v}">${l}</span><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+    }).join('');
+    if (!rows) return '';
+    const m = e.d.slice(0,7), h = m===mo ? '' : `<div class="mo">${m.slice(0,4)} 年 ${+m.slice(5)} 月</div>`; mo = m;
+    return h + `<section class="ver" id="${esc(e.v.split('~')[0])}"><div class="vh"><b>${esc(e.v.replace('~',' ~ '))}</b><time datetime="${e.d}">${day(e.d)}</time>${i===0?'<span class="now">目前版本</span>':''}</div>`
+      + (e.t ? `<p class="vt">${esc(e.t)}</p>` : '') + rows + '</section>';
+  }).join('');
+  $('cnt').textContent = `共 ${n} 項`;
+  $('app').innerHTML = html || '<div class="empty">沒有符合的紀錄,換個關鍵字試試</div>';
+}
+$('kindRow').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b){ kind = b.dataset.v; render(); } });
+$('q').addEventListener('input', render);
+$('sub').textContent = `目前是 ${L[0].v}(${day(L[0].d)} 上線)。每一版新增、修正、刪除了什麼,由新到舊。`;
+render();
+</script>
+</body>
+</html>

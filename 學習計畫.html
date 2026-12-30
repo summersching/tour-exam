@@ -12,7 +12,8 @@
      輸入考試日期、報考證照、外語、每天可讀的時間與讀書日 → plan.js 排出「基礎 → 刷題 → 衝刺 → 考前」四階段與每天的任務
      今日路線:錯題本到期、外語單字卡、當天任務(勾選完成;歷屆整卷交卷後自動完成)
      每次打開都依實際進度重新排:落後的任務自動排回接下來的日子、超前就往前推;時間不夠會先省略加碼並提示每天需要的時間
-     變更履歷:v358 報考、外語、每個讀書日可讀、各科程度多選一的按鈕組改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑、選中的自動捲進畫面);讀書日可複選,維持原本按鈕
+     變更履歷:v380 沒設過考試日期時先帶入官方筆試日(領隊 3/6、導遊 3/7,換證照會跟著換);七天的按鈕排成一行
+              v358 報考、外語、每個讀書日可讀、各科程度多選一的按鈕組改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑、選中的自動捲進畫面);讀書日可複選,維持原本按鈕
                v207 初版 -->
 <style>
   :root{
@@ -54,7 +55,8 @@
   .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 13px;border-radius:999px;
     font-size:.86rem;font-weight:700;cursor:pointer;font-family:inherit}
   .chip:hover{border-color:var(--sub)} .chip.on{background:var(--sel);border-color:var(--sel);color:#fff}
-  .chip.wd{min-width:42px;padding:6px 0;text-align:center}
+  .chip.wd{min-width:0;padding:6px 0;text-align:center}
+  .row[data-f="days"]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:420px}   /* v380 七天排一行 */
   input[type=date]{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 10px;border-radius:10px;font-size:.92rem;font-family:inherit}
   .btn{border:1.5px solid var(--sel);background:var(--card);color:var(--accent);font-weight:800;border-radius:12px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:.88rem;text-decoration:none;display:inline-block}
   .btn.fill{background:var(--sel);color:#fff} .btn.sm{padding:4px 10px;font-size:.78rem;border-radius:9px}
@@ -135,6 +137,7 @@
 <script src="pwa.js" defer></script>
 <script src="subjects.js"></script>
 <script src="srs.js"></script>
+<script src="examdates.js"></script>
 <script src="plan.js"></script>
 <link rel="stylesheet" href="ui.css">
 </head>
@@ -162,8 +165,9 @@ let EDIT = false, F = null, ARM = 0;
 function formInit(){
   const c = PLAN.get(), raw = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const pc = raw('pref_cert'), pl = raw('pref_sprint_lang');
+  const off = window.EXAMDATES ? EXAMDATES.ymd : () => '';   // v380 沒設過考試日期時,先帶入所選證照的官方筆試日
   F = c ? { exam: raw('exam_date') || '', cert: c.cert, lang: c.lang, mins: c.mins, days: c.days.slice(), lv: Object.assign({}, c.lv) }
-        : { exam: raw('exam_date') || '', cert: pc === 'leader' ? 'leader' : 'guide', lang: pl === 'jp' ? 'jp' : 'en', mins: 60, days: [1,1,1,1,1,1,1], lv: {} };
+        : { exam: raw('exam_date') || off(pc === 'leader' ? 'leader' : 'guide'), cert: pc === 'leader' ? 'leader' : 'guide', lang: pl === 'jp' ? 'jp' : 'en', mins: 60, days: [1,1,1,1,1,1,1], lv: {} };
 }
 function preview(){
   const ex = PLAN.parse(F.exam), t = new Date(); t.setHours(0,0,0,0);
@@ -195,7 +199,8 @@ function bindForm(){
     const f = b.closest('[data-f]'), lv = b.closest('[data-lv]');
     if (f){ const k = f.dataset.f, v = b.dataset.v;
       if (k === 'days'){ const i = +v; F.days[i] = F.days[i] ? 0 : 1; if (!F.days.some(Boolean)) F.days[i] = 1; b.classList.toggle('on', !!F.days[i]); }
-      else { F[k] = k === 'mins' ? +v : v; f.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x === b)); } }
+      else { if (k === 'cert' && window.EXAMDATES && F.exam === EXAMDATES.ymd(F.cert)) $('fExam').value = F.exam = EXAMDATES.ymd(v);   // v380 日期還是官方日就跟著證照換
+        F[k] = k === 'mins' ? +v : v; f.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x === b)); } }
     if (lv){ F.lv[lv.dataset.lv] = +b.dataset.v; lv.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x === b)); }
     $('fPv').innerHTML = preview();
   });

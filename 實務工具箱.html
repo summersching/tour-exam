@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>實務工具箱</title>
-<!-- 實務工具箱 · v379(2026-12-27)
+<!-- 實務工具箱 · v380(2026-12-30)
      執業實務四大工具題:急救 SOP 卡、時差計算練習(即時出題)、航空 / 旅遊代碼速查與測驗、國際禮儀圖解。
      內容依歷屆官方答案整理(資料在 toolbox_data.js),急救依衛生福利部 2021 年民眾版心肺復甦術參考指引。
-     變更履歷:v379 每張卡補上 101~105 年的題號(先列最新 10 題,其他收在「+N」)和「也考過」短句;多兩張卡:搭機 · 時差 · 暈船 · 用藥、作客 · 送禮 · 公共場合
+     變更履歷:v380 時差分頁改用和講義一樣的四步算法加圖(tzfig.js),練習有四種:兩地時差、抵達時間、飛行時間、起飛時間;代碼表照講義的 10 類,★ 是考過的,測驗只考 ★
+              v379 每張卡補上 101~105 年的題號(先列最新 10 題,其他收在「+N」)和「也考過」短句;多兩張卡:搭機 · 時差 · 暈船 · 用藥、作客 · 送禮 · 公共場合
                v358 代碼的類別一排也改成分段按鈕(手機一排左右滑、選中的自動捲進畫面)
                v357 篩選列統一(同複習頁):四個工具改分段切換,代碼的類別、搜尋放進篩選列(只在代碼分頁顯示,可收起),練習方式改分段切換
                v319 分頁按鈕列的左右邊界對齊下方內容(列改成米色底後,延伸到畫面兩側的按鈕看起來比內容寬)
@@ -80,7 +81,9 @@
   .sv-1{fill:var(--gold)} .sv-n{fill:var(--sel)} .sv-t{fill:var(--ink);font-size:13px} .sv-s{fill:var(--sub);font-size:11px} .sv-w{fill:#fff;font-size:13px;font-weight:700}
   table.tz{width:100%;border-collapse:collapse;font-size:.86rem;margin:6px 0}
   table.tz th,table.tz td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
-  table.tz th{color:var(--sub);font-size:.76rem}
+  table.tz th{color:var(--sub);font-size:.76rem}table.tz small{display:block;color:var(--sub);font-size:.76rem}
+  ol.tz4{list-style:none;margin:4px 0;padding:0}ol.tz4 li{display:flex;gap:6px;margin:2px 0}ol.tz4 li>b{color:var(--accent)}.tip a{color:var(--accent);font-weight:700;text-decoration:none}ol.tz4 li>span{flex:1;min-width:0}
+  .gq .ex .tzf{background:var(--card)}
   .gq{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin:12px 0}
   .gq .tag{display:inline-block;font-size:.72rem;font-weight:700;background:var(--soft);color:var(--accent);border-radius:8px;padding:0 8px;margin-bottom:4px}
   .gq .pr{font-weight:800;font-size:1.02rem;line-height:1.7;margin:4px 0 8px}
@@ -94,6 +97,7 @@
   table.cd td{border-bottom:1px solid var(--line);padding:6px 6px;vertical-align:top}
   table.cd td:first-child{font-weight:800;color:var(--accent);white-space:nowrap;font-family:Consolas,"Segoe UI",monospace;width:8.5em}
   .cdh{font-weight:800;font-size:.86rem;color:var(--sub);margin:14px 0 4px}
+  .cdn{font-size:.78rem;color:var(--sub);margin:12px 2px 0}table.cd i{font-style:normal;font-family:inherit;color:var(--no);font-size:.68em;margin-left:3px;vertical-align:1px}
   .basis{font-size:.72rem;color:var(--sub);margin:16px 2px}
   @media print{.fbar,.home,.qzb,.tools,.mrow,.gq{display:none!important}.pane{display:block!important}.card{break-inside:avoid;box-shadow:none}}
 </style>
@@ -111,6 +115,7 @@
 <script src="miniquiz.js"></script>
 <script src="mask.js"></script>
 <script src="toolbox_data.js"></script>
+<script src="tzfig.js?v=380"></script>
 <link rel="stylesheet" href="ui.css">
 </head>
 <body>
@@ -133,7 +138,9 @@
     <button class="qzb" type="button" data-quiz="aid">📝 急救 · 安全題庫測驗(抽 10 題)</button>
   </section>
   <section class="pane" id="p-tz">
-    <div class="tip">🕐 <b>口訣</b>:當地時間 = 已知時間 +(當地 UTC − 已知地 UTC)。往東時間較快、往西較慢;經度每 15° 差 1 小時。<b>飛行時間</b> = 把抵達時間換回出發地時間,再減出發時間。臺灣是 <b>UTC+8</b>,不實施夏令時間;夏令時間時鐘撥快 1 小時(美國 3 月第 2 個週日至 11 月第 1 個週日;歐洲 3 月最後一個週日至 10 月最後一個週日;南半球澳洲、紐西蘭約 10 月至隔年 4 月)。</div>
+    <div class="tip">🕐 <b>每一題都用同樣四步</b>
+      <ol class="tz4"><li><b>①</b><span>算時差:8 − 當地的 UTC 數字 = 比臺灣慢幾小時(負的就是快)</span></li><li><b>②</b><span>換成臺灣時間:當地時間 + 慢的時數</span></li><li><b>③</b><span>加減飛行時間</span></li><li><b>④</b><span>換回當地時間:臺灣時間 − 慢的時數</span></li></ol>
+      <a href="講義.html?ch=pr-09&amp;sec=5">📖 看講義的 6 個例題</a></div>
     <div class="mrow"><span class="lb">練習</span><span class="segc" id="tzMode"></span></div>
     <div class="gq" id="tzQ"></div>
     <details class="card"><summary><span class="ci">🌍</span><span class="ct">城市時區表</span></summary><div class="cb" id="tzTable"></div></details>
@@ -288,51 +295,44 @@ function uniqOpts(correct, cands){
   return out;
 }
 
-/* ===== 時差練習 ===== */
-const TZM = [['conv','換算當地時間'],['dur','求飛行時間'],['arr','求抵達時間']];
-let tzMode = 'conv'; const tzTally = { ok:0, ng:0 };
-function utc(o){ const s = o<0?'−':'+', a = Math.abs(o), h = Math.floor(a), m = Math.round((a-h)*60); return 'UTC'+s+h+(m?':'+String(m).padStart(2,'0'):''); }
-function pickCity(not){ let c; do { c = T.TZ[rnd(T.TZ.length)]; } while (not && c[0]===not); const dst = c[2]!=null && Math.random()<0.4; return { n:c[0], off: dst?c[2]:c[1], dst }; }
-function cityLabel(c){ return `${c.n}(${utc(c.off)}${c.dst?',夏令時間':''})`; }
-function clock(min){ const m = ((min%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
-function dayOf(min){ const d = Math.floor(min/1440); return d<0 ? '前一天' : d===0 ? '當天' : d===1 ? '隔天' : d+' 天後'; }
-function hm(min){ return dayOf(min)+' '+clock(min); }
-function dur(min){ const h = Math.floor(min/60), m = min%60; return h+' 小時'+(m?' '+m+' 分':''); }
-function diffText(a, b){ const d = b.off - a.off; if (!d) return `${b.n}與${a.n}沒有時差`;
-  return `${b.n}比${a.n}${d>0?'快':'慢'} ${dur(Math.abs(d)*60).replace(' 0 分','')}`; }
+/* ===== 時差練習(v380:四種問法都用 tzfig.js 的四步算法出詳解)===== */
+const TZM = [['now','現在幾點'],['arr','抵達幾點'],['dur','飛了多久'],['dep','幾點起飛']];
+let tzMode = 'now'; const tzTally = { ok:0, ng:0 };
+const utc = o => 'UTC' + TZF.uTxt(o);
+/* 出題只用和臺灣有時差的城市;有夏令時間的城市,有時出夏令時間 */
+function pickCity(){ let c; do { c = T.TZ[rnd(T.TZ.length)]; } while (c[1]===8); const dst = c[2]!=null && Math.random()<0.4; return { n:c[0], off: dst?c[2]:c[1], dst, h:c[3] }; }
+const cityLabel = c => `${c.n}(${utc(c.off)}${c.dst?',夏令時間':''})`;
 function tzMake(){
-  const A = pickCity(); let B; do { B = pickCity(A.n); } while (B.off === A.off);   // 避免兩地沒有時差
-  const d = Math.round((B.off - A.off)*60);
-  const t0 = (rnd(24)*60) + [0,15,30,45][rnd(4)];
-  if (tzMode === 'conv'){
-    const ans = t0 + d;
-    const opts = uniqOpts(hm(ans), shuffle([hm(t0 - d), hm(ans + 60), hm(ans - 60), hm(t0), hm(ans + 120)]));
-    const sh = shuffle(opts.slice());
-    return { tag:'換算當地時間', prompt:`${cityLabel(A)}當天 ${clock(t0)} 時,${cityLabel(B)}是幾點?`, opts:sh, ans:sh.indexOf(hm(ans)),
-      explain:`① 時差:${utc(B.off)} − (${utc(A.off)}) → ${diffText(A,B)}<br>② ${clock(t0)} ${d>=0?'+':'−'} ${dur(Math.abs(d))} = <b>${hm(ans)}</b>` };
+  const C = pickCity(), out = Math.random()<0.65, d = Math.round((C.off - 8)*60), k = TZF.clock, F = TZF.fmt, H = TZF.hrs;   // d:當地比臺灣快幾分鐘(負 = 慢)
+  const t0 = rnd(24)*60 + [0,15,30,45][rnd(4)], fly = Math.round(C.h*60/10)*10 + (rnd(7)-3)*10, TW = ['臺北',8], CT = [C.n,C.off];
+  const hhmm = m => Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+  const pack = (tag, prompt, ok, wrong, o) => { const sh = shuffle(uniqOpts(ok, shuffle(wrong.filter(x=>x!=null)))); return { tag, prompt, opts:sh, ans:sh.indexOf(ok), explain:TZF.calc(o) }; };
+  if (tzMode === 'now'){
+    const x = out ? t0 + d : t0 - d;
+    return pack('現在幾點', out ? `臺灣 ${k(t0)},${cityLabel(C)}是幾點?` : `${cityLabel(C)}當地 ${k(t0)},臺灣是幾點?`, F(x),
+      [F(out ? t0 - d : t0 + d), F(x+60), F(x-60), F(x+120), F(t0)], { ask: out?'now':'tw', a:['臺灣',8], b:CT, dep:k(t0) });
   }
-  const fly = (2 + rnd(13))*60 + [0,10,20,30,40,50][rnd(6)];
-  const arr = t0 + fly + d;
+  const a = out ? TW : CT, b = out ? CT : TW, dd = out ? d : -d;                        // dd:抵達地比出發地快幾分鐘
+  const A = out ? '臺北' : cityLabel(C), B = out ? cityLabel(C) : '臺北';
+  if (tzMode === 'arr') return pack('抵達幾點', `班機${A}當天 ${k(t0)} 起飛,飛 ${H(fly)},抵達${B}是當地幾點?`, F(t0+fly+dd),
+    [F(t0+fly), F(t0+fly-dd), F(t0+fly+dd+60), F(t0+fly+dd-60)], { ask:'arr', a, b, dep:k(t0), fly:hhmm(fly) });
   if (tzMode === 'dur'){
-    const naive = arr - t0, sign = naive + d;
-    const c = dur(fly);
-    const cands = [naive, sign, fly + 60, fly - 60, fly + 120].filter(x=>x>0).map(dur);
-    const sh = shuffle(uniqOpts(c, shuffle(cands)));
-    return { tag:'求飛行時間', prompt:`班機${cityLabel(A)}當天 ${clock(t0)} 起飛,${dayOf(arr)} ${clock(arr)} 抵達${cityLabel(B)},飛行時間多久?`, opts:sh, ans:sh.indexOf(c),
-      explain:`① ${diffText(A,B)}<br>② 抵達時間換回${A.n}時間:${hm(arr)} ${d>=0?'−':'+'} ${dur(Math.abs(d))} = ${hm(arr - d)}<br>③ 飛行時間 = ${hm(arr-d)} − 當天 ${clock(t0)} = <b>${c}</b>` };
+    const arr = t0 + fly + dd, day = Math.floor(arr/1440), wr = [arr-t0, arr-t0+dd, fly+60, fly-60, fly+120].filter(x=>x>0).map(H);
+    return pack('飛了多久', `班機${A}當天 ${k(t0)} 起飛,${F(arr)} 抵達${B}(都是當地時間),飛了多久?`, H(fly), wr,
+      { ask:'dur', a, b, dep:k(t0), arr:(day ? (day>0?'+':'-')+Math.abs(day)+' ' : '')+k(arr) });
   }
-  const c = hm(arr);
-  const sh = shuffle(uniqOpts(c, shuffle([hm(t0+fly), hm(t0+fly-d), hm(arr+60), hm(arr-60)])));
-  return { tag:'求抵達時間', prompt:`班機${cityLabel(A)}當天 ${clock(t0)} 起飛,飛行 ${dur(fly)},抵達${cityLabel(B)}時是當地幾點?`, opts:sh, ans:sh.indexOf(c),
-    explain:`① 先用${A.n}時間算:${clock(t0)} + ${dur(fly)} = ${hm(t0+fly)}(${A.n}時間)<br>② ${diffText(A,B)} → ${hm(t0+fly)} ${d>=0?'+':'−'} ${dur(Math.abs(d))} = <b>${c}</b>` };
+  const dep = t0 - fly - dd;
+  return pack('幾點起飛', `班機飛 ${H(fly)},要在當地 ${k(t0)} 抵達${B},${A}幾點要起飛?`, F(dep),
+    [F(t0-fly), F(t0-fly+dd), F(dep+60), F(dep-60)], { ask:'dep', a, b, arr:k(t0), fly:hhmm(fly) });
 }
 function tzNext(){ genQuiz($('tzQ'), tzMake, tzTally); }
 $('tzMode').innerHTML = TZM.map(([v,l])=>`<button class="chip2${v===tzMode?' on':''}" type="button" data-v="${v}">${l}</button>`).join('');
 $('tzMode').addEventListener('click', e=>{ const b=e.target.closest('.chip2'); if(!b) return; tzMode=b.dataset.v;
   $('tzMode').querySelectorAll('.chip2').forEach(x=>x.classList.toggle('on', x===b)); tzNext(); });
-$('tzTable').innerHTML = `<table class="tz"><tr><th>城市</th><th>標準時間</th><th>夏令時間</th><th>與臺北</th></tr>`+
-  T.TZ.map(([n,o,ds])=>`<tr><td>${n}</td><td>${utc(o)}</td><td>${ds==null?'—':utc(ds)}</td><td>${o===8?'—':(o>8?'快 ':'慢 ')+dur(Math.abs(o-8)*60).replace(' 0 分','')}</td></tr>`).join('')+`</table>
-  <div class="tz" style="font-size:.78rem;color:var(--sub)">美國本土分 4 個時區;中國全境統一使用 UTC+8;國際換日線大致沿 180° 經線、有偏折。</div>`;
+{ const cmp = o => { const s = TZF.slow(o); return s===0 ? '和臺灣一樣' : (s>0?'慢 ':'快 ')+TZF.hrs(Math.abs(s)); }, cell = o => o==null ? '<td>不調時鐘</td>' : `<td>${utc(o)}<small>${cmp(o)}</small></td>`;
+  $('tzTable').innerHTML = `<table class="tz"><tr><th>城市</th><th>平常</th><th>夏令時間</th></tr>`+
+    T.TZ.map(([n,o,ds,,u])=>`<tr><td>${n}${u?`<br><span class="upd">${u} 更新</span>`:''}</td>${cell(o)}${cell(ds)}</tr>`).join('')+`</table>
+  <div class="tz" style="font-size:.78rem;color:var(--sub)">2027 年夏令時間:美國、多倫多 3/14 到 11/7;歐洲 3/28 到 10/31;雪梨、墨爾本到 4/4 結束,10/3 再開始;紐西蘭到 4/4 結束,9/26 再開始。<br>溫哥華、卡加利不再調時鐘,全年用原本的夏令時間。美國本土分 4 個時區;中國全境統一用 UTC+8;國際換日線大致沿 180° 經線、有偏折。</div>`; }
 
 /* ===== 代碼 ===== */
 const CATS = Object.keys(T.CODES);
@@ -346,19 +346,21 @@ function setCnt(){
     : TAB==='etiq' ? '🍽️ 禮儀 · ' + T.ETIQ.length + ' 張重點卡'
     : '✈️ 代碼 · ' + (codeCat==='__ALL__' ? '全部類別' : codeCat) + ' · ' + CODE_N + ' 個代碼';
 }
-function codePool(){ return codeCat==='__ALL__' ? CATS.flatMap(c=>T.CODES[c].map(x=>[x[0],x[1],c])) : T.CODES[codeCat].map(x=>[x[0],x[1],codeCat]); }
+/* v380:代碼表補齊後,練習只出歷屆考過的(★,資料第 3 欄 = 1);整類都沒考過的類別才全部出 */
+function codePool(){ const one = c=>{ const s = T.CODES[c].filter(x=>x[2]); return (s.length>=4 ? s : codeCat==='__ALL__' ? [] : T.CODES[c]).map(x=>[x[0],x[1],c]); }; return codeCat==='__ALL__' ? CATS.flatMap(one) : one(codeCat); }
 function renderCodes(){
   $('codeCats').innerHTML = [['__ALL__','全部']].concat(CATS.map(c=>[c,c])).map(([v,l])=>`<button class="chip2${v===codeCat?' on':''}" type="button" data-v="${esc(v)}">${esc(l)}</button>`).join('');
   $('codeMode').innerHTML = [['c2m','看代碼選意思'],['m2c','看意思選代碼']].map(([v,l])=>`<button class="chip2${v===codeDir?' on':''}" type="button" data-v="${v}">${l}</button>`).join('');
   const kw = $('q').value.trim().toLowerCase();
   const cats = codeCat==='__ALL__' ? CATS : [codeCat];
   let n = 0;
-  $('codeList').innerHTML = cats.map(c=>{
+  const star = codeCat==='__ALL__' ? 99 : T.CODES[codeCat].filter(x=>x[2]).length;   // 考過的不到 4 個時練習會用整類(同 codePool)
+  $('codeList').innerHTML = `<div class="cdn">${star>=4 ? '★ 是歷屆考過的,上面的練習只出這些' : star ? '這一類很少考,上面的練習整類都會出' : '這一類還沒考過,上面的練習整類都會出'}</div>` + (cats.map(c=>{
     const rows = T.CODES[c].filter(([k,v])=>!kw || (k+' '+v).toLowerCase().includes(kw));
     if (!rows.length) return '';
     n += rows.length;
-    return `<div class="cdh">${esc(c)} · ${rows.length}</div><table class="cd">${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`;
-  }).join('') || '<div class="tip">找不到相關代碼</div>';
+    return `<div class="cdh">${esc(c)} · ${rows.length}</div><table class="cd">${rows.map(([k,v,x])=>`<tr><td>${esc(k)}${x?'<i>★</i>':''}</td><td>${esc(v)}</td></tr>`).join('')}</table>`;
+  }).join('') || '<div class="tip">找不到相關代碼</div>');
   CODE_N = n; setCnt();
 }
 function codeMake(){

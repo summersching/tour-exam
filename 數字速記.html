@@ -11,7 +11,8 @@
 <!-- 數字速記 · v359(2026-12-08)
      歷屆選項全是數字(金額 / 期限 / 人數 / 年齡…)的單選題,依主題或數字類型整理成速記表,可遮住答案自測、抽題測驗。
      答案沿用官方公告;法規已修正的題目標出現行規定(stale.js)。
-     變更履歷:v359 篩選列可以「收起篩選」(同考點速記;手機上有 6 行,同錯題本不黏頂);「遮住答案」「抽 10 題」移到篩選列下面,說明收成「ⓘ 怎麼用」;題數行的科目加圖示(收起後不重複列科目)、「已排除送分題」移到說明
+     變更履歷:v380 「法規已修正」那幾題的答案也會跟著遮住(原本直接看得到)
+              v359 篩選列可以「收起篩選」(同考點速記;手機上有 6 行,同錯題本不黏頂);「遮住答案」「抽 10 題」移到篩選列下面,說明收成「ⓘ 怎麼用」;題數行的科目加圖示(收起後不重複列科目)、「已排除送分題」移到說明
                v358 篩選列改成「小標籤 + 分段按鈕」四列(科目、主題、年度、排列;年度和排列原本擠在同一列),手機一排左右滑、選中的自動捲進畫面
                v127 初版 -->
 <style>
@@ -71,12 +72,13 @@
   .ans.mask{background:var(--line);color:transparent;text-shadow:0 0 9px rgba(90,107,130,.55);user-select:none;position:relative;min-width:6.4em}
   .ans.mask::after{content:'點我看答案';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:.74rem;text-shadow:none;white-space:nowrap}
   .ans.old{background:var(--warnbg);color:var(--warn)}
+  .ans.old.mask{background:var(--line);color:transparent}   /* v380 「法規已修正」的答案也要遮住 */
   a.qs{font-size:.7rem;font-weight:700;text-decoration:none;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--accent);white-space:nowrap}
   .ty{font-size:.68rem;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px}
   .nt{font-size:.78rem;border-radius:8px;padding:6px 9px;margin-top:6px;line-height:1.6}
   .nt.old{background:var(--warnbg);color:var(--warn)} .nt.info{background:var(--soft);color:var(--sub)}
   .empty{text-align:center;color:var(--sub);padding:50px 10px}
-  @media print{.bar,.home,.tools2{display:none!important}.grp{break-inside:avoid;box-shadow:none}.ans.mask{color:inherit;text-shadow:none;background:none}.ans.mask::after{content:none}}
+  @media print{.bar,.home,.tools2{display:none!important}.grp{break-inside:avoid;box-shadow:none}.ans.mask,.ans.old.mask{color:inherit;text-shadow:none;background:none}.ans.mask::after{content:none}}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
