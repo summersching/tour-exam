@@ -256,7 +256,7 @@ function cardHtml(q){
     const d=ghData(q);
     const tags=d?`<span class="chip c-r">${GT[d.t]}</span><span class="chip c-t">${d.tt}</span>`:`<span class="chip c-r">觀光資源概要</span>`;
     const show=(MODE==='review')||(picks[qid(q)]!=null);
-    return `<div class="card" id="${EXAMSEL.cid(q,ONE)}">
+    return `<div class="card${show?'':' ask'}" id="${EXAMSEL.cid(q,ONE)}">
       <div class="qhead"><span class="qno">第 ${q.no} 題</span>${tags}
         ${FAV.btn('gh',q)}<span class="src ${q.c}">${CNAME[q.c]}${q.y}-${q.no}</span></div>
       <div class="stem">${OPTIMG.stem(esc(q.stem))}</div>${OPTIMG.fig(q)}

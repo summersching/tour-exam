@@ -13,10 +13,12 @@
      pref_theme      auto | light | dark
      pref_fontscale  15px | 16px | 18px | 20px(未設=瀏覽器預設16px)
      pref_filter_fold 1 = 篩選列收起(只剩一行)
+     pref_quiz_zh    1 = 英語、日語作答時就顯示選項的中文(預設 0 = 答完才顯示;v381)
    相依:各頁 CSS 皆定義 --card/--ink/--line/--accent/--sub(面板沿用,自動跟主題)
    需搭配:各頁深色區塊已改寫為
      @media(...dark){:root:not([data-theme="light"]){…}}  +  :root[data-theme="dark"]{…}
    變更履歷:
+     v381 (2026-12-30) 「Aa」多一項「英日語選項的中文」:答完才顯示(預設)/ 作答時就顯示;QUIZZH 給各頁按鈕共用
      v380 (2026-12-28) 紀錄存不進去時提醒(帶到資料備份)
      v359 (2026-12-08) 收起篩選後那一行:不列選項後面的題數(.n)、不列被頁面藏起來的列與搜尋框、不列「排列」這類不是篩選的列(.rowf[data-nosum]);數字速記、兩岸與入出境、新制與法規異動、出題趨勢也能收起篩選
      v358 (2026-12-07) 全站分段按鈕(.segc)選中的那格自動捲進畫面(取代 .rowf>.hs);「Aa」面板的字級、主題改成分段按鈕(每格同寬同高)
@@ -31,6 +33,7 @@
            set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}} };
   var FONTS=[['15px','小'],['16px','標準'],['18px','大'],['20px','特大']];
   var THEMES=[['auto','🔄 自動'],['light','☀️ 淺色'],['dark','🌙 深色']];
+  var QZHS=[['0','答完才顯示'],['1','作答時就顯示']];
 
   /* ---- 5) v380 紀錄存不進去時提醒一次(各頁自己的程式照樣接住錯誤、繼續運作)---- */
   try{
@@ -55,6 +58,11 @@
   var curTheme=LS.get('pref_theme')||'auto';
   var curFont =LS.get('pref_fontscale')||'';
   applyTheme(curTheme); applyFont(curFont);
+  /* v381 英語、日語作答時要不要顯示選項的中文:真正考試沒有中文,預設答完才出現(ui.css 的 .ask .ozh);各頁的按鈕用 QUIZZH.set 切換 */
+  function applyQuizZh(on){ var el=document.documentElement; if(on)el.setAttribute('data-quizzh','1'); else el.removeAttribute('data-quizzh'); }
+  window.QUIZZH={ on:function(){ return LS.get('pref_quiz_zh')==='1'; },
+    set:function(v){ LS.set('pref_quiz_zh',v?'1':'0'); applyQuizZh(!!v); try{ window.dispatchEvent(new Event('quizzh')); }catch(e){} } };
+  applyQuizZh(window.QUIZZH.on());
   /* 主題設 auto 時,同步瀏覽器原生配色(捲軸/表單元件跟著深淺) */
   try{ document.documentElement.style.colorScheme = (curTheme==='auto')?'light dark':curTheme; }catch(e){}
 
@@ -106,8 +114,8 @@
 
     var fab=document.createElement('button');
     fab.id='prefsFab'; fab.type='button'; fab.textContent='Aa';
-    fab.setAttribute('aria-label','顯示設定:字級與深淺色');
-    fab.title='顯示設定(字級 / 深淺色)';
+    fab.setAttribute('aria-label','顯示設定:字級、深淺色、作答時的中文');
+    fab.title='顯示設定(字級 / 深淺色 / 作答時的中文)';
 
     var panel=document.createElement('div');
     panel.id='prefsPanel';
@@ -117,6 +125,9 @@
       '</div>'+
       '<div class="pl">主題配色</div><div class="grp segc" data-g="theme">'+
         THEMES.map(function(t){return '<button type="button" class="pbtn" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+
+      '</div>'+
+      '<div class="pl">作答時,英日語選項的中文</div><div class="grp segc" data-g="qzh">'+
+        QZHS.map(function(t){return '<button type="button" class="pbtn" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+
       '</div>';
     /* v352 放在頁首右上角(跟著頁首捲走,不會蓋住題目);沒有頁首的頁面才浮在右下角 */
     var host=document.querySelector('header .wrap')||document.querySelector('header')||document.querySelector('main.hub');
@@ -138,8 +149,11 @@
         b.classList.toggle('on', b.dataset.v===(LS.get('pref_fontscale')||'16px')); });
       panel.querySelectorAll('[data-g="theme"] .pbtn').forEach(function(b){
         b.classList.toggle('on', b.dataset.v===(LS.get('pref_theme')||'auto')); });
+      panel.querySelectorAll('[data-g="qzh"] .pbtn').forEach(function(b){
+        b.classList.toggle('on', b.dataset.v===(window.QUIZZH.on()?'1':'0')); });
     }
     sync();
+    window.addEventListener('quizzh',sync);
 
     fab.addEventListener('click',function(e){ e.stopPropagation(); panel.classList.toggle('on'); sync(); });
     panel.addEventListener('click',function(e){
@@ -147,6 +161,7 @@
       var b=e.target.closest('.pbtn'); if(!b)return;
       var g=b.parentElement.dataset.g, v=b.dataset.v;
       if(g==='font'){ LS.set('pref_fontscale',v); applyFont(v); }
+      else if(g==='qzh')window.QUIZZH.set(v==='1');
       else{ LS.set('pref_theme',v); applyTheme(v);
         try{ document.documentElement.style.colorScheme=(v==='auto')?'light dark':v; }catch(e){} }
       sync();

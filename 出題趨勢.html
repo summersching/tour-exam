@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>出題趨勢</title>
-<!-- 出題趨勢 · v379(2026-12-27)
+<!-- 出題趨勢 · v381(2026-12-31)
      中文三科各主題出題熱圖(觀光資源概要、執業實務、執業法規都看 101–115 年):
      依「占當年題數比例」比較近 3 年與之前各年 → 升溫 / 降溫;點主題看細項、近 3 年考題,並可直接抽題練(miniquiz.js)。
      主題分類來自各科解析檔的 t / tt 欄。
-     變更履歷:v379 頁首說明的「近 10 年」改成 101–115 年
+     變更履歷:v381 年份由新到舊、最前面加近 3 年小計;同一組裡近 3 年占比高的主題排前面
+              v379 頁首說明的「近 10 年」改成 101–115 年
               v372 執業法規 101–105 年逐題核對、有主題分類,三科熱圖與升降溫都看 101–115 年(題庫來自 PRACTICE.load)
               v371 執業實務 101–105 年逐題核對、有主題分類,熱圖與升降溫改看 101–115 年(題庫來自 PRACTICE.load)
               v370 觀光資源概要 101–105 年逐題核對、有主題分類,熱圖與升降溫改看 101–115 年(題庫來自 PRACTICE.load)
@@ -77,6 +78,7 @@
   td.c.hi{color:var(--heatink)}
   td.tot{font-weight:800;color:var(--sub)}
   tr.gh td{text-align:left;font-weight:800;font-size:.82rem;color:var(--accent);padding:8px 2px 2px;height:auto}
+  th.rc,td.rc{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;padding:0 3px;white-space:nowrap}   /* v381 近 3 年小計 */
   .ghl{position:sticky;left:2px;white-space:nowrap}
   .tr{display:inline-block;font-size:.66rem;font-weight:800;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
   .tr.up{background:var(--upbg);color:var(--up)} .tr.down{background:var(--downbg);color:var(--down)}
@@ -193,8 +195,9 @@ function build(d){
     r.trend = (r.sNew >= r.sOld*1.5 && r.sNew - r.sOld >= 0.01 && cNew >= 3) ? 'up'
             : (r.sNew <= r.sOld/1.5 && r.sOld - r.sNew >= 0.01 && cOld >= 5) ? 'down' : '';
   });
-  const list = Object.values(rows).sort((a,b)=>(a.group===b.group?0:(a.group<b.group?-1:1)) || b.total-a.total);
-  if (byTT) { const gOrder = ['史','地','維護']; list.sort((a,b)=>(gOrder.indexOf(a.group)-gOrder.indexOf(b.group)) || b.total-a.total); }
+  /* v381 近 3 年考得多的排前面(占比一樣再看 15 年合計);觀光先分歷史、地理、維護三大類 */
+  const gOrder = ['史','地','維護'];
+  const list = Object.values(rows).sort((a,b)=>(byTT ? gOrder.indexOf(a.group)-gOrder.indexOf(b.group) : 0) || b.sNew-a.sNew || b.total-a.total);
   return { years, recent, older, yTot, rows: list, maxShare, tOld, tNew };
 }
 
@@ -206,7 +209,7 @@ function cellStyle(share, max){
 }
 function render(){
   chips();
-  const M = MODEL, ys = M.years;
+  const M = MODEL, ys = M.years, yd = ys.slice().reverse();   // yd:表格的年份由新到舊
   $('cnt').textContent = `${PRACTICE.SUBJ[S].name} · ${CERTS.find(c=>c[0]===CERT)[1]}` + (ys.length ? ` · ${ys[0]}–${ys[ys.length-1]} 年共 ${M.rows.reduce((a,r)=>a+r.total,0)} 題` : '');   // v359 篩選列最下面一行(收起篩選後只剩這行)
   const ups = M.rows.filter(r=>r.trend==='up').sort((a,b)=>(b.sNew-b.sOld)-(a.sNew-a.sOld));
   const downs = M.rows.filter(r=>r.trend==='down').sort((a,b)=>(a.sNew-a.sOld)-(b.sNew-b.sOld));
@@ -218,18 +221,18 @@ function render(){
     <div class="qbtns"><a class="qa" href="模擬測驗.html?subj=${S}&amp;cert=${CERT}&amp;pick=trend&amp;num=20">📈 依這個趨勢組卷 20 題</a><a class="qa o" href="模擬測驗.html?subj=${S}&amp;cert=${CERT}&amp;pick=trend&amp;num=50">50 題</a></div>
     <div class="note">數字是「占當期題數的比例」(${S!=='pr2'?'101–106 年每份 80 題、107 年起每份 50 題':'導遊 101–104 年、領隊 101–106 年每份 80 題,其餘每份 50 題'},所以不用題數直接比)。升溫 = 近 ${RECENT_N} 年占比至少是以前的 1.5 倍且多 1 個百分點以上;降溫反之。分類為本 App 解析的主題,僅供安排複習順序參考,不代表必考或不考。</div></div>`;
   html += `<div class="card"><h2>🔥 各主題每年出幾題</h2>
-    <div class="legend">顏色越深 = 占當年題數比例越高 <i style="background:rgba(var(--heat),.15)"></i><i style="background:rgba(var(--heat),.5)"></i><i style="background:rgba(var(--heat),.9)"></i> · 點主題名稱看細項與近年考題</div>
-    <div class="hm"><table><thead><tr><th class="tl">主題</th>${ys.map(y=>`<th>${y}</th>`).join('')}<th>合計</th></tr></thead><tbody>`;
+    <div class="legend">近 ${RECENT_N} 年考得多的主題排前面,年份由新到舊 · 顏色越深 = 占當年題數比例越高 <i style="background:rgba(var(--heat),.15)"></i><i style="background:rgba(var(--heat),.5)"></i><i style="background:rgba(var(--heat),.9)"></i> · 點主題名稱看細項與近年考題</div>
+    <div class="hm"><table><thead><tr><th class="tl">主題</th><th class="rc">近${RECENT_N}年</th>${yd.map(y=>`<th>${y}</th>`).join('')}<th>合計</th></tr></thead><tbody>`;
   let lastG = null;
   M.rows.forEach(r=>{
-    if (r.group && r.group !== lastG) { html += `<tr class="gh"><td colspan="${ys.length+2}"><span class="ghl">${esc(GROUPNAME[r.group]||r.group)}</span></td></tr>`; lastG = r.group; }
+    if (r.group && r.group !== lastG) { html += `<tr class="gh"><td colspan="${ys.length+3}"><span class="ghl">${esc(GROUPNAME[r.group]||r.group)}</span></td></tr>`; lastG = r.group; }
     const op = OPEN === r.key;
-    html += `<tr><td class="tl"><button type="button" data-open="${esc(r.key)}" aria-expanded="${op}">${esc(r.label)}${r.trend?`<span class="tr ${r.trend}">${r.trend==='up'?'▲':'▼'}</span>`:''}</button></td>` +
-      ys.map(y=>{ const n = r.cnt[y]||0; return `<td class="c${n?'':' z'}${heatA(r.share[y], M.maxShare)>0.7?' hi':''}"${cellStyle(r.share[y], M.maxShare)} title="${y} 年:${n} 題(占 ${pct(r.share[y])})">${n||'·'}</td>`; }).join('') +
+    html += `<tr><td class="tl"><button type="button" data-open="${esc(r.key)}" aria-expanded="${op}">${esc(r.label)}${r.trend?`<span class="tr ${r.trend}">${r.trend==='up'?'▲':'▼'}</span>`:''}</button></td><td class="rc" title="近 ${RECENT_N} 年:${r.cNew} 題(占 ${pct(r.sNew)})">${r.cNew}</td>` +
+      yd.map(y=>{ const n = r.cnt[y]||0; return `<td class="c${n?'':' z'}${heatA(r.share[y], M.maxShare)>0.7?' hi':''}"${cellStyle(r.share[y], M.maxShare)} title="${y} 年:${n} 題(占 ${pct(r.share[y])})">${n||'·'}</td>`; }).join('') +
       `<td class="tot">${r.total}</td></tr>`;
-    if (op) html += `<tr class="dt"><td colspan="${ys.length+2}">${detail(r)}</td></tr>`;
+    if (op) html += `<tr class="dt"><td colspan="${ys.length+3}">${detail(r)}</td></tr>`;
   });
-  html += `<tr><td class="tl" style="color:var(--sub);font-size:.72rem;padding-left:4px">每年總題數</td>${ys.map(y=>`<td class="tot">${M.yTot[y]}</td>`).join('')}<td class="tot">${M.rows.reduce((a,r)=>a+r.total,0)}</td></tr>`;
+  html += `<tr><td class="tl" style="color:var(--sub);font-size:.72rem;padding-left:4px">每年總題數</td><td class="rc">${M.tNew}</td>${yd.map(y=>`<td class="tot">${M.yTot[y]}</td>`).join('')}<td class="tot">${M.rows.reduce((a,r)=>a+r.total,0)}</td></tr>`;
   html += `</tbody></table></div></div>`;
   $('app').innerHTML = html;
 }

@@ -1,4 +1,4 @@
-/* miniquiz.js — 小測驗彈窗(單一來源)· v379
+/* miniquiz.js — 小測驗彈窗(單一來源)· v381
    ------------------------------------------------------------------
    數字速記、兩岸與入出境(及之後的整理頁)共用:把一組歷屆單選題變成「逐題作答 + 立即詳解」的小測驗。
      MINIQUIZ.start({ title, list: [{s, q}], n })
@@ -10,6 +10,7 @@
    選用 onResult(答對題數, 總題數, { redo, partial }):每次看到結果時呼叫(講義章末測驗用來記錄成績)
      redo = 這輪是「只練錯的」;partial = 中途關閉、只結算已作答的題目(這兩種不該算成整章成績)
    變更履歷:
+     v381 (2026-12-30) 作答前不顯示英語選項的中文(答完才出現;「Aa」可改)、時效提醒只說「照當年規定作答」,完整內容答完再顯示(以前會洩題)
      v379 (2026-12-27) 訂位紀錄、航班表的題目照原卷一行一行排(OPTIMG.stem)
      v279 (2026-11-14) 閱讀題附文章(預設展開、可收合):英語閱讀題用 enread.js(q.psg),日語讀解題用 jp_psg.js(JPREAD);需要時自動載入
      v251 (2026-11-11) 支援外語英語、日語(講義章末測驗):題幹的 __BLANK__ 顯示成底線,錯題本提示用 PRACTICE.S 取科目名
@@ -22,6 +23,7 @@
   var L = 'ABCD', ST = null;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function clean(s) { return String(s == null ? '' : s).replace(/[ˉ‾¯]+/g, '').replace(/__BLANK__/g, '＿＿＿'); }   // 英語題庫的空格寫成 __BLANK__
+  function enOpt(t) { var m = String(t).match(/^(.*?)([（(]?[一-鿿].*)$/); return m && m[1].trim() ? esc(m[1].trim()) + ' <span class="ozh">' + esc(m[2]) + '</span>' : esc(t); }   // v381 英語選項分成英文 + 中文(.ozh)
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function pick(list, n) { var a = shuffle(list.slice()); return n ? a.slice(0, n) : a; }
 
@@ -45,7 +47,7 @@
     '.mq-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
     '.mq-res{text-align:center}.mq-pct{font-size:2.4rem;font-weight:900;color:var(--accent,var(--sel,#2563eb));line-height:1.25}.mq-sub{color:var(--sub,#5a6b82);font-size:.86rem}' +
     '.mq-wl{list-style:none;padding:0;margin:10px 0 0;text-align:left}.mq-wl li{border-top:1px solid var(--line,#e2e8f2);padding:8px 0;font-size:.86rem}.mq-wl a{color:var(--accent,var(--sel,#2563eb));font-weight:700;text-decoration:none;font-size:.78rem;margin-left:6px;white-space:nowrap}' +
-    '.mq-ck{display:flex;gap:7px;align-items:center;font-size:.8rem;color:var(--sub,#5a6b82);margin-top:10px}' +
+    '.mq-opt .ozh{color:var(--sub,#5a6b82)}.mq-bd .box{border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.88rem;line-height:1.7}.mq-bd .box .h{display:block;margin-bottom:2px;font-size:.82rem}.mq-ck{display:flex;gap:7px;align-items:center;font-size:.8rem;color:var(--sub,#5a6b82);margin-top:10px}' +
     'body.mq-lock{overflow:hidden}';
   try { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); } catch (e) {}
 
@@ -90,11 +92,12 @@
     var it = ST.items[ST.i], q = it.q, s = it.s;
     ST.answered = false;
     document.querySelector('.mq-ov .mq-prog').textContent = (ST.i + 1) + ' / ' + ST.items.length + ' · ✓ ' + ST.ok;
-    var stale = window.STALE ? STALE.box(s, q) : '';
+    var stale = window.STALE ? STALE.ask(s, q) : '';
     var opts = q.opts.map(function (o, i) {
       var img = window.OPTIMG ? OPTIMG.html(q, i) : '';
-      return '<button class="mq-opt" type="button" data-i="' + i + '"><span class="lt">' + L[i] + '</span><span>' + img + esc(clean(o)) + '</span><span class="mk"></span></button>';
+      return '<button class="mq-opt" type="button" data-i="' + i + '"><span class="lt">' + L[i] + '</span><span>' + img + (s === 'en' ? enOpt(clean(o)) : esc(clean(o))) + '</span><span class="mk"></span></button>';
     }).join('');
+    bd().classList.add('ask');
     bd().innerHTML = '<div class="mq-src">' + esc(PRACTICE.label(s, q)) + '</div>' + psgHtml(s, q) + '<div class="mq-stem">' + (window.OPTIMG && OPTIMG.stem ? OPTIMG.stem(esc(clean(q.stem))) : esc(clean(q.stem))) + '</div>' + (window.OPTIMG && OPTIMG.fig ? OPTIMG.fig(q) : '') + stale +
       '<div class="mq-opts">' + opts + '</div><div class="mq-fb"></div>';
     bd().querySelector('.mq-opts').onclick = function (e) { var b = e.target.closest('.mq-opt'); if (b) answer(+b.dataset.i); };
@@ -102,8 +105,9 @@
   }
   function answer(p) {
     if (ST.answered) return;
-    ST.answered = true;
+    ST.answered = true; bd().classList.remove('ask');
     var it = ST.items[ST.i], q = it.q, s = it.s, ok = SCORE.ok(q, p);
+    var stBox = bd().querySelector('.box.stale'); if (stBox) stBox.remove();   // 作答前的提示換成下面的完整說明
     if (ok) ST.ok++; else ST.wrong.push(it);
     PRACTICE.addDaily(1);
     if (!ok && wbOn()) PRACTICE.wbAdd(s, q, p);
@@ -114,7 +118,7 @@
     var last = ST.i + 1 >= ST.items.length;
     bd().querySelector('.mq-fb').innerHTML =
       '<div class="mq-verd ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 答對!' : '✗ 答錯,正解是 ' + SCORE.ansLabel(q)) + (rule ? ' · ' + esc(rule) : '') + '</div>' +
-      (d.a ? '<div class="mq-ana">' + (window.ANAUI ? window.ANAUI.compact(d.a) : d.a) + (d.s ? '<span class="s">💡 ' + d.s + '</span>' : '') + '</div>' : '') +
+      (window.STALE ? STALE.box(s, q) : '') + (d.a ? '<div class="mq-ana">' + (window.ANAUI ? window.ANAUI.compact(d.a) : d.a) + (d.s ? '<span class="s">💡 ' + d.s + '</span>' : '') + '</div>' : '') +
       '<div class="mq-links"><a href="' + PRACTICE.href(s, q) + '">📖 看原題詳解 →</a>' + (window.FAV ? FAV.btn(s, q) : '') +
       (!ok && wbOn() ? '<span class="mq-wbn">📌 已收進「' + (PRACTICE.S ? PRACTICE.S(s) : PRACTICE.SUBJ[s]).short + '」錯題本</span>' : '') + '</div>' +
       '<button class="mq-btn mq-next" type="button">' + (last ? '看結果' : '下一題 →') + '</button>';

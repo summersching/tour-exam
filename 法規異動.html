@@ -8,12 +8,13 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>新制與法規異動</title>
-<!-- 新制與法規異動 · v380(2026-12-29)
+<!-- 新制與法規異動 · v381(2026-12-31)
      〇、最近更新:newlaw.js 的 NEWLAW.recent(114 年 5 月以後才改的規定和事實,由新到舊;講義同一句旁邊有 🆕 日期標籤),點「看講義」直接到那一節
      一、異動總覽:stale.js 全部時效提醒,依主題分組;「答案已不同」= 依現行規定答案改變或已無正確選項,「答案不受影響」= 規定有更新但該題答案不變
      二、新制必背:newlaw.js 的現行規定卡,遮住答案自測
      三、新制測驗:同一批卡片出四選一,選項含舊規定的數字;答錯的記在 newlaw_wrong,可只練答錯的
-     變更履歷:v380 加「🆕 最近更新」分頁,第一次打開先看這一頁(從首頁帶科目進來仍先看異動總覽)
+     變更履歷:v381 異動總覽分兩段:答案已經不同的在前,答案不受影響的在後
+              v380 加「🆕 最近更新」分頁,第一次打開先看這一頁(從首頁帶科目進來仍先看異動總覽)
                v359 篩選列可以「收起篩選」(同考點速記:黏在頂端,收起後只剩一行);搜尋框直接放進篩選列(新制測驗時不顯示),「遮住答案」移到篩選列下面,說明收成「ⓘ 怎麼用」
                v358 功能分頁、科目、類別改成「小標籤 + 分段按鈕」(手機一排左右滑、選中的自動捲進畫面)
                v199 初版 -->
@@ -67,7 +68,7 @@
   .grp>summary::after{content:'▸';margin-left:auto;color:var(--sub);font-weight:400;transition:.2s}
   .grp[open]>summary::after{transform:rotate(90deg)}
   .gn{font-size:.74rem;color:var(--sub);font-weight:600}
-  .gold{font-size:.7rem;font-weight:700;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:0 7px}
+  .ksec{margin:20px 2px 0;font-size:1.06rem} .ksec span{margin-left:8px;font-size:.8rem;font-weight:600;color:var(--sub)} .ksub{margin:2px 2px 0;font-size:.82rem;color:var(--sub)}   /* v381 答案已不同 / 不受影響 兩段 */
   .gbody{padding:0 16px 12px}
   .it{border-top:1px solid var(--line);padding:10px 0}
   .it:first-of-type{border-top:0}
@@ -232,11 +233,15 @@ function renderList(){
   if (k) arr = arr.filter(n=>{ const q = qOf(n); return ((q?clean(q.stem):'')+' '+n.t+' '+n.g+' '+PRACTICE.label(n.bank,n)).toLowerCase().includes(k); });
   $('cnt').textContent = `符合 ${arr.length} 題(⚠ 答案已不同 ${arr.filter(n=>n.k==='old').length} 題)`;
   if (!arr.length){ $('app').innerHTML = '<div class="empty">沒有符合的題目,換個條件試試</div>'; return; }
-  const groups = {}; arr.forEach(n=>{ (groups[n.g] = groups[n.g] || []).push(n); });
+  /* v381 分成兩段:答案已經不同的先列,答案不受影響的在後;每段再依類別分組,同一組由新到舊 */
+  const secs = [['old','⚠ 答案已經不同,先看這些','照現在的規定作答,答案變了,或四個選項都不對'],['info','ℹ️ 答案不受影響','規定有更新,但這些題的答案不變']]
+    .map(([kd,h,x])=>({ kd, h, x, items: arr.filter(n=>n.k===kd) })).filter(s=>s.items.length);
+  const total = secs.reduce((a,s)=>a+new Set(s.items.map(n=>n.g)).size, 0);
+  $('app').innerHTML = secs.map((sec,si)=>{
+  const groups = {}; sec.items.forEach(n=>{ (groups[n.g] = groups[n.g] || []).push(n); });
   const order = CATS.filter(g=>groups[g]);
-  $('app').innerHTML = order.map((g,gi)=>{
-    const items = groups[g].sort((a,b)=>(a.k===b.k?0:(a.k==='old'?-1:1)) || (+b.y)-(+a.y) || a.no-b.no);
-    const nOld = items.filter(n=>n.k==='old').length;
+  return (cfg.kind==='all' ? `<h2 class="ksec">${sec.h}<span>${sec.items.length} 題</span></h2><p class="ksub">${sec.x}</p>` : '') + order.map((g,gi)=>{
+    const items = groups[g].sort((a,b)=>(+b.y)-(+a.y) || a.no-b.no);
     const body = items.map(n=>{
       const q = qOf(n), old = n.k === 'old';
       return `<div class="it" data-id="${esc(n.id)}"><div class="hd"><span class="tag ${n.k}">${old?'⚠ 答案已不同':'ℹ️ 答案不受影響'}</span>`
@@ -244,7 +249,8 @@ function renderList(){
         + (q ? `<div class="st">${esc(cut(q.stem,90))}</div>` : '')
         + `<div class="nt ${n.k}">${esc(n.t)}</div></div>`;
     }).join('');
-    return `<details class="grp"${(k||gi===0||order.length<=2)?' open':''}><summary>${esc(g)}<span class="gn">${items.length} 題</span>${nOld?`<span class="gold">⚠ ${nOld}</span>`:''}</summary><div class="gbody">${body}</div></details>`;
+    return `<details class="grp"${(k||(si===0&&gi===0)||total<=2)?' open':''}><summary>${esc(g)}<span class="gn">${items.length} 題</span></summary><div class="gbody">${body}</div></details>`;
+  }).join('');
   }).join('');
 }
 

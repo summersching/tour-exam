@@ -2,3 +2,4 @@
 *.gz -text -diff
 dict/** -text -diff
 *.png -text -diff
+*.ics -text

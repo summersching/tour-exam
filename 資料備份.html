@@ -61,6 +61,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <script src="prefs.js"></script>
 <script src="subjects.js"></script>
+<script src="backup.js"></script>
 <script src="pwa.js" defer></script>
 <link rel="stylesheet" href="ui.css">
 </head>
@@ -68,11 +69,11 @@
 <header><div class="wrap">
   <a class="home" href="考照中心.html">考照中心</a>
   <h1>資料備份</h1>
-  <p>錯題本、測驗成績、收藏與筆記都存在你自己的手機;可以匯出成檔案,換手機時再匯入(只含考照中心,不含語言學習、法律學習)</p>
+  <p>錯題本、測驗成績、收藏與筆記都存在你自己的裝置;可以匯出成檔案,換手機時匯入,也能把手機和 iPad 的紀錄合在一起(只含考照中心,不含語言學習、法律學習)</p>
 </div></header>
 
 <div class="wrap">
-  <div class="warnbox">⚠️ 你的錯題本、成績、收藏與筆記只存在<b>這台裝置的瀏覽器</b>裡。清除瀏覽器資料、換手機、換瀏覽器都會<b>不見</b>。建議<b>定期匯出備份</b>存到雲端硬碟/相簿。</div>
+  <div class="warnbox">⚠️ 你的錯題本、成績、收藏與筆記只存在<b>這台裝置的瀏覽器</b>裡。清除瀏覽器資料、換手機、換瀏覽器都會<b>不見</b>。建議<b>兩個星期備份一次</b>,存到雲端硬碟。</div>
 
   <div class="panel">
     <h2>📊 目前的資料</h2>
@@ -82,105 +83,128 @@
 
   <div class="panel">
     <h2>📤 匯出備份</h2>
-    <p class="hint">把全部進度打包成一個 <code>.json</code> 檔下載,存到你自己的雲端/相簿。</p>
+    <p class="hint">把全部進度打包成一個檔案,存到你自己的雲端硬碟。<span id="lastBk"></span></p>
     <button class="btn pri block" id="exportBtn">📤 下載備份檔</button>
+    <button class="btn block" id="shareBtn" hidden>📲 傳到另一台(AirDrop、LINE、雲端…)</button>
     <div id="exportMsg"></div>
   </div>
 
   <div class="panel">
-    <h2>📥 匯入還原</h2>
-    <p class="hint">在新裝置或清資料後,選之前匯出的備份檔還原進度。</p>
+    <h2>📥 匯入:合併或還原</h2>
+    <p class="hint">選之前匯出的備份檔。先讓你看內容,再決定要「合併」還是「蓋掉」,選檔案時不會動到這台的資料。</p>
     <button class="btn block" id="pickBtn">📂 選擇備份檔…</button>
-    <input type="file" id="fileInput" accept=".json,application/json">
+    <input type="file" id="fileInput" accept=".json,.txt,application/json,text/plain">
     <div id="preview"></div>
   </div>
 
   <div class="panel">
     <h2>❓ 怎麼用</h2>
     <ol class="steps">
-      <li><b>平常</b>:偶爾按「下載備份檔」,存到 Google 雲端 / LINE Keep / 相簿。</li>
-      <li><b>換手機 / 清了資料</b>:打開這頁 →「選擇備份檔」→ 確認還原。</li>
-      <li>備份檔是純文字 JSON,不含任何個資,只有你的作答紀錄。</li>
+      <li><b>平常</b>:兩個星期按一次「下載備份檔」,存到雲端硬碟。太久沒備份,考照中心會提醒你。</li>
+      <li><b>換手機、清了資料</b>:打開這頁 →「選擇備份檔」→「合併」。</li>
+      <li><b>手機和 iPad 都有練習</b>:在手機匯出 → 傳到 iPad → 在 iPad 選檔案、按「合併」。想讓兩台一樣,再從 iPad 匯出、回手機合併一次。</li>
+      <li>備份檔不含任何個資,只有你的作答紀錄、收藏與筆記;也不含密碼。</li>
     </ol>
+    <p class="hint" style="margin:10px 0 0">合併時:只在一邊有的都會留下來;同一題兩邊都有,留最近作答的那一份;字級、主題、考試日期等設定不會變。在一台已經練到移出錯題本的題目,另一台如果還留著,合併後會再出現。</p>
   </div>
 </div>
 
 <script>
-const BACKUP_APP='tour-exam';
-/* 錯題本統計清單取自 subjects.js(SSoT);含全部科目(含日語),避免漏科顯示 */
-const WB=(window.SUBJECTS||[]).map(s=>[s.wb,s.name]);
+/* 備份哪些、怎麼合併、多久沒備份要提醒:全部在 backup.js(考照中心也用同一份) */
+const WB=(window.SUBJECTS||[]).map(s=>[s.wb,s.name]);   // 科目清單取自 subjects.js(SSoT)
+const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
-/* 進入密碼的「這台裝置已解鎖」與輸錯次數記錄不進備份、也不從備份還原(換裝置要再輸入一次密碼);
-   v380 語言學習(lang_ 開頭)、法律學習(law_ 開頭)的進度也存在同一個地方,這裡只備份、還原考照的,才不會用舊備份蓋掉它們的新進度 */
-const noBackup=k=>/^(app_unlock|app_lock_fail|lang_|law_)/.test(k);
-function snapshot(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!noBackup(k))d[k]=localStorage.getItem(k);}return d;}
-function objLen(v){try{return Object.keys(JSON.parse(v||'{}')).length;}catch(e){return 0;}}
-function countsOf(get){
-  const c={history:0,wb:{},fav:objLen(get('favorites')),note:objLen(get('qnotes'))};
-  try{c.history=JSON.parse(get('quiz_history')||'[]').length;}catch(e){}
-  WB.forEach(([k])=>{c.wb[k]=objLen(get(k));});
-  return c;
-}
+const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
 function sumCells(c){
-  const total=Object.values(c.wb).reduce((a,b)=>a+b,0);
-  let h=`<div class="cell"><div class="n">${c.history}</div><div class="l">測驗次數</div></div>`;
-  WB.forEach(([k,name])=>{h+=`<div class="cell"><div class="n">${c.wb[k]}</div><div class="l">${name}錯題</div></div>`;});
-  h+=`<div class="cell"><div class="n">${c.fav}</div><div class="l">收藏</div></div><div class="cell"><div class="n">${c.note}</div><div class="l">筆記</div></div>`;
-  return h;
+  const cell=(n,l)=>`<div class="cell"><div class="n">${n}</div><div class="l">${l}</div></div>`;
+  return cell(c.history,'測驗次數')+(c.exam?cell(c.exam,'整場模擬'):'')+WB.map(([k,name])=>cell(c.wb[k]||0,name+'錯題')).join('')+cell(c.fav,'收藏')+cell(c.note,'筆記');
 }
 function renderSummary(){
-  const c=countsOf(k=>localStorage.getItem(k));
-  document.getElementById('sum').innerHTML=sumCells(c);
+  $('sum').innerHTML=sumCells(BACKUP.counts(lsGet));
+  const t=+lsGet('backup_last')||0;
+  if(!t){$('lastBk').textContent='這台還沒有備份過。';return;}
+  const d=new Date(t),n=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/86400000);
+  $('lastBk').textContent=`上次在這台備份:${d.getMonth()+1}/${d.getDate()}(${n<=0?'今天':n+' 天前'})。`;
 }
 renderSummary();
 
 // 匯出
-document.getElementById('exportBtn').onclick=function(){
+const pad=n=>String(n).padStart(2,'0');
+function fileName(ext){const d=new Date();return `考照備份_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.${ext}`;}
+function payload(){return JSON.stringify({_app:BACKUP.APP,_version:1,_exported:new Date().toISOString(),data:BACKUP.snapshot()},null,2);}
+function exported(msg){BACKUP.mark();renderSummary();$('exportMsg').innerHTML=`<div class="okbox">✅ ${msg}</div>`;}
+$('exportBtn').onclick=function(){
   try{
-    const payload={_app:BACKUP_APP,_version:1,_exported:new Date().toISOString(),data:snapshot()};
-    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob);
+    const url=URL.createObjectURL(new Blob([payload()],{type:'application/json'}));
     const a=document.createElement('a');
-    const d=new Date(),p=n=>String(n).padStart(2,'0');
-    a.href=url;a.download=`考照備份_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`;
+    a.href=url;a.download=fileName('json');
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
-    document.getElementById('exportMsg').innerHTML=`<div class="okbox">✅ 已產生備份檔,請存到雲端或相簿保管。</div>`;
-  }catch(e){
-    document.getElementById('exportMsg').innerHTML=`<div class="nobox">匯出失敗:${esc(e.message)}</div>`;
+    exported('已產生備份檔,請存到雲端硬碟保管。');
+  }catch(e){$('exportMsg').innerHTML=`<div class="nobox">匯出失敗:${esc(e.message)}</div>`;}
+};
+/* 分享:有的瀏覽器(Android Chrome)不能分享 .json,就改用 .txt,內容一樣,匯入時兩種都能選 */
+function shareFile(text){
+  if(!navigator.share||!navigator.canShare||typeof File==='undefined')return null;
+  for(const [ext,type] of [['json','application/json'],['txt','text/plain']]){
+    const f=new File([text],fileName(ext),{type});
+    try{if(navigator.canShare({files:[f]}))return f;}catch(e){}
   }
+  return null;
+}
+if(shareFile('{}'))$('shareBtn').hidden=false;
+$('shareBtn').onclick=function(){
+  let f=null;try{f=shareFile(payload());}catch(e){}
+  if(!f){$('exportMsg').innerHTML='<div class="nobox">這個瀏覽器不能直接分享,請改用「下載備份檔」。</div>';return;}
+  navigator.share({files:[f],title:'考照備份'}).then(()=>exported('已傳出備份檔。到另一台打開這頁,選這個檔案、按「合併」。'))
+    .catch(e=>{if(e&&e.name==='AbortError')return;$('exportMsg').innerHTML='<div class="nobox">沒有傳成功,請改用「下載備份檔」。</div>';});
 };
 
 // 匯入
-document.getElementById('pickBtn').onclick=()=>document.getElementById('fileInput').click();
-document.getElementById('fileInput').onchange=function(ev){
+$('pickBtn').onclick=()=>$('fileInput').click();
+function addText(a){
+  const L=[['history','測驗 %n 次'],['exam','整場模擬 %n 場'],['wb','錯題 %n 題'],['fav','收藏 %n 題'],['note','筆記 %n 則']].filter(x=>a[x[0]]).map(x=>x[1].replace('%n',a[x[0]]));
+  return L.join('、');
+}
+function done(msg){$('preview').innerHTML=`<div class="okbox">✅ ${msg}</div><a class="btn block" href="儀表板.html">📈 看成績儀表板</a>`;renderSummary();}
+function fail(msg){$('preview').innerHTML=`<div class="nobox">${msg}</div>`;}
+function preview(obj){
+  const pv=$('preview'),when=obj._exported?new Date(obj._exported).toLocaleString('zh-TW'):'(未知時間)';
+  const P=BACKUP.plan(obj.data),n=Object.keys(P.set).length,add=addText(P.add);
+  pv.innerHTML=`
+    <div class="warnbox">📄 備份檔內容(匯出於 ${esc(when)}):</div>
+    <div class="sum">${sumCells(BACKUP.counts(k=>obj.data[k]))}</div>
+    ${n?`<div class="okbox" id="mergeInfo">合併後,這台${add?'會多出 '+add:'的紀錄筆數不變'}${P.add.other||!add?',並補上比較新的複習進度':''}。這台原有的都會保留。</div>
+    <button class="btn pri block" id="doMerge">🔀 合併到這台(建議)</button>`:'<div class="okbox" id="mergeInfo">這份備份裡的紀錄,這台都已經有了,不用再合併。</div>'}
+    <button class="btn block" id="askRestore">♻️ 不要合併,用備份蓋掉這台</button>
+    <div id="restoreAsk" hidden>
+      <div class="warnbox">⚠️ 這台現在的錯題本、成績、收藏與筆記會<b>換成備份檔裡的</b>,備份之後新增的紀錄會不見,不能復原。確定嗎?</div>
+      <button class="btn block" id="doRestore">確定,用備份蓋掉</button>
+    </div>`;
+  const m=$('doMerge');
+  if(m)m.onclick=function(){
+    const Q=BACKUP.plan(obj.data);   // 按下時重算一次(這中間別的分頁可能又練了幾題)
+    if(BACKUP.apply(Q.set))done('合併完成!'+(addText(Q.add)?'多了 '+addText(Q.add)+'。':'')+'想讓另一台也一樣,就從這台再匯出、到那台合併。');
+    else fail('合併失敗:這台的瀏覽器空間不夠,資料沒有變動。');
+  };
+  $('askRestore').onclick=function(){$('restoreAsk').hidden=false;this.hidden=true;};
+  $('doRestore').onclick=function(){
+    const set={};Object.keys(obj.data).forEach(k=>{if(!BACKUP.skip(k)&&typeof obj.data[k]==='string')set[k]=obj.data[k];});
+    if(BACKUP.apply(set))done('還原完成!已載入備份資料。');
+    else fail('還原失敗:這台的瀏覽器空間不夠,資料沒有變動。');
+  };
+}
+$('fileInput').onchange=function(ev){
   const file=ev.target.files&&ev.target.files[0];
-  const pv=document.getElementById('preview');
-  if(!file){return;}
+  if(!file)return;
   const reader=new FileReader();
   reader.onload=function(){
     let obj;
-    try{obj=JSON.parse(reader.result);}catch(e){pv.innerHTML=`<div class="nobox">這不是有效的備份檔(JSON 解析失敗)。</div>`;return;}
-    if(!obj||obj._app!==BACKUP_APP||!obj.data){pv.innerHTML=`<div class="nobox">這不是本站的備份檔。</div>`;return;}
-    const c=countsOf(k=>obj.data[k]);
-    const when=obj._exported?new Date(obj._exported).toLocaleString('zh-TW'):'(未知時間)';
-    pv.innerHTML=`
-      <div class="warnbox">📄 備份檔內容(匯出於 ${esc(when)}):</div>
-      <div class="sum">${sumCells(c)}</div>
-      <div class="warnbox">⚠️ 還原會用這個備份<b>覆蓋</b>目前這台裝置的錯題本、成績、收藏與筆記。確定要還原嗎?</div>
-      <button class="btn pri block" id="doRestore">✅ 確定還原(覆蓋目前資料)</button>`;
-    document.getElementById('doRestore').onclick=function(){
-      try{
-        Object.keys(obj.data).forEach(k=>{if(!noBackup(k))localStorage.setItem(k,obj.data[k]);});
-        pv.innerHTML=`<div class="okbox">✅ 還原完成!已載入備份資料。</div>`;
-        renderSummary();
-        setTimeout(()=>{location.href='儀表板.html';},1200);
-      }catch(e){
-        pv.innerHTML=`<div class="nobox">還原失敗:${esc(e.message)}</div>`;
-      }
-    };
+    try{obj=JSON.parse(reader.result);}catch(e){fail('這不是有效的備份檔(內容讀不出來)。');return;}
+    if(!obj||obj._app!==BACKUP.APP||!obj.data||typeof obj.data!=='object'){fail('這不是本站的備份檔。');return;}
+    preview(obj);
   };
-  reader.onerror=function(){pv.innerHTML=`<div class="nobox">讀取檔案失敗。</div>`;};
+  reader.onerror=function(){fail('讀取檔案失敗。');};
   reader.readAsText(file);
   ev.target.value='';
 };

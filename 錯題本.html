@@ -162,6 +162,7 @@
 <main class="wrap" id="app"></main>
 
 <script>
+if(!window.QUIZZH)window.QUIZZH={on:()=>false,set(){}};   // v381 剛改版、離線檔還沒換新時,舊的 prefs.js 沒有這個設定
 const WB_KEY='wrongbook_en';
 /* 一次性遷移舊版(僅領隊、id 為 年-題)資料到新 key(cert-年-題) */
 (function migrate(){try{
@@ -295,7 +296,7 @@ function cardEl(e){
   const cls=e.type==='字彙'?'c-v':e.type==='對話'?'c-d':'c-r';
   const stem=String(e.stem).replace('__BLANK__','<span class="blank"></span>');
   const rawStem=String(e.stem).replace('__BLANK__','blank').replace(/[A-Za-z]+:/g,'').replace(/　/g,' ');
-  const el=document.createElement('div');el.className='card'+(mode==='review'?' show':'');
+  const el=document.createElement('div');el.className='card'+(mode==='review'?' show':' ask');   // v381 .ask = 還沒作答(考點標籤、選項中文先藏起來)
   el.innerHTML=`
     <div class="qhead"><span class="qno">第 ${e.no} 題</span><span class="cbadge ${e.cert||'leader'}">${CNAME[e.cert||'leader']||''}</span><span class="ybadge">${e.y} 年</span>
       <span class="chip ${cls}">${e.type}</span>${e.topic?`<span class="chip c-t">${e.topic}</span>`:''}
@@ -328,7 +329,7 @@ function cardEl(e){
     if(ev.target.closest('.say'))return;   // 點選項內的🔊只發音,不選答案
     if(mode!=='quiz'||el.dataset.done)return;
     el.dataset.done='1';
-    const i=+b.dataset.i; reveal(i); el.classList.add('show');
+    const i=+b.dataset.i; reveal(i); el.classList.add('show'); el.classList.remove('ask');
     /* C9 間隔複習:到期答對 → 往後排 3/7/14 天,第 4 關答對才移出;答錯 → 回第 1 關明天再來 */
     const ok=SCORE.ok(e,i), o=wbLoad(), raw=o[e.id];
     const r=raw?SRS.answer(raw,ok):{act:ok?'mastered':'reset',box:0,days:1};
@@ -380,13 +381,21 @@ document.getElementById('fYear').addEventListener('click',e=>{const c=e.target.c
 document.getElementById('fType').addEventListener('click',e=>{const c=e.target.closest('[data-ft]');if(!c)return;ft=c.dataset.ft;buildFilters();render();});
 document.getElementById('fDue').addEventListener('click',e=>{const c=e.target.closest('[data-fd]');if(!c)return;fd=c.dataset.fd;buildFilters();render();});
 const mReview=document.getElementById('mReview'),mQuiz=document.getElementById('mQuiz');
-mReview.onclick=()=>{mode='review';mReview.classList.add('on');mQuiz.classList.remove('on');render();};
-mQuiz.onclick=()=>{mode='quiz';mQuiz.classList.add('on');mReview.classList.remove('on');render();};
+mReview.onclick=()=>{mode='review';mReview.classList.add('on');mQuiz.classList.remove('on');syncZh();render();};
+mQuiz.onclick=()=>{mode='quiz';mQuiz.classList.add('on');mReview.classList.remove('on');syncZh();render();};
 const zhToggle=document.getElementById('zhToggle');
 /* B1:選項中文顯示偏好跨頁記憶(與日文詳解共用 pref_hide_zh) */
-function setHideZh(h){document.body.classList.toggle('hide-zh',h);zhToggle.classList.toggle('on',!h);zhToggle.textContent=h?'🈚 顯示選項中文':'🈯 隱藏選項中文';try{localStorage.setItem('pref_hide_zh',h?'1':'0');}catch(e){}}
-zhToggle.onclick=()=>setHideZh(!document.body.classList.contains('hide-zh'));
-try{setHideZh(localStorage.getItem('pref_hide_zh')==='1');}catch(e){}
+/* v381 自測模式改管「作答時要不要顯示中文」(QUIZZH,和「Aa」同一個設定;答完一律顯示),複習模式照舊 */
+function hideZh(){try{return localStorage.getItem('pref_hide_zh')==='1';}catch(e){return false;}}
+function syncZh(){
+  const t=mode==='quiz',on=t?QUIZZH.on():!hideZh();
+  document.body.classList.toggle('hide-zh',!t&&!on);
+  zhToggle.classList.toggle('on',on);
+  zhToggle.textContent=t?(on?'🈯 答完才顯示中文':'🈚 作答時顯示中文'):(on?'🈯 隱藏選項中文':'🈚 顯示選項中文');
+}
+zhToggle.onclick=()=>{if(mode==='quiz')QUIZZH.set(!QUIZZH.on());else try{localStorage.setItem('pref_hide_zh',hideZh()?'0':'1');}catch(e){}syncZh();};
+window.addEventListener('quizzh',syncZh);
+syncZh();
 document.getElementById('printBtn').onclick=()=>{const om=mode;mode='review';render();setTimeout(()=>window.print(),120);mode=om;};
 document.getElementById('clearBtn').onclick=function(){
   if(!clearArm){clearArm=true;this.textContent='⚠️ 確定清空?';this.classList.add('on');

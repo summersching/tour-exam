@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>講義</title>
-<!-- 講義 · v380(2026-12-30)
+<!-- 講義 · v381(2026-12-31)
      五科講義閱讀頁:章節目錄(本章考情 · 已讀 · 章末測驗成績)、章節內容(📖 完整閱讀 / ⚡ 快速複習)、口訣總表、圖解與整理卡、易混比較
      內容檔:jy_pr2.js(執業法規)、jy_pr.js(執業實務)、jy_gh.js(觀光資源)、jy_en.js(外語英語)、jy_jp.js(外語日語)
      本章考情與章末測驗即時由題庫計算(practice.js);章末測驗用 miniquiz.js,排除法規已修正題(stale.js)
-     變更履歷:v380 新增三種版型:時差四步圖(tz,tzfig.js 畫)、代碼格(grid,★ 是考過的)、逐行讀法(read);【…更新】顯示成日期標籤;最近改的規定在「新制與法規異動 › 最近更新」
+     變更履歷:v381 本節練習作答前不顯示英語選項的中文(.sq-q.ask,樣式在 ui.css)
+              v380 新增三種版型:時差四步圖(tz,tzfig.js 畫)、代碼格(grid,★ 是考過的)、逐行讀法(read);【…更新】顯示成日期標籤;最近改的規定在「新制與法規異動 › 最近更新」
               v379 網址可以帶 sec(第幾節,從 0 起):考點速記、必背 100 條的「講義 ›」直接捲到那一節
               v377 單字「考 N 次」改準:英語先把空格填回正解再比對(片語中間挖空也算)、不規則變化也算;日語的變化形、假名寫法、別的漢字寫法也算(jy_jp.js 的 alt),「最適当なものを選びなさい」這類題目用語不算;朗讀斷句換寫法,舊版 iPhone、iPad 也開得了
               v367 外語英語、日語 101~105 年併入各章題目、本章考情、章末測驗與本節練習(practice.js 外語 bank 改全部年份,閱讀題也併入);目錄的「10 年」改成依實際年數;單字「考 N 次」改算 101–115 年
@@ -1651,7 +1652,7 @@ function sqOk(k, q, exKeys){
 }
 function sqQ(k, q){
   const acc = SCORE.acc(q);
-  return `<div class="sq-q" data-k="${esc(k)}" data-key="${esc(PRACTICE.key(q))}" data-acc="${acc.join(',')}"><div class="sq-src">${esc(PRACTICE.label(k, q))}</div>
+  return `<div class="sq-q ask" data-k="${esc(k)}" data-key="${esc(PRACTICE.key(q))}" data-acc="${acc.join(',')}"><div class="sq-src">${esc(PRACTICE.label(k, q))}</div>
     <div class="sq-st">${SH(ZW(k, clean(q.stem)))}</div>${FIG(q)}
     ${q.opts.map((o, i) => `<button type="button" class="sq-o" data-i="${i}">${'ABCD'[i]}. ${OIM(q, i)}${ZW(k, clean(o))}</button>`).join('')}
     <div class="sq-fb" hidden></div></div>`;
@@ -1694,7 +1695,7 @@ function sqAll(k, items){
 function sqAnswer(btn){
   const box = btn.closest('.sq-q'); if (!box || box.classList.contains('done')) return;
   const acc = box.dataset.acc.split(',').filter(x => x !== '').map(Number), i = +btn.dataset.i, ok = acc.includes(i);
-  box.classList.add('done');
+  box.classList.add('done'); box.classList.remove('ask');   // v381 答完才出現英語選項的中文
   box.querySelectorAll('.sq-o').forEach(b => { const j = +b.dataset.i; if (acc.includes(j)) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
   const fb = box.querySelector('.sq-fb');
   fb.innerHTML = `<b class="${ok ? 'ok' : 'no'}">${ok ? '答對了' : '答錯了,正解是 ' + acc.map(j => 'ABCD'[j]).join('、')}</b><button class="xopen" type="button" data-xs="${esc(box.dataset.k)}" data-xq="${esc(box.dataset.key)}">看完整詳解</button>`;

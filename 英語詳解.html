@@ -175,6 +175,7 @@
 <footer>外語英語逐題詳解 · 題目來源:交通部觀光署 / 考選部考畢試題(公開) · 詳解由 AI 整理,供個人備考複習</footer>
 
 <script>
+if(!window.QUIZZH)window.QUIZZH={on:()=>false,set(){}};   // v381 剛改版、離線檔還沒換新時,舊的 prefs.js 沒有這個設定
 const LAB=['A','B','C','D'];
 const CNAME={leader:'領隊',guide:'導遊'};
 const TYPES=[['all','全部'],['字彙','字彙'],['對話','對話'],['文法','文法'],['閱讀','閱讀']];
@@ -297,7 +298,7 @@ function qCard(item){
   const cls=item.type==='字彙'?'c-v':item.type==='對話'?'c-d':'c-r';
   const stem=esc(item.stem).replace('__BLANK__','<span class="blank"></span>');
   const rawStem=item.stem.replace('__BLANK__','blank').replace(/[A-Za-z]+:/g,'').replace(/　/g,' ');
-  const showCls=(MODE==='review'||answered[ansKey(item)]!=null)?' show':'';
+  const showCls=(MODE==='review'||answered[ansKey(item)]!=null)?' show':' ask';   // v381 還沒作答 = .ask(考點標籤、選項中文先藏起來)
   return `<div class="card${showCls}" id="${EXAMSEL.cid(item,ONE)}" data-ex="${item.c}-${item.y}">
     <div class="qhead"><span class="qno">第 ${item.no} 題</span>
       <span class="chip ${cls}">${item.type}</span>${item.topic?`<span class="chip c-t">${item.topic}</span>`:''}
@@ -327,10 +328,11 @@ function clueLine(item){
 function psgId(u){return 'p'+(ONE?'':u.c.charAt(0)+u.y+'-')+u.start;}
 function passageHtml(item,u){
   const ck=typeof ENCLUE!=='undefined'&&u&&u.c;   /* v348 有線索資料:句子編號 + 🖍 看線索(v379 起 101–115 年都有,文章裡的 <u> 底線照樣顯示) */
-  return `<div class="passage${ck?' spsg':''}"${u&&u.start?` id="${psgId(u)}"`:''}><div class="lbl">${item.label} ${sayBtn(item.text.join(' ').replace(/<[^>]+>/g,'').replace(/_{3}\(\d+\)_{3}/g,'blank'))}</div>`+
+  return `<div class="passage${ck?' spsg':''}"${u&&u.start?` id="${psgId(u)}"`:''}><div class="lbl">${MODE==='test'?String(item.label).split('·')[0].trim():item.label} ${sayBtn(item.text.join(' ').replace(/<[^>]+>/g,'').replace(/_{3}\(\d+\)_{3}/g,'blank'))}</div>`+
     (ck?ENCLUE.psg(u.c+'-'+u.y,item):item.text.map(t=>`<p>${t}</p>`).join(''))+
-    (item.real?`<div class="box real"><b class="h">🎧 現場實用 / 口試</b>${item.real}</div>`:'')+
-    ((item.vocab&&item.vocab.length)?`<div class="reveal"><div class="lbl">難字</div><table class="vocab">${vRows(item.vocab)}</table></div>`:'')+'</div>';
+    /* v381 自測時不放中文重點和難字(等於先講了文章在說什麼);看完整內容切回複習模式 */
+    (MODE!=='test'&&item.real?`<div class="box real"><b class="h">🎧 現場實用 / 口試</b>${item.real}</div>`:'')+
+    ((MODE!=='test'&&item.vocab&&item.vocab.length)?`<div class="reveal"><div class="lbl">難字</div><table class="vocab">${vRows(item.vocab)}</table></div>`:'')+'</div>';
 }
 
 function render(){
@@ -381,12 +383,20 @@ document.getElementById('q').addEventListener('input',render);
 document.querySelector('.tools2').addEventListener('click',e=>{
   const b=e.target.closest('.mbtn');if(!b)return;
   MODE=b.dataset.m;document.querySelectorAll('.mbtn').forEach(x=>x.classList.toggle('on',x===b));
-  render();window.scrollTo(0,0);
+  syncZh();render();window.scrollTo(0,0);
 });
+/* v381 選項中文的按鈕:複習模式 = 顯示 / 隱藏全部;自測模式 = 作答時顯示 / 答完才顯示(QUIZZH,和「Aa」同一個設定) */
+let HIDEZH=false;
+function syncZh(){
+  const t=MODE==='test',on=t?QUIZZH.on():!HIDEZH;
+  document.body.classList.toggle('hide-zh',!t&&HIDEZH);
+  document.getElementById('zhBtn').textContent=t?(on?'🈯 答完才顯示中文':'🈚 作答時顯示中文'):(on?'🈯 隱藏選項中文':'🈚 顯示選項中文');
+}
 document.getElementById('zhBtn').addEventListener('click',function(){
-  const h=document.body.classList.toggle('hide-zh');
-  this.textContent=h?'🈚 顯示選項中文':'🈯 隱藏選項中文';
+  if(MODE==='test')QUIZZH.set(!QUIZZH.on());else HIDEZH=!HIDEZH;
+  syncZh();
 });
+window.addEventListener('quizzh',syncZh);
 document.getElementById('printBtn').addEventListener('click',()=>{
   const prev=MODE;MODE='review';document.querySelectorAll('.mbtn').forEach(x=>x.classList.toggle('on',x.dataset.m==='review'));render();if(LV)LV.all();
   setTimeout(()=>{window.print();MODE=prev;document.querySelectorAll('.mbtn').forEach(x=>x.classList.toggle('on',x.dataset.m===prev));render();},200);
@@ -407,10 +417,10 @@ document.getElementById('app').addEventListener('click',e=>{
   opts.forEach(x=>{x.classList.remove('ok','no');x.querySelector('.mk').textContent='';});
   opts.forEach((x,k)=>{const m=SCORE.mark(item,k,i);if(m[0]){x.classList.add(m[0]);x.querySelector('.mk').textContent=m[1];}});
   if(!SCORE.ok(item,i)){wbAdd(item,i);}else{wbCorrect(item);}
-  card.classList.add('show');updateScore();
+  card.classList.add('show');card.classList.remove('ask');updateScore();
 });
 
-buildFilters();render();FAV.onClick(document.getElementById('app'));NOTE.onClick(document.getElementById('app'));
+syncZh();buildFilters();render();FAV.onClick(document.getElementById('app'));NOTE.onClick(document.getElementById('app'));
 
 /* 深連結 #qN:跳到指定題並高亮(來自工具頁時的「← 回…」由 backlink.js 處理) */
 function goHash(){

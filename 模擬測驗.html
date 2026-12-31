@@ -123,6 +123,21 @@
   .fchip:hover{border-color:var(--sub)}
   .fchip.on{background:var(--chipr);color:var(--chiprk);border-color:var(--chiprk);font-weight:700}
   .hidden{display:none!important}
+  /* v381 整場模擬 */
+  .mnote{font-size:.8rem;color:var(--sub);margin-top:7px}
+  .ex-tb{border-collapse:collapse;width:100%;font-size:.9rem;margin:4px 0 0;text-align:left}
+  .ex-tb th,.ex-tb td{border-bottom:1px solid var(--line);padding:7px 6px}
+  .ex-tb th{font-size:.76rem;color:var(--sub);font-weight:700} .ex-tb tr:last-child td{border-bottom:0}
+  .ex-tb .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ex-tb tr.now td{background:var(--selbg);font-weight:700} .ex-tb tr.now td:first-child{border-radius:8px 0 0 8px} .ex-tb tr.now td:last-child{border-radius:0 8px 8px 0}
+  .ex-ok{color:var(--ok);font-weight:700} .ex-no{color:var(--no);font-weight:700} .ex-wait{color:var(--sub)}
+  .ex-cap{margin:16px 2px 0;font-size:1.08rem} .ex-cap small{margin-left:8px;font-size:.8rem;font-weight:400;color:var(--sub)}
+  .ex-h{margin:0 0 6px;font-size:1.08rem} .ex-p{margin:0 0 12px;font-size:.9rem;color:var(--sub)}
+  .ex-quit{display:block;margin:14px auto 0;background:none;border:0;color:var(--sub);font:inherit;font-size:.84rem;text-decoration:underline;cursor:pointer}
+  .ex-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem} .ex-row:last-child{border-bottom:0}
+  .ex-row small{display:block;color:var(--sub);font-size:.78rem} .ex-row .btn{margin-left:auto;padding:5px 12px;font-size:.82rem}
+  #quiz.exam .chip,#quiz.exam .src,#quiz.exam .stars,#quiz.exam .ozh{display:none}   /* 跟真的考卷一樣:只有題號、題目、選項 */
+  #exTabs{margin:2px 0 4px}
   footer{text-align:center;color:var(--sub);font-size:.74rem;margin-top:20px}
 </style>
 <link rel="manifest" href="manifest.json">
@@ -154,26 +169,31 @@
 <header><div class="wrap">
   <a class="home" href="考照中心.html">考照中心</a>
   <h1>模擬測驗</h1>
-  <p>五科都能隨機組卷或整卷模擬,交卷後計分並對照官方答案</p>
+  <p>五科都能隨機組卷或整卷模擬,也能照考試順序考完整場、算平均看及格</p>
 </div></header>
 
 <!-- 設定 -->
 <main class="wrap" id="setup">
   <div id="resumeBar"></div>
   <div class="panel">
-    <div class="row"><div class="lb">出題方式</div><div class="chips segc" id="sMode"></div></div>
-    <div class="row"><div class="lb">科目</div><div class="chips segc" id="sSubj"></div></div>
+    <div class="row"><div class="lb">出題方式</div><div class="chips segc" id="sMode"></div><div class="mnote" id="modeNote"></div></div>
+    <div class="row" id="rowSubj"><div class="lb">科目</div><div class="chips segc" id="sSubj"></div></div>
     <div class="row"><div class="lb">證照</div><div class="chips segc" id="sCert"></div></div>
+    <div class="row hidden" id="rowLang"><div class="lb">外國語</div><div class="chips segc" id="sLang"></div></div>
     <div class="row" id="rowType"><div class="lb">題型</div><div class="chips segc" id="sType"></div></div>
     <div class="row hidden" id="rowTopic"><div class="lb">考點</div><div class="chips segc" id="sTopic"></div></div>
     <div class="row hidden" id="rowStale"><div class="lb">已修正題</div><div class="chips segc" id="sStale"></div></div>
     <div class="row hidden" id="rowPick"><div class="lb">抽題</div><div class="chips segc" id="sPick"></div></div>
     <div class="row"><div class="lb">年份</div><div class="chips segc" id="sYear"></div></div>
     <div class="row"><div class="lb">題數</div><div class="chips segc" id="sNum"></div></div>
-    <div class="row"><div class="lb">限時</div><div class="chips segc" id="sTime"></div></div>
+    <div class="row" id="rowTime"><div class="lb">限時</div><div class="chips segc" id="sTime"></div></div>
+    <div class="row hidden" id="rowETime"><div class="lb">限時</div><div class="chips segc" id="sETime"></div></div>
+    <div class="row hidden" id="rowZh"><div class="lb">選項的中文</div><div class="chips segc" id="sZh"></div></div>
+    <div class="row hidden" id="rowPlan"><div class="lb">考試順序</div><div id="examPlan"></div></div>
     <button class="start" id="startBtn">開始測驗</button>
     <div class="avail" id="avail"></div>
   </div>
+  <div class="panel hidden" id="examHist"></div>
   <footer id="setupFoot">字彙 · 對話 · 文法 · 閱讀(第 71–80 題附文章;整卷模擬為完整 80 題)</footer>
 </main>
 
@@ -187,9 +207,12 @@
   </div>
   <div class="wrap"><div class="navgrid hidden" id="navGrid"></div></div>
   </div>
-  <main class="wrap" id="qlist"></main>
+  <main class="wrap ask" id="qlist"></main>
   <div class="wrap"><button class="start" id="submitBtn2">交卷計分</button></div>
 </div>
+
+<!-- v381 整場模擬:兩節之間 -->
+<main class="wrap hidden" id="examRest"></main>
 
 <!-- 結果 -->
 <div id="result" class="hidden">
@@ -197,6 +220,7 @@
     <div class="score">
       <div class="big" id="scNum"></div>
       <div class="sub" id="scSub"></div>
+      <div class="hidden" id="exBox"></div>
       <div class="wb" id="scWb"></div>
       <div class="acts">
         <button class="btn" id="againBtn">🔁 再測一組</button>
@@ -205,11 +229,13 @@
         <a class="btn" id="wbLink" href="錯題本.html">前往錯題本</a>
       </div>
     </div>
+    <div class="chips segc hidden" id="exTabs"></div>
     <main class="wrap" id="rlist" style="padding:0"></main>
   </main>
 </div>
 
 <script>
+if(!window.QUIZZH)window.QUIZZH={on:()=>false,set(){}};   // v381 剛改版、離線檔還沒換新時,舊的 prefs.js 沒有這個設定
 const LAB=['A','B','C','D'];
 const CNAME={leader:'領隊',guide:'導遊'};
 const WB_KEY='wrongbook_en';
@@ -327,7 +353,7 @@ const stars=n=>[0,1,2].map(i=>i<(n||0)?'★':'<span class="dim">☆</span>').joi
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 /* ===== 設定狀態 ===== */
-let cfg={subj:'en',cert:'all',type:'all',gtopic:'all',year:'all',num:20,time:0,mode:'random',stale:'skip',pick:'rand'};
+let cfg={subj:'en',cert:'all',type:'all',gtopic:'all',year:'all',num:20,time:0,mode:'random',stale:'skip',pick:'rand',lang:'en',etime:-1};
 function curBank(){return cfg.subj==='gh'?GHBANK:cfg.subj==='pr'?PRBANK:cfg.subj==='pr2'?PR2BANK:cfg.subj==='jp'?JPBANK:enBank();}
 function enBank(){return BANK.concat(ENREAD.list());}   // 英語:第 1–70 題(bank.js)+ 閱讀第 71–80 題(enread.js,附文章)
 function isGh(){return cfg.subj==='gh';}
@@ -394,7 +420,7 @@ function mkChips(id,items,key){
   document.getElementById(id).innerHTML=items.map(it=>
     `<span class="chip2 ${cfg[key]===it.v?'on':''}" data-v="${it.v}">${it.t}</span>`).join('');
   document.getElementById(id).onclick=e=>{const c=e.target.closest('[data-v]');if(!c)return;
-    let v=c.dataset.v; if(key==='num'||key==='time')v=+v; cfg[key]=v;
+    let v=c.dataset.v; if(key==='num'||key==='time'||key==='etime')v=+v; cfg[key]=v;
     document.getElementById(id).querySelectorAll('.chip2').forEach(x=>x.classList.toggle('on',x===c));
     if(key==='subj')syncSubjectUI();
     if(key==='mode'||key==='subj')updateModeUI();
@@ -402,16 +428,22 @@ function mkChips(id,items,key){
 }
 /* C5 整卷模擬:切到整卷時鎖單一證照+單一年份,隱藏題型/考點/題數(=整份卷) */
 function updateModeUI(){
-  const whole=cfg.mode==='whole';
-  const numRow=document.getElementById('sNum').closest('.row');
+  const exam=cfg.mode==='exam',whole=cfg.mode==='whole'||exam;   // v381 整場模擬:同樣是單一證照、單一年份的原卷
+  const numRow=document.getElementById('sNum').closest('.row'),hide=(id,h)=>document.getElementById(id).classList.toggle('hidden',h);
   numRow.classList.toggle('hidden',whole);
-  document.getElementById('rowType').classList.toggle('hidden',whole||isCn()||isJp());
-  document.getElementById('rowTopic').classList.toggle('hidden',whole||cfg.subj!=='gh');
-  document.getElementById('rowStale').classList.toggle('hidden',whole||!isCn());   // 隨機組卷才能排除法規已修正題;整卷維持原卷
-  document.getElementById('rowPick').classList.toggle('hidden',whole||!isCn());    // v208 依出題趨勢抽題:中文三科的隨機組卷
+  hide('rowType',whole||isCn()||isJp());
+  hide('rowTopic',whole||cfg.subj!=='gh');
+  hide('rowStale',whole||!isCn());   // 隨機組卷才能排除法規已修正題;整卷維持原卷
+  hide('rowPick',whole||!isCn());    // v208 依出題趨勢抽題:中文三科的隨機組卷
+  hide('rowSubj',exam);hide('rowTime',exam);hide('rowZh',exam||cfg.subj!=='en');
+  hide('rowLang',!exam);hide('rowETime',!exam);hide('rowPlan',!exam);
+  document.getElementById('modeNote').textContent=exam?'照考試的順序考完 3 或 4 科,最後算平均、看有沒有及格':whole?'一科一整份考卷,照題號作答':'從題庫抽題,可以選年份和範圍';
+  document.getElementById('startBtn').textContent=exam?'開始第 1 節:執業實務':'開始測驗';
+  document.getElementById('setupFoot').classList.toggle('hidden',exam);
+  examHist();
   const YEARS=[...new Set(curBank().map(q=>q.y))].sort((a,b)=>b-a);   // v380 新的年份在前(同其他頁)
   if(whole){
-    if(cfg.cert==='all')cfg.cert='leader';
+    if(cfg.cert==='all'){let pc='';try{pc=localStorage.getItem('pref_cert');}catch(e){}cfg.cert=pc==='guide'?'guide':'leader';}
     if(cfg.year==='all'||!YEARS.includes(cfg.year))cfg.year=YEARS[0];
     mkChips('sCert',[{v:'leader',t:'領隊'},{v:'guide',t:'導遊'}],'cert');
     mkChips('sYear',YEARS.map(y=>({v:y,t:y+'年'})),'year');
@@ -437,8 +469,16 @@ function syncSubjectUI(){
   if(cfg.year!=='all'&&!YEARS.includes(cfg.year))cfg.year='all';
   mkChips('sYear',[{v:'all',t:'全部'}].concat(YEARS.map(y=>({v:y,t:y+'年'}))),'year');
 }
+/* v381 英語選項的中文:交卷後才顯示(預設,跟真的考試一樣)/ 作答時就顯示;和「Aa」裡的是同一個設定(prefs.js 的 QUIZZH) */
+function zhRow(){document.getElementById('sZh').innerHTML=[['0','交卷後才顯示'],['1','作答時就顯示']].map(([v,t])=>
+  `<span class="chip2 ${(QUIZZH.on()?'1':'0')===v?'on':''}" data-v="${v}">${t}</span>`).join('');}
+document.getElementById('sZh').onclick=e=>{const c=e.target.closest('[data-v]');if(c)QUIZZH.set(c.dataset.v==='1');};
+window.addEventListener('quizzh',zhRow);
 function buildSetup(){
-  mkChips('sMode',[{v:'random',t:'🎲 隨機組卷'},{v:'whole',t:'📄 整卷模擬'}],'mode');
+  mkChips('sMode',[{v:'random',t:'🎲 隨機組卷'},{v:'whole',t:'📄 整卷模擬'},{v:'exam',t:'🏁 整場模擬'}],'mode');
+  mkChips('sLang',[{v:'en',t:'英語'},{v:'jp',t:'日語'},{v:'none',t:'不考(華語類)'}],'lang');
+  mkChips('sETime',[{v:-1,t:'照考試時間'},{v:0,t:'不限時'}],'etime');
+  zhRow();
   mkChips('sSubj',[{v:'en',t:'外語英語'},{v:'jp',t:'外語日語'},{v:'gh',t:'觀光資源概要'},{v:'pr',t:'執業實務'},{v:'pr2',t:'執業法規'}],'subj');
   mkChips('sCert',[{v:'all',t:'全部'},{v:'leader',t:'領隊'},{v:'guide',t:'導遊'}],'cert');
   mkChips('sType',[{v:'all',t:'全部'},{v:'字彙',t:'字彙'},{v:'對話',t:'對話'},{v:'文法',t:'文法'},{v:'閱讀',t:'閱讀'}],'type');
@@ -455,7 +495,7 @@ function buildSetup(){
 function isOld(q){const n=isCn()&&window.STALE&&STALE.note(cfg.subj,q);return !!(n&&n.k==='old');}
 function pool(){
   const p=poolBase();
-  return (isCn()&&cfg.mode!=='whole'&&cfg.stale!=='keep')?p.filter(q=>!isOld(q)):p;
+  return (isCn()&&cfg.mode==='random'&&cfg.stale!=='keep')?p.filter(q=>!isOld(q)):p;
 }
 /* v352 中文三科「全部年份」只抽 106 年起(已逐題對照現行規定、有解析);101–105 年舊題要練請選單一年份或整卷模擬
    v355 外語日語同樣(101–105 年只有官方答案,沒有中譯與解析);v356 外語英語同樣
@@ -474,9 +514,10 @@ function poolBase(){
 /* A3 官方時間:官方試卷(106–115 年)每卷考試時間——執業實務 / 執業法規 / 觀光資源概要 1 小時,外語 1 小時 20 分;
    隨機組卷依官方節奏換算(非外語每題 1.2 分鐘、外語每題 1 分鐘) */
 function isLang(){return cfg.subj==='en'||cfg.subj==='jp';}
-function officialMin(n){if(cfg.mode==='whole')return isLang()?80:60;return Math.max(1,Math.ceil(n*(isLang()?1:1.2)));}
+function officialMin(n){if(cfg.mode!=='random')return isLang()?80:60;return Math.max(1,Math.ceil(n*(isLang()?1:1.2)));}
 function timeMin(n){return cfg.time===-1?officialMin(n):cfg.time;}
-function updAvail(){const n=pool().length, m=cfg.mode==='whole'?n:Math.min(cfg.num,n);
+function updAvail(){if(cfg.mode==='exam'){examPlan();return;}
+  const n=pool().length, m=cfg.mode==='whole'?n:Math.min(cfg.num,n);
   const nOld=isCn()?poolBase().filter(isOld).length:0;
   const oldTxt=!nOld?'':cfg.mode==='whole'?' · 本卷有 '+nOld+' 題法規已修正(依當年答案計分,作答後附提醒)'
     :cfg.stale==='keep'?'(含法規已修正 '+nOld+' 題,作答後附提醒)':'(已排除法規已修正 '+nOld+' 題)';
@@ -491,6 +532,7 @@ let paper=[],picks={},timerId=null,remain=0,warned5=false;
 /* B2 續答:作答中把進度存 localStorage;交卷/放棄時清除 */
 const DRAFT_KEY='quiz_draft';
 function saveDraft(){ if(!paper.length||document.getElementById('quiz').dataset.done)return;
+  if(cfg.mode==='exam'){saveExam();return;}   // v381 整場模擬另外存(exam_draft)
   try{localStorage.setItem(DRAFT_KEY,JSON.stringify({
     cfg:cfg, refs:paper.map(q=>({c:q.c,y:q.y,no:q.no})), picks:picks,
     remain:(timeMin(paper.length)>0?remain:0), ts:Date.now()
@@ -526,7 +568,8 @@ function trendPick(p,n){
   return shuffle(out);
 }
 function startQuiz(){
-  const qz=document.getElementById('quiz');qz.removeAttribute('data-done');qz.removeAttribute('data-forced');
+  if(cfg.mode==='exam'){startExam();return;}
+  const qz=document.getElementById('quiz');qz.removeAttribute('data-done');qz.removeAttribute('data-forced');qz.classList.remove('exam');
   let p=pool().slice();
   if(!p.length){alert('這個條件下沒有題目,換個條件試試');return;}
   if(cfg.mode==='whole'){ p.sort((a,b)=>a.no-b.no); paper=p; }        // 整卷:全份、依題號順序
@@ -536,25 +579,24 @@ function startQuiz(){
   document.getElementById('setup').classList.add('hidden');
   document.getElementById('result').classList.add('hidden');
   document.getElementById('quiz').classList.remove('hidden');
-  renderPaper(); updProg(); buildNav(); window.scrollTo(0,0);
+  renderPaper(); updProg(); buildNav(); sbText(); window.scrollTo(0,0);
   const tm=timeMin(paper.length);if(tm>0){remain=tm*60;startTimer();}else{document.getElementById('timer').classList.add('hidden');}
 }
 /* B2 從草稿接續作答 */
 function resumeQuiz(d){
-  cfg=d.cfg||cfg; if(!cfg.pick)cfg.pick='rand'; warned5=false;
+  cfg=Object.assign({lang:'en',etime:-1,pick:'rand'},d.cfg||cfg); warned5=false; sbText();
   const bank=curBank();
   paper=(d.refs||[]).map(r=>bank.find(q=>q.c===r.c&&q.y===r.y&&q.no===r.no)).filter(Boolean);
   if(!paper.length||paper.length!==(d.refs||[]).length){clearDraft();document.getElementById('resumeBar').innerHTML='';alert('題庫已更新,無法接續上次測驗,已清除草稿。');return;}
   picks=d.picks||{};
   document.getElementById('setup').classList.add('hidden');
   document.getElementById('result').classList.add('hidden');
-  const qz=document.getElementById('quiz');qz.classList.remove('hidden');qz.removeAttribute('data-done');
-  renderPaper(); updProg(); buildNav();
-  Object.keys(picks).forEach(qi=>{const b=document.querySelector('.opt[data-qi="'+qi+'"][data-i="'+picks[qi]+'"]');if(b)b.classList.add('sel');});
-  updNav();
+  const qz=document.getElementById('quiz');qz.classList.remove('hidden','exam');qz.removeAttribute('data-done');
+  renderPaper(); updProg(); buildNav(); markPicks();
   const tm=timeMin(paper.length);if(tm>0){remain=d.remain||tm*60;startTimer();}else{document.getElementById('timer').classList.add('hidden');}
   window.scrollTo(0,0);
 }
+function markPicks(){Object.keys(picks).forEach(qi=>{const b=document.querySelector('.opt[data-qi="'+qi+'"][data-i="'+picks[qi]+'"]');if(b)b.classList.add('sel');});updNav();}
 /* B3 題號答題卡 */
 function buildNav(){
   document.getElementById('navGrid').innerHTML=paper.map((q,qi)=>
@@ -566,7 +608,7 @@ function updNav(){
     c.classList.toggle('done',picks[+c.dataset.navqi]!=null);});
 }
 function renderPaper(){
-  document.getElementById('qlist').innerHTML=paper.map((q,qi)=>{
+  document.getElementById('qlist').innerHTML=(cfg.mode==='exam'?`<h2 class="ex-cap">第 ${EX.i+1} 節 ${SUBJNAME[cfg.subj]}<small>${CNAME[cfg.cert]} ${cfg.year} 年 · 共 ${paper.length} 題</small></h2>`:'')+paper.map((q,qi)=>{
     const stem=q.stem.replace('__BLANK__','<span class="blank"></span>');
     const psg=q.psg?ENREAD.html(q,{same:qi>0&&paper[qi-1].psg===q.psg})
       :isJp()?JPREAD.html(q,{same:qi>0&&JPREAD.get(q.c,q.y,q.no)&&JPREAD.get(q.c,q.y,q.no)===JPREAD.get(paper[qi-1].c,paper[qi-1].y,paper[qi-1].no)}):'';   // 英語/日語閱讀題附文章
@@ -595,6 +637,8 @@ function startTimer(){const t=document.getElementById('timer');t.classList.remov
 
 /* ===== 交卷 ===== */
 let submitArm=false;
+function sbText(){document.getElementById('submitBtn').textContent='交卷';
+  document.getElementById('submitBtn2').textContent=cfg.mode==='exam'?'交卷(第 '+(EX.i+1)+' 節 '+SUBJNAME[cfg.subj]+')':'交卷計分';}
 function submit(forced){
   const un=paper.length-Object.keys(picks).length;
   if(un>0 && !forced && !submitArm){
@@ -608,11 +652,18 @@ function submit(forced){
     if(firstUn>=0){var card=document.getElementById('qc'+firstUn);
       if(card){card.scrollIntoView({behavior:'smooth',block:'start'});card.classList.add('flash');setTimeout(function(){card.classList.remove('flash');},1300);}
       qtoast('還有 '+un+' 題未答,已跳到第 '+(firstUn+1)+' 題');}
-    setTimeout(function(){submitArm=false;if(b)b.textContent='交卷';if(b2)b2.textContent='交卷計分';},4000);
+    setTimeout(function(){submitArm=false;sbText();},4000);
     return;
   }
   if(timerId){clearInterval(timerId);timerId=null;}
-  document.getElementById('quiz').dataset.done='1'; clearDraft();
+  document.getElementById('quiz').dataset.done='1';
+  if(cfg.mode==='exam'){examSubmit(forced);return;}
+  clearDraft();
+  const g=grade(cfg.mode);
+  showResult(g.correct,g.wrong);
+}
+/* 計分:記到測驗紀錄(quiz_history)、答錯的收進各科錯題本;v381 拆出來給整場模擬共用 */
+function grade(mode,extra){
   let correct=0,wrong=[];
   const byTopic={},byType={};
   const GTN={'史':'觀光·臺灣歷史','地':'觀光·臺灣地理','維護':'觀光·資源維護'};
@@ -628,11 +679,13 @@ function submit(forced){
     if(ok)correct++;else{wrong.push(qi);if(p!=null){cfg.subj==='gh'?wbghAdd(q,p):cfg.subj==='pr'?wbprAdd(q,p):cfg.subj==='pr2'?wbpr2Add(q,p):cfg.subj==='jp'?wbjpAdd(q,p):wbAdd(q,p);}}  // 有作答且答錯 → 進對應科目錯題本
   });
   try{let hist=JSON.parse(localStorage.getItem('quiz_history')||'[]');
-    hist.push({ts:Date.now(),subj:cfg.subj,cert:cfg.cert,qtype:cfg.type,year:cfg.year,mode:cfg.mode,pick:cfg.pick,correct:correct,total:paper.length,byTopic:byTopic,byType:byType});
+    hist.push(Object.assign({ts:Date.now(),subj:cfg.subj,cert:cfg.cert,qtype:cfg.type,year:cfg.year,mode:mode,pick:cfg.pick,correct:correct,total:paper.length,byTopic:byTopic,byType:byType},extra||{}));
     if(hist.length>300)hist=hist.slice(-300);
     localStorage.setItem('quiz_history',JSON.stringify(hist));}catch(e){}
-  showResult(correct,wrong);
+  return {correct,wrong};
 }
+const WBOOK={en:['','錯題本.html'],jp:['日語','日文錯題本.html'],gh:['觀光','觀光錯題本.html'],pr:['執業實務','執業實務錯題本.html'],pr2:['執業法規','執業法規錯題本.html']};
+function wbLinkFor(s){const wl=document.getElementById('wbLink');wl.setAttribute('href',WBOOK[s][1]);wl.textContent='前往'+WBOOK[s][0]+'錯題本';}
 function showResult(correct,wrong){
   document.getElementById('quiz').classList.add('hidden');
   document.getElementById('result').classList.remove('hidden');
@@ -644,10 +697,8 @@ function showResult(correct,wrong){
     ? '答對率 '+pct+'%　'+judge
     : '答對率 '+pct+'%　'+(pct>=80?'🎉 很棒!':pct>=60?'👍 再加強':'💪 多練幾組');
   const wbn=wrong.filter(qi=>picks[qi]!=null).length;
-  var wbName=cfg.subj==='gh'?'觀光':cfg.subj==='pr'?'執業實務':cfg.subj==='pr2'?'執業法規':cfg.subj==='jp'?'日語':'';
-  var wbFile=cfg.subj==='gh'?'觀光錯題本.html':cfg.subj==='pr'?'執業實務錯題本.html':cfg.subj==='pr2'?'執業法規錯題本.html':cfg.subj==='jp'?'日文錯題本.html':'錯題本.html';
-  document.getElementById('scWb').textContent=wbn?('答錯 '+wbn+' 題已收入'+wbName+'錯題本,可前往複習'):'';
-  var wl=document.getElementById('wbLink');if(wl){wl.setAttribute('href',wbFile);wl.textContent='前往'+wbName+'錯題本';}
+  document.getElementById('scWb').textContent=wbn?('答錯 '+wbn+' 題已收入'+WBOOK[cfg.subj][0]+'錯題本,可前往複習'):'';
+  wbLinkFor(cfg.subj);exUi(false);
   renderResult('all',wrong);
   window.scrollTo(0,0);
 }
@@ -672,6 +723,153 @@ function renderResult(mode,wrong){
   }).join('')||'<p style="text-align:center;color:var(--sub);padding:30px">🎉 這組全對,沒有答錯的題!</p>';
 }
 
+/* ===== v381 整場模擬 =====
+   照考試順序(執業實務 → 執業法規 → 觀光資源概要 → 外國語)考同一年、同一證照的原卷,考完才公布成績。
+   EX   = 進行中的一場,存在 exam_draft:{id,cert,lang,year,time,secs:[科目],i,stage:'run'|'rest',picks:[每節的作答],used:[秒],res:[{subj,ok,n,used}],a:[作答字串],remain}
+   結果 = mock_exams 陣列(最近 50 場):{ts,cert,lang,year,time,secs:[{subj,ok,n,used}],avg,pass,a:['0123-…']};a 是每題選了哪一個(- = 沒作答),可以隨時回來看檢討
+   每一節交卷時也記一筆 quiz_history(mode 'whole',多一個 exam 欄位),儀表板、學習計畫照算
+   及格(116 年評量測驗簡章):各科平均滿 60;有考外國語的,外國語另外要滿 50;任一科 0 分不及格 */
+const EXAM_KEY='exam_draft',EXAMS_KEY='mock_exams';
+const SECT={pr:'09:00',pr2:'10:40',gh:'13:30',en:'15:10',jp:'15:10'};   // 116 年簡章各節開始時間
+let EX=null,EXR=null,EXCFG=null;
+function examSecs(l){return ['pr','pr2','gh'].concat(l==='none'?[]:[l]);}
+function examPaper(s,c,y){const b=s==='gh'?GHBANK:s==='pr'?PRBANK:s==='pr2'?PR2BANK:s==='jp'?JPBANK:enBank();
+  return b.filter(q=>q.c===c&&String(q.y)===String(y)).sort((a,b)=>a.no-b.no);}
+function secMin(s){return s==='en'||s==='jp'?80:60;}
+function hm(min){const h=Math.floor(min/60),m=min%60;return (h?h+' 小時':'')+(m?(h?' ':'')+m+' 分':'');}
+function usedTxt(s){const m=Math.round(s/60);return m<1?'不到 1 分':m+' 分';}
+function num2(x){return String(Math.round(x*100)/100);}
+function langTxt(l){return l==='none'?'華語類':'外語類('+(l==='jp'?'日語':'英語')+')';}
+function exName(r){return CNAME[r.cert]+' '+r.year+' 年 · '+langTxt(r.lang);}
+function examsLoad(){try{const a=JSON.parse(localStorage.getItem(EXAMS_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function exDraft(){try{const d=JSON.parse(localStorage.getItem(EXAM_KEY)||'null');return d&&d.secs&&d.secs.length?d:null;}catch(e){return null;}}
+/* 及格判定:回傳 {avg, pass, why:[不及格的原因]};用整數比,避免小數誤差 */
+function judgeExam(secs){
+  const sc=secs.map(s=>s.ok*100/s.n),avg=sc.reduce((a,b)=>a+b,0)/sc.length,why=[],E=1e-9;
+  const li=secs.findIndex(s=>s.subj==='en'||s.subj==='jp');
+  if(avg<60-E)why.push('平均還差 '+num2(Math.ceil((60-avg)*100-1e-6)/100)+' 分');
+  if(li>=0&&sc[li]<50-E)why.push('外國語不到 50 分');
+  secs.forEach((s,i)=>{if(!s.ok)why.push(SUBJNAME[s.subj]+' 0 分');});
+  return {avg,pass:!why.length,why};
+}
+/* 設定畫面:考試順序、題數、時間 */
+function examPlan(){
+  const ss=examSecs(cfg.lang),ps=ss.map(s=>examPaper(s,cfg.cert,cfg.year).length);
+  document.getElementById('examPlan').innerHTML='<table class="ex-tb">'+ss.map((s,i)=>`<tr><td>第 ${i+1} 節</td><td>${SUBJNAME[s]}</td><td class="r">${ps[i]} 題</td><td class="r">${cfg.etime===-1?secMin(s)+' 分':'不限時'}</td></tr>`).join('')+'</table>'
+    +'<div class="mnote">真正的考試:'+ss.map(s=>SECT[s]+' '+SUBJNAME[s]).join('、')+'</div>';
+  const done=examsLoad().filter(r=>r.cert===cfg.cert&&String(r.year)===String(cfg.year)&&r.lang===cfg.lang),last=done[done.length-1];
+  document.getElementById('avail').textContent='共 '+ps.reduce((a,b)=>a+b,0)+' 題'+(cfg.etime===-1?',考試時間 '+hm(ss.reduce((a,s)=>a+secMin(s),0)):'')+'。每一節考完可以休息,中途離開也會保留進度。'
+    +(last?'這一份考過 '+done.length+' 次,上次平均 '+num2(last.avg)+' 分。':'');
+}
+/* 設定畫面:過去的整場成績 */
+let EXALL=false;
+function examHist(){
+  const box=document.getElementById('examHist'),L=examsLoad().slice().sort((a,b)=>b.ts-a.ts);
+  box.classList.toggle('hidden',cfg.mode!=='exam'||!L.length);
+  if(cfg.mode!=='exam'||!L.length)return;
+  const d=t=>{const x=new Date(t);return (x.getMonth()+1)+'/'+x.getDate();};
+  box.innerHTML='<div class="lb" style="font-weight:700;font-size:.86rem;margin-bottom:4px">過去的整場成績</div>'+(EXALL?L:L.slice(0,5)).map(r=>
+    `<div class="ex-row"><span class="${r.pass?'ex-ok':'ex-no'}">${r.pass?'✅ 及格':'❌ 不及格'}</span><span><b>平均 ${num2(r.avg)}</b><small>${d(r.ts)} · ${exName(r)}</small></span><button class="btn" type="button" data-exr="${r.ts}">看檢討</button></div>`).join('')
+    +(L.length>5&&!EXALL?'<button class="ex-quit" type="button" data-exall>看全部 '+L.length+' 場</button>':'');
+}
+document.getElementById('examHist').onclick=e=>{
+  if(e.target.closest('[data-exall]')){EXALL=true;examHist();return;}
+  const b=e.target.closest('[data-exr]');if(!b)return;
+  const r=examsLoad().find(x=>String(x.ts)===b.dataset.exr);if(r){EXCFG=Object.assign({},cfg);showExam(r);}
+};
+let exArm=false;
+function startExam(){
+  if(exDraft()&&!exArm){   // 還有一場沒考完:按兩次才放棄
+    exArm=true;const b=document.getElementById('startBtn');b.textContent='有一場還沒考完,再按一次就放棄它、重新開始';
+    setTimeout(()=>{exArm=false;if(cfg.mode==='exam')b.textContent='開始第 1 節:執業實務';},4000);return;}
+  exArm=false;EXCFG=Object.assign({},cfg);
+  EX={id:Date.now(),cert:cfg.cert,lang:cfg.lang,year:cfg.year,time:cfg.etime,secs:examSecs(cfg.lang),i:0,stage:'run',picks:[],used:[],res:[],a:[],remain:null};
+  document.getElementById('resumeBar').innerHTML='';
+  runSec();
+}
+function exShow(id){['setup','quiz','examRest','result'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));}
+/* 開始(或接續)目前這一節 */
+function runSec(){
+  const s=EX.secs[EX.i];EX.stage='run';
+  cfg=Object.assign({},cfg,{mode:'exam',subj:s,cert:EX.cert,year:EX.year,type:'all',gtopic:'all',time:EX.time,etime:EX.time,lang:EX.lang});
+  paper=examPaper(s,EX.cert,EX.year);picks=EX.picks[EX.i]||(EX.picks[EX.i]={});warned5=false;
+  const qz=document.getElementById('quiz');qz.removeAttribute('data-done');qz.classList.add('exam');
+  if(timerId){clearInterval(timerId);timerId=null;}
+  exShow('quiz');renderPaper();updProg();buildNav();markPicks();sbText();
+  EX.t0=Date.now();EX.paused=false;
+  if(EX.time===-1){remain=EX.remain!=null?EX.remain:secMin(s)*60;startTimer();}else document.getElementById('timer').classList.add('hidden');
+  saveExam();window.scrollTo(0,0);
+}
+function exLap(){if(EX&&EX.t0){EX.used[EX.i]=(EX.used[EX.i]||0)+(Date.now()-EX.t0)/1000;EX.t0=Date.now();}}
+function saveExam(){
+  if(!EX)return;
+  if(EX.stage==='run'){exLap();EX.remain=EX.time===-1?remain:null;}
+  try{localStorage.setItem(EXAM_KEY,JSON.stringify(Object.assign({},EX,{t0:undefined,ts:Date.now()})));}catch(e){}
+}
+/* 離開畫面(切到別的 App、鎖螢幕)時計時暫停,回來再繼續 */
+document.addEventListener('visibilitychange',()=>{
+  if(!EX||EX.stage!=='run'||document.getElementById('quiz').dataset.done)return;
+  if(document.hidden){if(timerId){clearInterval(timerId);timerId=null;EX.paused=true;}saveExam();EX.t0=0;}
+  else{EX.t0=Date.now();if(EX.paused&&!timerId){EX.paused=false;startTimer();}}
+});
+window.addEventListener('pagehide',()=>{if(EX&&EX.stage==='run'&&!document.getElementById('quiz').dataset.done){saveExam();EX.t0=0;}});
+/* 交一節 */
+function examSubmit(forced){
+  const i=EX.i;exLap();EX.t0=0;
+  const g=grade('whole',{exam:EX.id});
+  EX.res[i]={subj:EX.secs[i],ok:g.correct,n:paper.length,used:Math.round(EX.used[i]||0)};
+  EX.a[i]=paper.map((q,k)=>picks[k]==null?'-':picks[k]).join('');
+  EX.remain=null;
+  if(i+1<EX.secs.length){EX.i=i+1;EX.stage='rest';saveExam();showRest(forced);return;}
+  const j=judgeExam(EX.res),rec={ts:EX.id,cert:EX.cert,lang:EX.lang,year:EX.year,time:EX.time,secs:EX.res,avg:Math.round(j.avg*10000)/10000,pass:j.pass,a:EX.a};
+  try{localStorage.setItem(EXAMS_KEY,JSON.stringify(examsLoad().filter(x=>x.ts!==rec.ts).concat(rec).slice(-50)));localStorage.removeItem(EXAM_KEY);}catch(e){}
+  EX=null;showExam(rec);
+}
+/* 兩節之間:只說考完了哪幾節,成績考完再公布 */
+function showRest(forced){
+  const k=EX.i,p=EX.res[k-1],n=EX.secs[k],un=p?(EX.a[k-1].match(/-/g)||[]).length:0;
+  document.getElementById('examRest').innerHTML=`<div class="panel">
+    <h2 class="ex-h">${p?(forced===true?'⏰ 時間到,':'')+'第 '+k+' 節 '+SUBJNAME[p.subj]+' 交卷了':'整場模擬'}</h2>
+    <p class="ex-p">${p?'用了'+(p.used<30?'':' ')+usedTxt(p.used)+(un?',有 '+un+' 題沒作答':'')+'。':''}成績等 ${EX.secs.length} 科都考完再一起公布,跟真的考試一樣。</p>
+    <table class="ex-tb">${EX.secs.map((s,i)=>`<tr class="${i===k?'now':''}"><td>第 ${i+1} 節</td><td>${SUBJNAME[s]}</td><td class="r">${i<k?'<span class="ex-ok">✓ 已交卷</span>':examPaper(s,EX.cert,EX.year).length+' 題'+(EX.time===-1?' · '+secMin(s)+' 分':'')}</td></tr>`).join('')}</table>
+    <button class="start" id="exNext" type="button">開始第 ${k+1} 節:${SUBJNAME[n]}</button>
+    <div class="avail">可以先休息,或明天再考:進度存在這台裝置,打開「模擬測驗」就能接著考。</div>
+    <button class="ex-quit" id="exQuit" type="button">結束這場,不考了</button></div>`;
+  exShow('examRest');window.scrollTo(0,0);
+  document.getElementById('exNext').onclick=runSec;
+  document.getElementById('exQuit').onclick=function(){
+    if(!this.dataset.arm){this.dataset.arm='1';this.textContent='再按一次結束(考完的科目會留在儀表板,不算整場成績)';setTimeout(()=>{delete this.dataset.arm;this.textContent='結束這場,不考了';},4000);return;}
+    dropExam();exShow('setup');window.scrollTo(0,0);};
+}
+function dropExam(){EX=null;try{localStorage.removeItem(EXAM_KEY);}catch(e){}cfg=Object.assign({},EXCFG||cfg,{mode:'exam'});buildSetup();initResume();}
+/* 結果畫面上只屬於整場模擬的部分 */
+function exUi(on){
+  document.getElementById('exBox').classList.toggle('hidden',!on);document.getElementById('exTabs').classList.toggle('hidden',!on);
+  document.getElementById('againBtn').textContent=on?'🏁 回整場模擬':'🔁 再測一組';
+}
+function showExam(r){
+  EXR=r;const j=judgeExam(r.secs);
+  document.getElementById('scNum').textContent='平均 '+num2(j.avg);
+  document.getElementById('scSub').innerHTML='<b class="'+(j.pass?'ex-ok':'ex-no')+'">'+(j.pass?'✅ 及格':'❌ 不及格:'+j.why.join('、'))+'</b><br>'+exName(r);
+  document.getElementById('exBox').innerHTML='<table class="ex-tb" style="margin-top:12px"><tr><th>科目</th><th class="r">答對</th><th class="r">成績</th><th class="r">用時</th></tr>'
+    +r.secs.map(s=>{const v=s.ok*100/s.n,lg=s.subj==='en'||s.subj==='jp';return `<tr><td>${SUBJNAME[s.subj]}</td><td class="r">${s.ok} / ${s.n}</td><td class="r"><b class="${v>=60?'ex-ok':lg&&v>=50?'':'ex-no'}">${num2(v)}</b></td><td class="r">${usedTxt(s.used)}</td></tr>`;}).join('')+'</table>'
+    +'<div class="mnote" style="text-align:left">及格標準:各科平均滿 60 分'+(r.lang==='none'?'':',外國語另外要滿 50 分')+';任一科 0 分不及格。</div>';
+  const w=r.secs.reduce((a,s,i)=>a+s.n-s.ok-((r.a[i]||'').match(/-/g)||[]).length,0);
+  document.getElementById('scWb').textContent=w>0?'答錯的 '+w+' 題收在各科錯題本':'';
+  exUi(true);exShow('result');
+  exTab(Math.max(0,r.secs.reduce((m,s,i)=>s.ok/s.n<r.secs[m].ok/r.secs[m].n?i:m,0)),true);   // 先看成績最低的那一科
+  window.scrollTo(0,0);
+}
+function exTab(i,first){
+  const r=EXR,s=r.secs[i];if(first)RMODE='wrong';
+  document.getElementById('exTabs').innerHTML=r.secs.map((x,k)=>`<button class="chip2 ${k===i?'on':''}" type="button" data-ext="${k}">${SUBJNAME[x.subj]}</button>`).join('');
+  cfg=Object.assign({},cfg,{mode:'exam',subj:s.subj,cert:r.cert,year:r.year,type:'all',gtopic:'all'});
+  paper=examPaper(s.subj,r.cert,r.year);picks={};
+  [...(r.a[i]||'')].forEach((c,k)=>{if(c!=='-')picks[k]=+c;});
+  wbLinkFor(s.subj);renderResult(RMODE);
+}
+document.getElementById('exTabs').onclick=e=>{const b=e.target.closest('[data-ext]');if(b)exTab(+b.dataset.ext);};
+
 /* ===== 事件 ===== */
 /* 檢討畫面朗讀(逐選項 / 題幹 / 正解 / 難字):依 data-lang 選語言 */
 NOTE.onClick(document.getElementById('rlist'));   // C9 檢討時可寫筆記
@@ -686,10 +884,11 @@ document.getElementById('rlist').addEventListener('click',e=>{
 document.getElementById('startBtn').onclick=startQuiz;
 document.getElementById('submitBtn').onclick=()=>submit();
 document.getElementById('submitBtn2').onclick=()=>submit();
-document.getElementById('againBtn').onclick=()=>{document.getElementById('quiz').removeAttribute('data-done');document.getElementById('result').classList.add('hidden');document.getElementById('setup').classList.remove('hidden');window.scrollTo(0,0);updAvail();};
-let curWrong=[];
-document.getElementById('reviewWrong').onclick=()=>{renderResult('wrong');};
-document.getElementById('reviewAll').onclick=()=>{renderResult('all');};
+document.getElementById('againBtn').onclick=()=>{if(EXR){EXR=null;cfg=Object.assign({},EXCFG||cfg,{mode:'exam'});buildSetup();initResume();}
+  document.getElementById('quiz').removeAttribute('data-done');document.getElementById('result').classList.add('hidden');document.getElementById('setup').classList.remove('hidden');window.scrollTo(0,0);updAvail();};
+let RMODE='all';   // v381 檢討:全部 / 只看答錯(整場模擬換科目時沿用)
+document.getElementById('reviewWrong').onclick=()=>{RMODE='wrong';renderResult('wrong');};
+document.getElementById('reviewAll').onclick=()=>{RMODE='all';renderResult('all');};
 /* B3 題號答題卡:開關 + 跳題 */
 document.getElementById('navBtn').onclick=()=>{const g=document.getElementById('navGrid');g.classList.toggle('hidden');updNav();};
 document.getElementById('navGrid').onclick=e=>{const c=e.target.closest('[data-navqi]');if(!c)return;
@@ -698,13 +897,21 @@ document.getElementById('navGrid').onclick=e=>{const c=e.target.closest('[data-n
 /* B2 續答列:載入時若有未完成測驗草稿就提示 */
 function initResume(){
   const d=loadDraft(),bar=document.getElementById('resumeBar');if(!bar)return;
-  if(!d||!d.refs||!d.refs.length){bar.innerHTML='';return;}
+  const x=exDraft();   // v381 還沒考完的整場模擬
+  const xh=x?`<div class="resume"><div class="rt">🏁 有一場整場模擬還沒考完<small>${exName(x)} · 第 ${x.i+1} 節 ${SUBJNAME[x.secs[x.i]]}${x.stage==='run'?' 已答 '+Object.keys(x.picks[x.i]||{}).length+' 題':''}</small></div>
+    <button class="go" id="exGo">▶️ 繼續考</button><button class="drop" id="exDrop">🗑️ 放棄</button></div>`:'';
+  const bindX=()=>{if(!x)return;
+    document.getElementById('exGo').onclick=()=>{const y=exDraft();if(!y)return;EXCFG=Object.assign({},cfg,{mode:'exam',cert:y.cert,year:y.year,lang:y.lang,etime:y.time});EX=y;bar.innerHTML='';if(y.stage==='run')runSec();else showRest();};
+    document.getElementById('exDrop').onclick=function(){if(!this.dataset.arm){this.dataset.arm='1';this.textContent='再按一次放棄';setTimeout(()=>{delete this.dataset.arm;this.textContent='🗑️ 放棄';},3000);return;}
+      try{localStorage.removeItem(EXAM_KEY);}catch(e){}initResume();};};
+  if(!d||!d.refs||!d.refs.length){bar.innerHTML=xh;bindX();return;}
   const done=Object.keys(d.picks||{}).length,tot=d.refs.length;
   const sname=(SUBJNAME[d.cfg&&d.cfg.subj]||'測驗');
-  bar.innerHTML=`<div class="resume"><div class="rt">📝 有一份未完成的測驗<small>${sname} · 已答 ${done}/${tot} 題</small></div>
+  bar.innerHTML=xh+`<div class="resume"><div class="rt">📝 有一份未完成的測驗<small>${sname} · 已答 ${done}/${tot} 題</small></div>
     <button class="go" id="rsGo">▶️ 繼續作答</button><button class="drop" id="rsDrop">🗑️ 放棄</button></div>`;
+  bindX();
   document.getElementById('rsGo').onclick=()=>{const dd=loadDraft();bar.innerHTML='';if(dd)resumeQuiz(dd);};
-  document.getElementById('rsDrop').onclick=()=>{clearDraft();bar.innerHTML='';};
+  document.getElementById('rsDrop').onclick=()=>{clearDraft();initResume();};
 }
 
 /* C3 弱點一鍵組卷:可由儀表板帶參數預選(subj/cert/topic/num/time,auto=1 直接開始) */
@@ -716,7 +923,9 @@ function applyQueryPreset(){
   const num=+qp.get('num'); if([10,20,30,50].indexOf(num)>=0)cfg.num=num;
   const time=+qp.get('time'); if([0,-1,15,25,40].indexOf(time)>=0)cfg.time=time;
   /* v207 學習計畫帶入整卷:mode=whole&year=112(年份不在題庫 → 由 updateModeUI 改成最新一年) */
-  const mode=qp.get('mode'); if(mode==='whole'||mode==='random')cfg.mode=mode;
+  const mode=qp.get('mode'); if(mode==='whole'||mode==='random'||mode==='exam')cfg.mode=mode;
+  const lang=qp.get('lang'); if(['en','jp','none'].indexOf(lang)>=0)cfg.lang=lang;   // v381 整場模擬:?mode=exam&cert=guide&year=114&lang=en
+  if(cfg.mode==='exam'&&qp.get('time')==='0')cfg.etime=0;
   const year=qp.get('year'); if(/^\d{3}$/.test(year||''))cfg.year=year;
   const pick=qp.get('pick'); if(pick==='trend'||pick==='rand')cfg.pick=pick;   // v208 出題趨勢頁「依趨勢組卷」
   return qp.get('auto')==='1';

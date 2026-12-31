@@ -1,4 +1,4 @@
-/* ui.css — 全站共用樣式(配色、頁首、篩選列、分段按鈕)· v380(2026-12-30)
+/* ui.css — 全站共用樣式(配色、頁首、篩選列、分段按鈕)· v381(2026-12-31)
    ------------------------------------------------------------------
    設計方向(A+B):暖米色底 + 深青綠主色,像紙本、安靜好讀;功能或分類各有自己的顏色(工具圖示底色),方便分辨。
    用法:每一頁在 </head> 前面加 <link rel="stylesheet" href="ui.css">(要放在頁面自己的 <style> 後面,才蓋得過各頁舊的設定)。
@@ -25,7 +25,8 @@
      .fbar              統一的篩選列(實務工具箱、考點速記、條文反查、歷屆試題;v359 起數字速記、兩岸與入出境、新制與法規異動、出題趨勢):小標籤 + 分段按鈕、題數 + 收起篩選
      .tools2 .howto     篩選列下面的工具列與「ⓘ 怎麼用」(說明收成一行)
      頁首下方的列       切換列、篩選列、作答列(.bar .tabs .certbar .toolbar .nav .kbar)和頁面同底色,列裡的輸入框白底
-   變更履歷:v380 .upd:最近才改的規定、事實前面的「🆕 日期 更新」標籤(講義、解析、工具箱、圖鑑共用)
+   變更履歷:v381 .ask = 還沒作答的題目:考點標籤、英語日語選項的中文先藏起來(「Aa」可改成作答時就顯示);作答後選項的字不變淡
+            v380 .upd:最近才改的規定、事實前面的「🆕 日期 更新」標籤(講義、解析、工具箱、圖鑑共用)
             v378 body 加 overflow-wrap:英語解析裡用斜線串起來的長字會把 360 寬以下的手機頁面撐寬(解析頁另外讓斜線後面可以換行);難字表的音標整段一起換行
              v359 .fbar(可收起的篩選列)也用在數字速記、兩岸與入出境、新制與法規異動、出題趨勢(使用者 2026-12-08:收起篩選擴大到更多頁;只改註解)
              v358 多選一的按鈕組全站改用分段按鈕 .segc(取代各頁的膠囊晶片、底線分頁、外框分段;使用者指定考點速記「科目」的樣式),
@@ -213,3 +214,9 @@ body>.toolbar input:not([type=checkbox]):not([type=radio]):not([type=range]),bod
 /* v380 「最近才改」的小標籤:寫上改變的日期(講義、詳解、圖鑑、工具箱共用) */
 .upd{display:inline-block;background:var(--warnbg,#fef3c7);color:var(--warn,#92400e);border-radius:999px;padding:0 8px;margin:0 3px;font-size:.74rem;font-weight:800;line-height:1.65;white-space:nowrap;vertical-align:1px}
 .upd::before{content:"🆕 "}
+/* v381 作答中(.ask = 還沒選答案)先藏起來、答完才出現:考點標籤(有些直接寫出答案)、英語和日語選項的中文。
+   選項中文可以在「Aa」或頁面上的按鈕改成作答時就顯示(pref_quiz_zh → html[data-quizzh="1"],由 prefs.js 設定) */
+.ask .c-t{display:none}
+.ask .reveal:empty{display:none}   /* 還沒作答:下面空的解析區不留一條虛線 */
+button.opt,button.opt:disabled{color:var(--ink);opacity:1}   /* v381 選項的字作答前後同一個顏色(瀏覽器預設作答前是純黑、作答後變很淡) */
+html:not([data-quizzh="1"]) .ask .ozh,html:not([data-quizzh="1"]) .ask .sq-o .zhr{display:none}

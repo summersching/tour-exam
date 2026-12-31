@@ -47,10 +47,11 @@
   .pass .msg{font-size:.9rem;color:var(--sub);margin-top:6px}
   .barrow{display:flex;align-items:center;gap:10px;margin:7px 0}
   .barrow .name{width:120px;font-size:.84rem;flex-shrink:0;text-align:right}
-  .bartrack{flex:1;background:var(--grid);border-radius:8px;height:20px;overflow:hidden;position:relative}
+  .bartrack{flex:1;min-width:34px;background:var(--grid);border-radius:8px;height:20px;overflow:hidden;position:relative}
   .barfill{height:100%;border-radius:8px;transition:width .4s}
   .barrow .pct{width:74px;font-size:.82rem;flex-shrink:0;font-weight:700;font-variant-numeric:tabular-nums}
   .barrow .cnt{font-size:.72rem;color:var(--sub)}
+  @media (max-width:430px){.barrow{gap:7px} .barrow .name{width:86px} .barrow .pct{width:auto;min-width:40px}}   /* v381 小手機上長條不會被擠到看不見 */
   .lv-no{background:var(--no)} .lv-warn{background:var(--warn)} .lv-ok{background:var(--ok)}
   .empty{text-align:center;color:var(--sub);padding:50px 20px}
   .empty .ic{font-size:3rem} .empty h2{margin:8px 0;color:var(--ink);font-size:1.1rem}
@@ -67,6 +68,8 @@
   .tab.on{background:var(--sel);color:#fff;border-color:var(--sel)}
   .note{font-size:.78rem;color:var(--sub);background:var(--tealbg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:12px 0}
   .mini{margin-left:8px;font-size:.76rem;color:var(--teal);text-decoration:none;font-weight:700;white-space:nowrap}
+  .exl{padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem} .exl:last-of-type{border-bottom:0;margin-bottom:6px}
+  .exl b{margin-right:8px} .exl b.y{color:var(--ok)} .exl b.n{color:var(--no)} .exl span{color:var(--sub);font-size:.82rem} .exl small{display:block;font-size:.8rem;margin-top:2px}   /* v381 整場模擬 */
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -130,6 +133,18 @@ function whyPanel(){
       +WHY.tipHtml(r.k,r.st);
   }).join('')+`</div>`;
 }
+/* v381 整場模擬(模擬測驗的「整場模擬」,存在 mock_exams):最近 5 場的平均、及格與各科成績 */
+function examPanel(){
+  if(subjFilter!=='all')return '';
+  let L=[];try{L=JSON.parse(localStorage.getItem('mock_exams')||'[]');}catch(e){}
+  if(!Array.isArray(L)||!L.length)return '';
+  const n2=x=>String(Math.round(x*100)/100),d=t=>{const x=new Date(t);return (x.getMonth()+1)+'/'+x.getDate();};
+  const lang=l=>l==='none'?'華語類':'外語類('+(l==='jp'?'日語':'英語')+')';
+  return `<div class="panel"><h2>🏁 整場模擬</h2>
+    <p class="hint">照考試順序考完整場的成績(各科平均滿 60 及格,外國語另外要滿 50)</p>`+L.slice().sort((a,b)=>b.ts-a.ts).slice(0,5).map(r=>
+    `<div class="exl"><b class="${r.pass?'y':'n'}">平均 ${n2(r.avg)} ${r.pass?'及格':'不及格'}</b><span>${d(r.ts)} · ${CNAME[r.cert]||''} ${esc(r.year)} 年 · ${lang(r.lang)}</span><small>${r.secs.map(s=>subjName(s.subj)+' '+n2(s.ok*100/s.n)).join(' · ')}</small></div>`).join('')
+    +`<a class="mini" href="模擬測驗.html?mode=exam">再考一場、看檢討 ›</a></div>`;
+}
 function render(){
   const allHist=hLoad();
   const hist = subjFilter==='all' ? allHist : allHist.filter(h=>h.subj===subjFilter);
@@ -182,6 +197,8 @@ function render(){
         <div class="msg">${passMsg}</div></div>
     </div>
 
+    ${examPanel()}
+
     <div class="panel">
       <h2>📈 成績趨勢</h2>
       <p class="hint">近 ${Math.min(hist.length,20)} 次答對率(紅虛線 = 及格線 60%,黃點線 = 建議目標 70%)${scope}</p>
@@ -214,7 +231,7 @@ function render(){
   const cb=document.getElementById('clrBtn');
   if(cb)cb.onclick=function(){
     if(!arm){arm=true;this.textContent='⚠️ 確定清除全部測驗記錄?(錯題本不受影響)';setTimeout(()=>{arm=false;this.textContent='🗑️ 清除測驗記錄';},3000);return;}
-    localStorage.removeItem('quiz_history');subjFilter='all';render();
+    localStorage.removeItem('quiz_history');localStorage.removeItem('mock_exams');subjFilter='all';render();
   };
 }
 function bar(name,p,ok,n){

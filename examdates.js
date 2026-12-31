@@ -1,17 +1,21 @@
-/* examdates.js — 116 年導遊、領隊評量的重要日期與考試提醒(單一來源)· v302(2026-11-19)
+/* examdates.js — 116 年導遊、領隊評量的重要日期與考試提醒(單一來源)· v381(2026-12-31)
    ------------------------------------------------------------------
    資料來源:交通部觀光署〈116年導遊人員及領隊人員評量測驗報名簡章〉(115 年 11 月公告)。
    用在:我的基地首頁(考照卡的一行狀態)、考照中心最上面的「考試提醒」卡。
    EXAMDATES.phase(now, cert)  現在在哪個階段 → { k, title, sub, days, urgent }
    EXAMDATES.steps(now, cert)  報名 / 筆試 / 放榜 三格(各自的日期與「N 天後 / 進行中 / 已結束」)
    EXAMDATES.line(now, cert)   首頁用的一行字(例:「還有 12 天開始報名」)
-   EXAMDATES.card(now, cert)   考照中心的提醒卡 HTML(含「報名資料」「考試當天」兩個可展開區塊和「加到行事曆」)
-   EXAMDATES.ics(cert)         行事曆檔(.ics)內容,加到手機行事曆後由手機提醒(本站離線,不能自己推播)
+   EXAMDATES.card(now, cert)   考照中心的提醒卡 HTML(含「報名資料」「考試當天」「加到行事曆」三個可展開區塊)
+   EXAMDATES.events(cert, now) 還沒過的日期清單(行事曆檔、Google 日曆連結、畫面上的清單都從這裡來)
+   EXAMDATES.ics(cert, now)    行事曆檔(.ics)內容,加到手機行事曆後由手機提醒(本站離線,不能自己推播)
+                               網站上另有三個現成的檔 exam116-all / -leader / -guide.ics(開發工具\gen_ics.js 產生;改日期後要重跑),iPhone 用 webcal: 訂閱
+   EXAMDATES.gcal(ev)          加到 Google 日曆的連結(一次一項)
    EXAMDATES.bind(el)          綁定提醒卡的按鈕(展開 / 收起、下載行事曆檔)
    cert:'leader'(領隊)、'guide'(導遊)或 'all';沒給就讀 localStorage 的 pref_cert(各頁證照篩選共用的設定)。
    換年度時:改 D 的日期、DOCS / DAY 的文字與 YEAR 即可。
    EXAMDATES.ymd(cert)         筆試日 'YYYY-MM-DD'(學習計畫、考照中心「用官方日期」用)
-   變更履歷:v302 初版;v380 加報名補件、口試補件、口試通知書的日期(依報名網站公告)與 ymd() */
+   變更履歷:v302 初版;v380 加報名補件、口試補件、口試通知書的日期(依報名網站公告)與 ymd();
+             v381 行事曆:補上試題疑義、口試各日期,過了的不放,加 iPhone 訂閱與 Google 日曆連結 */
 (function () {
   'use strict';
   var YEAR = 116;
@@ -112,17 +116,19 @@
       '<div class="xd-st">' + st.map(function (s) { return '<div class="xd-c' + (s.on ? ' on' : '') + '"><b>' + s.name + '</b><span>' + s.date + '</span><small>' + s.rel + '</small></div>'; }).join('') + '</div>' +
       '<div class="xd-a"><button type="button" data-xd="docs">' + ic('list') + '<span>報名資料</span></button>' +
       '<button type="button" data-xd="day">' + ic('clock') + '<span>考試當天</span></button>' +
-      '<button type="button" data-xd="ics">' + ic('calplus') + '<span>加到行事曆</span></button></div>' +
+      '<button type="button" data-xd="cal">' + ic('calplus') + '<span>加到行事曆</span></button></div>' +
       '<div class="xd-p" data-p="docs" hidden><dl>' + DOCS.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
       '<p class="xd-n">報名網站:<a href="' + REG_URL + '" target="_blank" rel="noopener">register-exam.tad.gov.tw</a>(' + md(D.regFrom) + ' ' + hm(D.regFrom) + ' 開放);照片、證件、學歷都是上傳檔案,不用郵寄</p></div>' +
       '<div class="xd-p" data-p="day" hidden><p class="xd-n">筆試 ' + examText(c) + '</p><dl class="xd-tt">' + DAY.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
       '<p class="xd-n">要帶:' + esc(BRING) + '</p></div>' +
+      '<div class="xd-p" data-p="cal" hidden>' + calPanel(c, now) + '</div>' +
       '<p class="xd-src">依 ' + YEAR + ' 年官方簡章整理;細節以' + esc(SRC) + '為準</p></div>';
   }
 
-  /* 行事曆檔:時間一律寫成 UTC(由手機本地時間換算),行長超過 75 位元組依規格折行 */
-  function z(d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'); }
+  /* 行事曆檔:D 裡寫的都是台灣時間,一律減 8 小時寫成 UTC(人在國外、手機是別的時區也不會錯);行長超過 75 位元組依規格折行 */
+  function z(d) { return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() - 8, d.getMinutes(), d.getSeconds())).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'); }
   function ymd(d) { return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); }
+  function plus(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function fold(s) {
     var out = [], cur = '', n = 0, enc = new TextEncoder();
     for (var i = 0; i < s.length; i++) { var ch = s[i], b = enc.encode(ch).length;
@@ -131,40 +137,76 @@
     out.push(cur); return out.join('\r\n ');
   }
   function txt(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
-  function ics(cert) {
-    var c = certOf(cert), now = z(new Date()), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ylenpass//exam' + YEAR + '//ZH', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
-    function ev(id, a, b, title, desc, alarms, allDay) {
-      L.push('BEGIN:VEVENT', 'UID:' + id + '-' + YEAR + '@ylenpass', 'DTSTAMP:' + now);
-      if (allDay) L.push('DTSTART;VALUE=DATE:' + ymd(a), 'DTEND;VALUE=DATE:' + ymd(new Date(a.getTime() + 86400000)));
-      else L.push('DTSTART:' + z(a), 'DTEND:' + z(b));
-      L.push('SUMMARY:' + txt(title), 'DESCRIPTION:' + txt(desc));
-      (alarms || []).forEach(function (t) { L.push('BEGIN:VALARM', 'TRIGGER:' + t, 'ACTION:DISPLAY', 'DESCRIPTION:' + txt(title), 'END:VALARM'); });
-      L.push('END:VEVENT');
-    }
-    ev('reg-open', D.regFrom, new Date(D.regFrom.getTime() + 3600000), '導遊領隊評量:開始報名', '網路報名 ' + REG_URL + ';報名費 1,300 元要在 12/10 17:00 前繳完', ['-P1D']);
-    ev('reg-close', new Date(D.regTo.getTime() - 3600000), D.regTo, '導遊領隊評量:報名與繳費截止 17:00', '報名費也要在截止前繳完,沒繳完報名不算完成', ['-P3D', '-PT5H']);
-    ev('notice', D.noticeFrom, new Date(D.noticeFrom.getTime() + 3600000), '導遊領隊評量:入場通知書可以下載', '用空白 A4 紙列印;' + md(D.noticeTo) + ' ' + hm(D.noticeTo) + ' 前下載', ['-PT1H']);
+  /* 每一項:a 開始、b 結束;day:true = 整天(b 是最後一天)。cap = 畫面清單上的短標題 */
+  function events(cert, now) {
+    var c = certOf(cert), H = 3600000, L = [], g = c !== 'leader';
+    now = now || new Date();
+    function ev(id, a, b, cap, title, desc, alarms, day) { if ((day ? plus(b || a, 1) : b) > now) L.push({ id: id, a: a, b: b || a, cap: cap, title: title, desc: desc, alarms: alarms, day: !!day }); }
     var dayDesc = '8:40 前入座;9:00 執業實務、10:40 執業法規、13:30 觀光資源概要、15:10 外國語;帶身分證件正本與入場通知書';
-    if (c !== 'guide') ev('exam-leader', T(2027, 3, 6, 8, 40), T(2027, 3, 6, 16, 30), '領隊人員評量筆試', dayDesc, ['-P1D', '-PT2H']);
-    if (c !== 'leader') ev('exam-guide', T(2027, 3, 7, 8, 40), T(2027, 3, 7, 16, 30), '導遊人員評量筆試', dayDesc, ['-P1D', '-PT2H']);
-    ev('result', D.result, null, '導遊領隊評量:筆試成績公布(預定)', '外語導遊筆試及格:4/27 10:00 – 5/4 17:00 報名口試', ['PT9H'], true);
+    ev('reg-open', D.regFrom, new Date(+D.regFrom + H), '開始報名', '導遊領隊評量:開始報名', '網路報名 ' + REG_URL + ';報名費 1,300 元要在 ' + md(D.regTo) + ' ' + hm(D.regTo) + ' 前繳完', ['-P1D']);
+    ev('reg-close', new Date(+D.regTo - H), D.regTo, '報名與繳費截止', '導遊領隊評量:報名與繳費截止 ' + hm(D.regTo), '報名費也要在截止前繳完,沒繳完報名不算完成', ['-P3D', '-PT5H']);
+    ev('notice', D.noticeFrom, new Date(+D.noticeFrom + H), '入場通知書可以下載', '導遊領隊評量:入場通知書可以下載', '用空白 A4 紙列印;' + md(D.noticeTo) + ' ' + hm(D.noticeTo) + ' 前下載。' + REG_URL, ['-PT1H']);
+    if (c !== 'guide') ev('exam-leader', T(2027, 3, 6, 8, 40), T(2027, 3, 6, 16, 30), '領隊筆試', '領隊人員評量筆試', dayDesc, ['-P1D', '-PT2H']);
+    if (g) ev('exam-guide', T(2027, 3, 7, 8, 40), T(2027, 3, 7, 16, 30), '導遊筆試', '導遊人員評量筆試', dayDesc, ['-P1D', '-PT2H']);
+    ev('doubt', D.doubtFrom, D.doubtTo, '可以提出試題疑義', '導遊領隊評量:可以提出試題疑義', md(D.doubtFrom) + ' ' + hm(D.doubtFrom) + ' 到 ' + md(D.doubtTo) + ' ' + hm(D.doubtTo) + ',對題目或答案有疑問的人上報名網站提出。' + REG_URL, ['PT9H'], true);
+    ev('result', D.result, null, '筆試成績公布(預定)', '導遊領隊評量:筆試成績公布(預定)', g ? '外語導遊筆試及格:' + md(D.oralRegFrom) + ' ' + hm(D.oralRegFrom) + ' 到 ' + md(D.oralRegTo) + ' ' + hm(D.oralRegTo) + ' 報名口試' : '成績查詢 ' + REG_URL, ['PT9H'], true);
+    if (g) {
+      ev('oral-reg-close', new Date(+D.oralRegTo - H), D.oralRegTo, '外語導遊口試報名截止', '外語導遊口試:報名截止 ' + hm(D.oralRegTo), '筆試及格的外語導遊要報名口試,報名費 1,100 元;要補件的人 ' + md(D.oralFixTo) + ' ' + hm(D.oralFixTo) + ' 前補齊。' + REG_URL, ['-P3D', '-PT5H']);
+      ev('oral-notice', D.oralNoticeFrom, new Date(+D.oralNoticeFrom + H), '外語導遊口試通知書可以下載', '外語導遊口試:入場通知書可以下載', md(D.oralNoticeTo) + ' ' + hm(D.oralNoticeTo) + ' 前下載。' + REG_URL, ['-PT1H']);
+      ev('oral', D.oralFrom, D.oralTo, '外語導遊口試', '外語導遊口試(臺北考區)', '口試在 ' + md(D.oralFrom) + '、' + md(D.oralTo) + ',自己是哪一天、幾點,看入場通知書', ['-P1D'], true);
+      ev('oral-result', D.oralResult, null, '外語導遊口試成績公布(預定)', '外語導遊口試:成績公布(預定)', '成績查詢 ' + REG_URL, ['PT9H'], true);
+    }
+    return L;
+  }
+  function ics(cert, now) {
+    var stamp = z(new Date()), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ylenpass//exam' + YEAR + '//ZH', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'X-WR-CALNAME:' + YEAR + ' 年導遊領隊評量', 'X-WR-TIMEZONE:Asia/Taipei', 'REFRESH-INTERVAL;VALUE=DURATION:P1D', 'X-PUBLISHED-TTL:P1D'];
+    events(cert, now).forEach(function (e) {
+      L.push('BEGIN:VEVENT', 'UID:' + e.id + '-' + YEAR + '@ylenpass', 'DTSTAMP:' + stamp);
+      if (e.day) L.push('DTSTART;VALUE=DATE:' + ymd(e.a), 'DTEND;VALUE=DATE:' + ymd(plus(e.b, 1)));
+      else L.push('DTSTART:' + z(e.a), 'DTEND:' + z(e.b));
+      L.push('SUMMARY:' + txt(e.title), 'DESCRIPTION:' + txt(e.desc));
+      e.alarms.forEach(function (t) { L.push('BEGIN:VALARM', 'TRIGGER:' + t, 'ACTION:DISPLAY', 'DESCRIPTION:' + txt(e.title), 'END:VALARM'); });
+      L.push('END:VEVENT');
+    });
     L.push('END:VCALENDAR');
     return L.map(fold).join('\r\n') + '\r\n';
+  }
+  function gcal(e) {
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.title) +
+      '&dates=' + (e.day ? ymd(e.a) + '/' + ymd(plus(e.b, 1)) : z(e.a) + '/' + z(e.b)) + '&details=' + encodeURIComponent(e.desc);
+  }
+  function when(e) {
+    var x = (e.a.getMonth() + 1) + '/' + e.a.getDate(), y = (e.b.getMonth() + 1) + '/' + e.b.getDate();
+    return x === y ? md(e.a) : x + '–' + y;
+  }
+  var ICS = 'exam' + YEAR + '-';
+  function calPanel(c, now) {
+    var L = events(c, now), u = String(location.href).replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
+    if (!L.length) return '<p class="xd-n">' + YEAR + ' 年的日期都過了;下一年度簡章公布後會更新。</p>';
+    return '<p class="xd-n">把還沒到的 ' + L.length + ' 個日期加進行事曆,時間快到時由手機提醒你</p>' +
+      '<div class="xd-cb"><a href="' + esc(u.replace(/^https?:/, 'webcal:') + ICS + c + '.ics') + '" data-cal="sub">iPhone、iPad</a>' +
+      '<a href="' + ICS + c + '.ics" download="' + YEAR + '年導遊領隊評量.ics" data-cal="file">下載檔案(電腦)</a></div>' +
+      '<ul class="xd-cl">' + L.map(function (e) { return '<li><b>' + when(e) + '</b><span>' + esc(e.cap) + '</span><a href="' + esc(gcal(e)) + '" target="_blank" rel="noopener" aria-label="把「' + esc(e.cap) + '」加到 Google 日曆">Google 日曆</a></li>'; }).join('') + '</ul>' +
+      '<p class="xd-n">iPhone、iPad 會問要不要「訂閱」,之後日期如果有更動也會跟著更新;Android 手機點右邊的「Google 日曆」,一次加一項。</p>';
   }
 
   function bind(el) {
     if (!el || el.__xd) return; el.__xd = true;
     el.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-xd]'); if (!b) return;
-      var k = b.dataset.xd;
-      if (k === 'ics') {
+      /* 沒有網路時拿不到網站上的行事曆檔 → 改用這裡直接產生的檔案,內容一樣 */
+      var f = e.target.closest('[data-cal]');
+      if (f && navigator.onLine === false) {
+        e.preventDefault();
         try {
           var blob = new Blob([ics()], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
-          a.href = URL.createObjectURL(blob); a.download = YEAR + '導遊領隊評量.ics'; document.body.appendChild(a); a.click();
+          a.href = URL.createObjectURL(blob); a.download = YEAR + '年導遊領隊評量.ics'; document.body.appendChild(a); a.click();
           setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
         } catch (err) {}
         return;
       }
+      var b = e.target.closest('[data-xd]'); if (!b) return;
+      var k = b.dataset.xd;
       var p = el.querySelector('.xd-p[data-p="' + k + '"]'); if (!p) return;
       var open = p.hidden;
       el.querySelectorAll('.xd-p').forEach(function (x) { x.hidden = true; });
@@ -197,10 +239,14 @@
       '.xd-p .xd-tt dt{font-variant-numeric:tabular-nums}' +
       '.xd-n{margin:8px 0 0;color:var(--sub,#68645b)}.xd-n:first-child{margin-top:0;color:var(--ink,#2b2a27);font-weight:700}' +
       '.xd-n a{color:var(--ui-acc,#0f6e56);font-weight:700}' +
+      '.xd-cb{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 2px}.xd-cb a{flex:1 1 130px;text-align:center;border-radius:10px;padding:9px 10px;font-weight:700;text-decoration:none;background:var(--k-amber,#854f0b);color:var(--k-amber-bg,#faeeda)}' +
+      '.xd-cb a+a{background:var(--k-amber-bg,#faeeda);color:var(--k-amber,#854f0b)}' +
+      '.xd-cl{list-style:none;margin:6px 0 0;padding:0}.xd-cl li{display:grid;grid-template-columns:5.2em 1fr auto;gap:2px 8px;align-items:baseline;padding:5px 0}.xd-cl b{font-variant-numeric:tabular-nums}' +
+      '.xd-cl a{color:var(--ui-acc,#0f6e56);font-weight:700;font-size:.78rem;white-space:nowrap;padding:3px 0}' +
       '.xd-src{margin:8px 2px 0;font-size:.72rem;color:var(--sub,#68645b)}' +
       '@media print{.xd-a{display:none}}';
     (document.head || document.documentElement).appendChild(css);
   } catch (e) {}
 
-  window.EXAMDATES = { D: D, phase: phase, steps: steps, line: line, card: card, ics: ics, bind: bind, certOf: certOf, examText: examText, md: md, ymd: ymdOf };
+  window.EXAMDATES = { D: D, phase: phase, steps: steps, line: line, card: card, events: events, ics: ics, gcal: gcal, bind: bind, certOf: certOf, examText: examText, md: md, ymd: ymdOf };
 })();

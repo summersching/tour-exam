@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
 <title>學習計畫</title>
-<!-- 學習計畫 · v358(2026-12-07)
+<!-- 學習計畫 · v381(2026-12-31)
      輸入考試日期、報考證照、外語、每天可讀的時間與讀書日 → plan.js 排出「基礎 → 刷題 → 衝刺 → 考前」四階段與每天的任務
      今日路線:錯題本到期、外語單字卡、當天任務(勾選完成;歷屆整卷交卷後自動完成)
      每次打開都依實際進度重新排:落後的任務自動排回接下來的日子、超前就往前推;時間不夠會先省略加碼並提示每天需要的時間
-     變更履歷:v380 沒設過考試日期時先帶入官方筆試日(領隊 3/6、導遊 3/7,換證照會跟著換);七天的按鈕排成一行
+     變更履歷:v381 說明加上「整場模擬」(考完的科目照樣算完成整卷)
+              v380 沒設過考試日期時先帶入官方筆試日(領隊 3/6、導遊 3/7,換證照會跟著換);七天的按鈕排成一行
               v358 報考、外語、每個讀書日可讀、各科程度多選一的按鈕組改成分段按鈕(.segc,同考點速記「科目」;手機一排左右滑、選中的自動捲進畫面);讀書日可複選,維持原本按鈕
                v207 初版 -->
 <style>
@@ -295,7 +296,7 @@ function render(){
   }
   app.innerHTML = routeHtml(P) + summaryHtml(P) + weeksHtml(P) + restHtml(P) + subjHtml(P) + allHtml(P)
     + `<div class="btns noprint" style="margin:14px 0"><button type="button" class="btn" id="bEdit">⚙️ 調整設定</button><button type="button" class="btn ghost" id="bPrint">🖨 列印</button><button type="button" class="btn danger" id="bReset">🗑 清除計畫</button></div>`
-    + `<div class="foot">說明:每天第一次打開時決定當天的任務,勾掉後不會一直冒出新任務;沒做完的隔天會自動排回最前面。歷屆整卷用模擬測驗的「整卷模擬」作答,交卷後自動完成。考試日期與首頁倒數共用。資料只存在這台裝置,換裝置可用「資料備份」帶過去。</div>`;
+    + `<div class="foot">說明:每天第一次打開時決定當天的任務,勾掉後不會一直冒出新任務;沒做完的隔天會自動排回最前面。歷屆整卷用模擬測驗的「整卷模擬」或「整場模擬」作答,交卷後自動完成。考試日期與首頁倒數共用。資料只存在這台裝置,換裝置可用「資料備份」帶過去。</div>`;
   $('bEdit').onclick = () => { EDIT = true; formInit(); render(); window.scrollTo(0,0); };
   $('bPrint').onclick = () => { document.querySelectorAll('details.wk').forEach(d=>d.open=true); window.print(); };
   $('bReset').onclick = e => { const b = e.currentTarget;
